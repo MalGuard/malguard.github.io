@@ -29,6 +29,10 @@ Explore the [live website](https://malguard.site/) for product information, docu
 | [Trust Center](https://malguard.site/trust.html) | Security, privacy and project transparency |
 | [MalGuard Core](https://github.com/MalGuard/malguard-core) | Public defensive inspection and isolation foundations |
 
+## Current GTA Guard Windows release
+
+**GTA Guard 1.3.2 · Windows x64 · Engine 1.2.2.** The official website release manifest records build `MG-1.3.2-WIN64-c9a9d39f2395`. Use the [official download page](https://malguard.site/download.html) for current availability, installer and verification instructions, and the [release manifest](https://malguard.site/release/gta-guard-windows.json) for published release metadata. Older GitHub release assets are historical previews, not the current GTA Guard Windows installer. MalGuard Core source/package and other product versions are separately versioned.
+
 ## Beta feedback and safer testing
 
 Help improve MalGuard by reporting reproducible problems using **harmless synthetic fixtures** only. Use the [beta feedback form](https://github.com/MalGuard/malguard.github.io/issues/new?template=beta-feedback.yml) for website, Windows preview, and product documentation feedback.
