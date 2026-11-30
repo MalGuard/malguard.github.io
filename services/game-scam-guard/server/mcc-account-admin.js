@@ -6,7 +6,7 @@ const fail=(status,message)=>Object.assign(Error(message),{status});
 export function createMccAccountAdmin({store=createAccountStore(),publicKey=PUBLIC_KEY,now=()=>Date.now()}={}){
  const key=createPublicKey({key:publicKey,format:'jwk'});
  return async body=>{
-  if(!body||typeof body.payload!=='string'||Buffer.byteLength(body.payload)>3500||typeof body.signature!=='string'||!/^[A-Za-z0-9_-]{86}$/.test(body.signature))throw fail(403,'Admin authorization denied.');
+  if(!body||typeof body.payload!=='string'||Buffer.byteLength(body.payload)>8500||typeof body.signature!=='string'||!/^[A-Za-z0-9_-]{86}$/.test(body.signature))throw fail(403,'Admin authorization denied.');
   const sig=Buffer.from(body.signature,'base64url');
   if(sig.length!==64||!verify('sha256',Buffer.from(body.payload),{key,dsaEncoding:'ieee-p1363'},sig))throw fail(403,'Admin authorization denied.');
   let p;try{p=JSON.parse(body.payload);}catch{throw fail(400,'Invalid request.');}
