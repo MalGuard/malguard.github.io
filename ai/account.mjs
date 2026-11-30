@@ -29,18 +29,31 @@ export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
  function field(form,fields,key,en,fa,type='text',autocomplete){const label=node('label',text(en,fa)),input=node('input');input.type=type;input.setAttribute('aria-label',text(en,fa));input.required=true;input.name=key;input.id='account-'+key;input.placeholder=({firstName:text('Alex','محمد'),lastName:text('Morgan','آذردرخش'),username:'Player_Guard',email:'you@example.com',password:text('At least 10 characters','حداقل ۱۰ کاراکتر'),confirm:text('Type the password again','رمز را دوباره وارد کن')})[key]||'';input.maxLength=key==='email'?254:key==='password'||key==='confirm'?128:80;if(autocomplete)input.autocomplete=autocomplete;if(['email','password'].includes(type))input.dir='ltr';if(type==='password')input.minLength=10;if(key==='birthDate'){input.min='1900-01-01';const d=new Date();d.setFullYear(d.getFullYear()-13);input.max=d.toISOString().slice(0,10);}label.append(input);form.append(label);fields[key]=input;return input;}
  function action(container,en,fa,handler){const b=node('button',text(en,fa));b.type='button';b.onclick=handler;container.append(b);return b;}
  function feedback(container){const error=node('p');error.setAttribute('role','alert');error.hidden=true;container.append(error);return error;}
- function failure(error,target){target.hidden=false;target.textContent=error.status===409?text('That email or username is already registered. Sign in instead.','این ایمیل یا نام کاربری قبلاً ثبت شده است؛ وارد حساب شو.'):error.status===429?text('Too many attempts. Please wait and try again.','تعداد تلاش‌ها زیاد است؛ کمی صبر کن و دوباره امتحان کن.'):text('The account request could not be completed. Check your details and connection, then try again.','درخواست حساب کامل نشد؛ اطلاعات و اتصال را بررسی کن و دوباره امتحان کن.');}
+ function failure(error,target){target.hidden=false;target.textContent=error.status===403?text('Account suspended or session revoked. Contact MalGuard support.','حساب مسدود شده یا نشست لغو شده است. با پشتیبانی مالگارد تماس بگیر.'):error.status===409?text('That email or username is already registered. Sign in instead.','این ایمیل یا نام کاربری قبلاً ثبت شده است؛ وارد حساب شو.'):error.status===429?text('Too many attempts. Please wait and try again.','تعداد تلاش‌ها زیاد است؛ کمی صبر کن و دوباره امتحان کن.'):text('The account request could not be completed. Check your details and connection, then try again.','درخواست حساب کامل نشد؛ اطلاعات و اتصال را بررسی کن و دوباره امتحان کن.');}
+ let noticePane=null;
+ function showNotices(notices){
+  if(noticePane?.isConnected||!sessionToken||!Array.isArray(notices)||!notices.length)return;
+  const items=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.body==='string'&&n.body.length<=2000).slice(0,20);
+  if(!items.length)return;
+  const pane=node('dialog',null,'ai-account');noticePane=pane;pane.dir=locale()==='fa'?'rtl':'ltr';
+  pane.append(node('h2',text('Message from MalGuard','پیام مدیریت مالگارد')));
+  const exit=node('button',text('Close for now','فعلاً بستن'));exit.type='button';exit.onclick=()=>pane.close();pane.append(exit);
+  const identity=profile?.email;
+  for(const item of items){const section=node('section');section.append(node('p',item.body));const button=node('button',text('Mark as read','خواندم'));button.type='button';section.append(button);
+   button.onclick=async()=>{if(!sessionToken||profile?.email!==identity)return;button.disabled=true;const original=sessionToken;try{const p=await request('session',{sessionToken:original,ack:item.id});if(sessionToken!==original||profile?.email!==identity)return;if(typeof p.sessionToken==='string'){sessionToken=p.sessionToken;saveSession(sessionToken);}section.remove();if(!pane.querySelector('section'))pane.close();}catch{button.disabled=false;button.textContent=text('Retry','تلاش دوباره');}};pane.append(section);}
+  pane.addEventListener('close',()=>{pane.remove();if(noticePane===pane)noticePane=null;},{once:true});document.body.append(pane);pane.showModal();
+ }
  async function signedIn(result,expected){
   if(dialog!==expected)return;
   if(typeof result.sessionToken!=='string'||result.sessionToken.length>16000)throw Error('invalid_session');
   const p=await request('session',{sessionToken:result.sessionToken});
   if(typeof p.email!=='string'||p.email.length>254||typeof p.username!=='string'||p.username.length>80||!Number.isFinite(p.expiresAt)||p.expiresAt<=Date.now())throw Error('invalid_profile');
-  if(dialog!==expected)return;sessionToken=typeof p.sessionToken==='string'?p.sessionToken:result.sessionToken;saveSession(sessionToken);profile={email:p.email,username:p.username};close();refresh();onChange({...profile});
+  if(dialog!==expected)return;sessionToken=typeof p.sessionToken==='string'?p.sessionToken:result.sessionToken;saveSession(sessionToken);profile={email:p.email,username:p.username};close();refresh();onChange({...profile});showNotices(p.notices);
  }
  async function restore(){
   const token=savedSession();if(!token)return false;
   try{const p=await request('session',{sessionToken:token});if(typeof p.email!=='string'||p.email.length>254||typeof p.username!=='string'||p.username.length>80||!Number.isFinite(p.expiresAt))throw Error('invalid_profile');if(p.expiresAt<=Date.now())throw Error('expired_session');
-   sessionToken=typeof p.sessionToken==='string'?p.sessionToken:token;saveSession(sessionToken);profile={email:p.email,username:p.username};refresh();onChange({...profile});return true;
+   sessionToken=typeof p.sessionToken==='string'?p.sessionToken:token;saveSession(sessionToken);profile={email:p.email,username:p.username};refresh();onChange({...profile});showNotices(p.notices);return true;
   }catch(error){
    // A temporary outage must not erase an otherwise valid session. The server
    // explicitly rejects invalid/expired bearer tokens with 401.
