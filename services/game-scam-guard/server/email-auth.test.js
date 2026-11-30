@@ -110,3 +110,28 @@ test('welcome mail failure still returns a session after the account is created'
   assert.match(verified.sessionToken,/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);assert.equal(calls,2);
 });
 
+
+
+test('suspended accounts and earlier session revisions are rejected; notices are account scoped',async()=>{
+  let mail,state={status:'active',revision:0,plan:'free',notices:[{id:'00000000-0000-4000-8000-000000000001',body:'Synthetic notice'}]},acknowledged;
+  const store={enabled:true,status:{},findByEmail:async email=>({id:'synthetic-account',email,username:'test_user'}),controls:async(email,ack)=>{assert.equal(email,'player@example.invalid');if(ack){acknowledged=ack;return {...state,notices:[]};}return state;}};
+  const auth=createEmailAuth({apiKey:'x'.repeat(32),fromEmail:'guard@example.com',accountStore:store,fetchImpl:async(_url,options)=>{mail=JSON.parse(options.body);return {ok:true};}});
+  const challenge=await auth.start({emailAddress:'player@example.invalid'});const code=mail.htmlContent.match(/>(\d{6})</)[1];
+  const token=(await auth.verify({...challenge,code})).sessionToken;
+  assert.equal((await auth.checkedSession({sessionToken:token})).notices.length,1);
+  assert.equal((await auth.checkedSession({sessionToken:token,ack:state.notices[0].id})).notices.length,0);assert.equal(acknowledged,state.notices[0].id);
+  state={...state,status:'suspended',revision:1};await assert.rejects(()=>auth.checkedSession({sessionToken:token}),{status:403});
+  await assert.rejects(()=>auth.verify({...challenge,code}),{status:403});
+  state={...state,status:'active',revision:2};await assert.rejects(()=>auth.checkedSession({sessionToken:token}),{status:403});
+});
+test('signed owner account requests reject tampering and expired timestamps',async()=>{
+  const {createMccAccountAdmin}=await import('./mcc-account-admin.js');
+  const {generateKeyPairSync,sign}=await import('node:crypto');
+  const pair=generateKeyPairSync('ec',{namedCurve:'prime256v1'});let called=0;
+  const run=createMccAccountAdmin({publicKey:pair.publicKey.export({format:'jwk'}),now:()=>1000,store:{adminAction:async p=>{called++;assert.equal(p.action,'message');return {ok:true};}}});
+  const input={requestId:'00000000-0000-4000-8000-000000000001',accountId:'00000000-0000-4000-8000-000000000002',action:'message',at:1000,message:'Synthetic'};
+  const signed=p=>{const payload=JSON.stringify(p);return {payload,signature:sign('sha256',Buffer.from(payload),{key:pair.privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url')};};
+  const good=signed(input);assert.deepEqual(await run(good),{ok:true});
+  await assert.rejects(()=>run({...good,payload:JSON.stringify({...input,message:'Tampered'})}),{status:403});
+  await assert.rejects(()=>run(signed({...input,at:-40000})),{status:400});assert.equal(called,1);
+});
