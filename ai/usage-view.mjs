@@ -12,11 +12,12 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
  const valid=w=>w&&Number.isFinite(w.usedTokens)&&(w.limitTokens===null||Number.isFinite(w.limitTokens))&&Number.isFinite(Date.parse(w.resetAt));
  function windows(u){return [['day',u?.windows?.day],['week',u?.windows?.week],['month',u]].filter(([,w])=>valid(w))}
  function remaining(w){return w.limitTokens===null?null:Math.max(0,Number(w.remainingTokens)||0)}
- function percentage(w){return w.limitTokens===null?100:w.limitTokens===0?0:Math.min(100,Math.max(0,Math.floor(remaining(w)/w.limitTokens*100)))}
+ function fillLevel(w){return w.limitTokens===null?100:w.limitTokens===0?0:Math.min(100,Math.max(0,remaining(w)/w.limitTokens*100))}
+ function percentage(w){return Math.floor(fillLevel(w))}
  function clock(at){const ms=Date.parse(at)-Date.now();if(!Number.isFinite(ms))return '—';const sec=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60,s=sec%60;return (d?d+'d ':'')+[h,m,s].map(x=>String(x).padStart(2,'0')).join(':')}
  function resetDate(at){return Number.isFinite(Date.parse(at))?new Intl.DateTimeFormat(locale()==='fa'?'fa-IR':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(at)):'—'}
- function meter(k,w,compact=false){const tile=node('article',undefined,'mg-usage-tile'),p=percentage(w),limited=w.limitTokens!==null&&(remaining(w)<=0||blocked.some(b=>b.window===k));tile.classList.toggle('is-limited',limited);
-  tile.append(node('h3',title(k)));const circle=node('div',undefined,'mg-water');circle.setAttribute('role','img');circle.setAttribute('aria-label',w.limitTokens===null?t('Unlimited','نامحدود'):num(p)+'% '+t('remaining','باقی‌مانده'));const liquid=node('div',undefined,'mg-liquid');liquid.style.height=p+'%';circle.append(liquid,node('strong',w.limitTokens===null?'∞':num(p)+'%'));tile.append(circle);
+ function meter(k,w,compact=false){const tile=node('article',undefined,'mg-usage-tile'),p=percentage(w),limited=w.limitTokens!==null&&(remaining(w)<=0||blocked.some(b=>b.window===k));tile.classList.toggle('is-limited',limited);tile.classList.toggle('is-low',!limited&&w.limitTokens!==null&&p<=15);
+  tile.append(node('h3',title(k)));const circle=node('div',undefined,'mg-water');circle.setAttribute('role','img');circle.setAttribute('aria-label',w.limitTokens===null?t('Unlimited','نامحدود'):num(p)+'% '+t('remaining','باقی‌مانده'));const fill=fillLevel(w);circle.dataset.fill=fill===0?'empty':fill===100?'full':'partial';const liquid=node('div',undefined,'mg-liquid');liquid.style.height=fill+'%';circle.append(liquid,node('strong',w.limitTokens===null?'∞':num(p)+'%'));tile.append(circle);
   tile.append(node('p',num(w.usedTokens)+' / '+(w.limitTokens===null?t('Unlimited','نامحدود'):num(w.limitTokens))+' '+t('tokens used','توکن مصرف‌شده'),'mg-usage-count'));
   const r=node('small',t('Resets: ','بازنشانی: ')+resetDate(w.resetAt));tile.append(r);if(limited){const c=node('b',clock(w.resetAt),'mg-reset-countdown');c.dataset.resetAt=w.resetAt;tile.append(c)}return tile;
  }

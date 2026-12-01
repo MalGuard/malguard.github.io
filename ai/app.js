@@ -16,7 +16,7 @@ import {typeText,formatElapsed} from './reply-motion.mjs';
 import {desktopModels,createDesktopChat} from './desktop-models.mjs?v=desktop-pull-20261030';
 import {detectDevice,assessDesktopModel} from './model-compatibility.mjs?v=hardware-check-20261030';
 import {renderRichText} from './code-view.mjs?v=codex-chat-20261025';
-import {createUsageView} from './usage-view.mjs?v=20261201';
+import {createUsageView} from './usage-view.mjs?v=20261201-glass';
 import {createAccount} from './account.mjs?v=account-state-20261201';
 import {createBuilder} from './builder.mjs?v=qwen-coder-restored-20261026';
 import {parseProposal} from './build-project.mjs?v=codex-chat-20261025';
