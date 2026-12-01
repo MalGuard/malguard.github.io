@@ -8,7 +8,7 @@ import {publicFailure,retryDetails} from './service-errors.mjs?v=account-quota-2
 import {apiUrl,readStream} from './client.mjs?v=vercel-auth-stable-20261103';
 import {readPermissions,savePermissions,revokePermissions} from './permissions.mjs?v=free-fallback-20261030';
 import {planChat,planCloudChat,cloudModelOffered} from './routing.mjs?v=smart-router-tiers-20261028';
-import {fetchCFModels,unavailableCFModels,fetchCFUsage,callCFModel,CF_DEFAULTS,isNewCloudModel} from './cloudflare-models.mjs?v=search-auto-20261108';
+import {fetchCFModels,unavailableCFModels,fetchCFUsage,callCFModel,CF_DEFAULTS,isNewCloudModel} from './cloudflare-models.mjs?v=search-auto-20261108-usage-20261201';
 import {localModels,localCapabilityDetails,createLocalChat} from './local-models.mjs?v=instant-20261028';
 import {replyLanguage} from './language.mjs';
 import {answerIdentityQuestion} from './identity.mjs?v=founder-name-20261029';
@@ -16,6 +16,7 @@ import {typeText,formatElapsed} from './reply-motion.mjs';
 import {desktopModels,createDesktopChat} from './desktop-models.mjs?v=desktop-pull-20261030';
 import {detectDevice,assessDesktopModel} from './model-compatibility.mjs?v=hardware-check-20261030';
 import {renderRichText} from './code-view.mjs?v=codex-chat-20261025';
+import {createUsageView} from './usage-view.mjs?v=20261201';
 import {createAccount} from './account.mjs?v=account-state-20261201';
 import {createBuilder} from './builder.mjs?v=qwen-coder-restored-20261026';
 import {parseProposal} from './build-project.mjs?v=codex-chat-20261025';
@@ -45,6 +46,7 @@ const desktopChat=createDesktopChat();
 const desktopDevice=detectDevice({userAgent:navigator.userAgent,platform:navigator.userAgentData?.platform||navigator.platform,maxTouchPoints:navigator.maxTouchPoints,mobileHint:navigator.userAgentData?.mobile});
 const builder=createBuilder({locale:()=>locale});
 const account=createAccount({button:$('account'),locale:()=>locale,onChange:profile=>{if(!profile)stopTurn();accountUsage=null;navigation.profile(profile);library.profile(profile);document.body.classList.toggle('auth-required',!profile);$('entry-gate').hidden=!!profile;$('entry-retry').hidden=!!profile||!account.hasSavedSession();if(profile){void loadAccountUsage();$('message').focus();return;}for(const state of Object.values(conversations)){state.history.length=0;state.modelHistory.length=0;state.draft='';}builder.reset();projectOpen=false;$('message').value='';$('conversation').replaceChildren();$('remove-file').click();$('revoke-permissions').click();renderStatus();}});
+const usageView=createUsageView({locale:()=>locale,getUsage:()=>accountUsage,refresh:()=>loadAccountUsage(),hasSession:()=>!!account.getToken()&&!account.isBlocked(),getModel:()=>{const id=activeMode==='worker'?$('workspace-model').value:$('model').value,m=cfModels.find(x=>x.id===id&&x.available);return {cloud:!!m&&(activeMode!=='worker'||$('workspace-tool').value==='auto'&&!$('file').files?.length),key:thinkingEnabled?(activeMode==='build'?'workers_ai:@cf/openai/gpt-oss-120b':'workers_ai:@cf/openai/gpt-oss-20b'):m?.quotaKey||id};},changeModel:id=>{const el=activeMode==='worker'?$('workspace-model'):$('model');el.value=id;el.dispatchEvent(new Event('change',{bubbles:true}));}});
 const navigation=createNavigation({account,onLanguage:()=>{locale='en';translate();}});
 $('entry-signin').onclick=()=>account.open(false);$('entry-signup').onclick=()=>account.open(true);
 $('entry-retry').onclick=async()=>{$('entry-retry').disabled=true;try{const restored=await account.restore();$('entry-retry').hidden=restored||!account.hasSavedSession();}finally{$('entry-retry').disabled=false;}};
@@ -399,7 +401,7 @@ function renderStatus(){
   $('composer-model-new').hidden=activeMode==='worker'||!isNewCloudModel(selectedIdForMode);
   $('workspace-model-new').hidden=activeMode!=='worker'||!isNewCloudModel(selectedIdForMode);
  const modelNotice=locale==='fa'?`مدل انتخاب‌شده: ${modelLabel}`:`Selected model: ${modelLabel}`;
- $('model-status').textContent=(cfAvailable.length?modelNotice:t('modelOff'))+(cfQuotaEnabled?(locale==='fa'?' · استفاده منصفانه با سقف ماهانه':' · Monthly fair-use limits apply'):'');
+ $('model-status').textContent=(cfAvailable.length?modelNotice:t('modelOff'))+(cfQuotaEnabled?(locale==='fa'?' · سهمیه روزانه، هفتگی و ماهانه':' · Daily, weekly and monthly limits'):'');
  if(cfAvailable.length)document.querySelector('[data-i18n="modelNotice"]').textContent=locale==='fa'?'مدل‌ها از مسیر Vercel و ارائه‌دهندهٔ تنظیم‌شده اجرا می‌شن. مدل‌های غیرفعال از لیست حذف شدن.':'Models run through Vercel and the configured provider. Unavailable models are hidden.';
  $('manage-models').disabled=busy||localOfferPending;
  $('offer-download-button').disabled=busy||!localReady;
@@ -435,9 +437,10 @@ function renderStatus(){
   webHint.textContent=!canSearch?(locale==='fa'?'جست‌وجو با این مدل یا ابزار در دسترس نیست.':'Search is unavailable for the selected model or tool.'):
     locale==='fa'?'جست‌وجوی '+(webMode==='research'?'عمیق':'وب')+' با اجازه شما · همراه منابع':
     (webMode==='research'?'Research':'Web search')+' is on · sourced answers';
+ usageView.sync();
 
 }
-function showError(key,remember=true){if(account.isBlocked())return;if(typeof key==='object'&&['sign_in_required','account_suspended','ACCOUNT_SUSPENDED','ACCOUNT_REVOKED'].includes(key?.error)){void account.checkSession(true);}if(remember)history.push({error:key});const card=el('article',undefined,'result error'),text=typeof key==='object'?errorMessage(key,locale):t(key),heading=el('h3',text,'outcome');card.append(heading);card.setAttribute('role','alert');$('conversation').append(card);if(remember&&!matchMedia('(prefers-reduced-motion: reduce)').matches){heading.setAttribute('aria-label',text);const ink=el('span',text);ink.setAttribute('aria-hidden','true');heading.replaceChildren(ink);typeText(text,value=>{ink.textContent=value;},{charactersPerSecond:130}).catch(()=>{ink.textContent=text;});}}
+function showError(key,remember=true){if(account.isBlocked())return;if(typeof key==='object'&&key.error==='quota_exhausted'&&key.usage){accountUsage=key.usage;usageView.deny(accountUsage);return;}if(typeof key==='object'&&['sign_in_required','account_suspended','ACCOUNT_SUSPENDED','ACCOUNT_REVOKED'].includes(key?.error)){void account.checkSession(true);}if(remember)history.push({error:key});const card=el('article',undefined,'result error'),text=typeof key==='object'?errorMessage(key,locale):t(key),heading=el('h3',text,'outcome');card.append(heading);card.setAttribute('role','alert');$('conversation').append(card);if(remember&&!matchMedia('(prefers-reduced-motion: reduce)').matches){heading.setAttribute('aria-label',text);const ink=el('span',text);ink.setAttribute('aria-hidden','true');heading.replaceChildren(ink);typeText(text,value=>{ink.textContent=value;},{charactersPerSecond:130}).catch(()=>{ink.textContent=text;});}}
 function renderResponse(response,remember=true){
  if(remember)history.push({response});
  if(response.error){showError(publicFailure(response),false);return;}
@@ -558,7 +561,7 @@ async function runBuild(message){
  try{let generated;if(native)generated=await desktopChat.respond({model:selected,message:prompt,locale:replyLanguage(message,locale,contextHistory),history:contextHistory,signal:turn.controller.signal});
  else{generated=await callCFModel({mode:'code',model:selected,message:prompt,history:contextHistory,sessionToken:account.getToken(),quotaEnabled:cfQuotaEnabled,freeFallback:$('free-fallback-consent').checked,thinking:thinkingEnabled&&cfThinkingByMode.code,...webOptions(message),signal:AbortSignal.any([turn.controller.signal,AbortSignal.timeout(50000)])});if(generated.usage){accountUsage=generated.usage;renderStatus();}}
  if(!generated?.text)throw new Error('missing_response');turn.controller.signal.throwIfAborted();const proposal=parseProposal(generated.text);await presentResponse({generated,...(proposal?{buildProposal:proposal}:{})},turn);if(!proposal)$('build-status').textContent=/<(?:file|summary)\b/.test(generated.text)?t('buildUnstructured'):'';if(proposal){setProjectOpen(true);const explicit=/(?:^|[\s،])(?:بساز(?:ش|ید)?|پیاده\s*کن|اجرا\s*کن|تغییر\s*بده|درستش\s*کن|build|create|implement|make|edit|fix|run)(?:$|[\s،.!؟?])/iu.test(message)&&!/^(?:how|why|what|چطور|چگونه|چرا|توضیح)/iu.test(message);if(explicit&&$('build-auto-run').checked&&revision===builder.revision&&builder.apply(proposal)){if(Object.keys(proposal.files).some(name=>/\.(html|css|js)$/.test(name)))builder.run();}}modelHistory.push({role:'user',content:message.slice(0,2000)},{role:'assistant',content:generated.text.length<=2000?generated.text:proposal?('Proposal: '+proposal.summary+'; files: '+Object.keys(proposal.files).join(', ')).slice(0,2000):generated.text.slice(0,2000)});modelHistory.splice(0,Math.max(0,modelHistory.length-6));if($('message').value.trim()===message)$('message').value='';
- }catch(error){if(turn.controller.signal.aborted)stopped(turn);else showError({error:error?.code|| (error.name==='TimeoutError'?'provider_timeout':'model_unavailable'),retryAfterSeconds:error?.retryAfterSeconds,retryAt:error?.retryAt});}finally{endTurn(turn);}
+ }catch(error){if(turn.controller.signal.aborted)stopped(turn);else showError({error:error?.code|| (error.name==='TimeoutError'?'provider_timeout':'model_unavailable'),retryAfterSeconds:error?.retryAfterSeconds,retryAt:error?.retryAt,usage:error?.usage});}finally{endTurn(turn);}
 }
 $('build-files-toggle').onclick=()=>setProjectOpen(!projectOpen);
 $('stop-local').onclick=stopTurn;
@@ -716,7 +719,7 @@ $('message').addEventListener('keydown',event=>{
  if(!busy&&($('message').value.trim()||(activeMode==='worker'&&$('file').files?.[0])))$('composer').requestSubmit();
 });
 $('composer').onsubmit=async event=>{
- event.preventDefault();if(account.isBlocked())return;if(busy){stopTurn();return;}
+ event.preventDefault();if(account.isBlocked()||usageView.locked()&&!busy)return;if(busy){stopTurn();return;}
  const message=$('message').value.trim(),mode=activeMode,file=mode==='worker'?$('file').files[0]:undefined,tool=mode==='worker'?$('workspace-tool').value:'auto';
  if(mediaAction!=='off'&&mode==='chat'){await runMedia(message);return;}
  if(!message&&!file)return;
@@ -763,7 +766,7 @@ $('composer').onsubmit=async event=>{
    modelHistory.push({role:'user',content:message.slice(0,2000)},{role:'assistant',content:generated.text.slice(0,2000)});
    while(modelHistory.length>8)modelHistory.shift();
    if($('message').value.trim()===message)$('message').value='';
-  }catch(e){if(turn.controller.signal.aborted)stopped(turn);else showError({error:e?.code||'provider_unavailable',retryAfterSeconds:e?.retryAfterSeconds,retryAt:e?.retryAt});}
+  }catch(e){if(turn.controller.signal.aborted)stopped(turn);else showError({error:e?.code||'provider_unavailable',retryAfterSeconds:e?.retryAfterSeconds,retryAt:e?.retryAt,usage:e?.usage});}
   finally{endTurn(turn);}
   return;
  }
@@ -844,7 +847,7 @@ async function bootAssistant(){
 async function loadAccountUsage(){
  if(!cfQuotaEnabled||!account.getToken())return;
  const token=account.getToken();
- try{const usage=await fetchCFUsage({sessionToken:token,signal:AbortSignal.timeout(6000)});if(account.getToken()===token){accountUsage=usage;renderStatus();}}catch{ /* Optional quota status never blocks the assistant. */ }
+ try{const usage=await fetchCFUsage({sessionToken:token,signal:AbortSignal.timeout(6000)});if(account.getToken()===token){accountUsage=usage;usageView.confirmed();renderStatus();}}catch{ /* Never replace unconfirmed usage with zero. */ }
 }
 async function loadCFModels(){
  if(cfCatalogLoading)return;
@@ -866,6 +869,7 @@ async function loadCFModels(){
   cfCatalogLoading=false;
   if(!modelChosen&&cfModels.length&&!cfModels.some(m=>m.id===$('model').value&&m.available))$('model').value=activeMode==='build'?CF_DEFAULTS.code:CF_DEFAULTS.chat;
   renderStatus();
+  if(cfQuotaEnabled&&account.getToken())void loadAccountUsage();
  }
 }
 async function loadCloudStatus(){
