@@ -51,7 +51,7 @@ export async function fetchCFModels({fetchImpl=fetch,signal}={}){
  }
  const models=CATALOG.map(([id,mode,label,provider])=>{
   const server=seen.get(id),consistent=server&&server.mode===mode&&server.provider===provider;
-  return {id,mode,label:consistent?server.label:label,provider,available:!!(consistent&&server.available)};
+  return {id,mode,label:consistent?server.label:label,provider,available:!!(consistent&&server.available),...(consistent&&typeof server.quotaKey==='string'?{quotaKey:server.quotaKey}:{})};
  });
  Object.defineProperty(models,"accountQuotaEnabled",{value:data.accountQuota?.enabled===true,enumerable:false});
  Object.defineProperty(models,"searchAvailable",{value:data.search?.available===true&&data.search?.provider==="tavily",enumerable:false});
@@ -78,7 +78,7 @@ export async function callCFModel({mode,model,message,history=[],sessionToken,qu
  }
  let data;try{data=await response.json();}catch{throw new Error("provider_invalid_response");}
  if(!response.ok){const code=typeof data?.error==="string"?data.error:response.status===401?"sign_in_required":"provider_unavailable";
-  throw Object.assign(new Error(code),{code,status:response.status,retryAfterSeconds:data?.retryAfterSeconds,retryAt:typeof data?.resetAt==="string"?data.resetAt:undefined});}
+  throw Object.assign(new Error(code),{code,status:response.status,retryAfterSeconds:data?.retryAfterSeconds,usage:data?.usage,retryAt:typeof data?.resetAt==="string"?data.resetAt:undefined});}
  if(typeof data.text!=="string"||!data.text.trim()||typeof data.model!=="string"||typeof data.provider!=="string")throw Object.assign(new Error("provider_unavailable"),{code:"provider_unavailable"});
  let webSearch;
  if(data.webSearch?.state==="completed"&&Array.isArray(data.webSearch.sources)&&["web","research"].includes(data.webSearch.mode)){
@@ -95,7 +95,7 @@ export async function callCFModel({mode,model,message,history=[],sessionToken,qu
  }
  return {text:data.text,model:data.model,selectedModel:data.modelId,provider:data.provider,fallbackUsed:!!data.fallback,thinkingUsed:data.thinking===true,thinkingModelId:typeof data.thinkingModelId==="string"?data.thinkingModelId:undefined,securityAnalysis:false,
   ...(data.auto?.selectedModelId&&typeof data.auto.selectedModelId==="string"?{auto:{selectedModelId:data.auto.selectedModelId,selectedLabel:String(data.auto.selectedLabel||"").slice(0,100)}}:{}),
-  ...(webSearch?{webSearch}:{}),...(data.usage&&typeof data.usage.remainingTokens==="number"?{usage:data.usage}:{})};
+  ...(webSearch?{webSearch}:{}),...(data.usage&&(typeof data.usage.remainingTokens==="number"||data.usage.unlimited===true)?{usage:data.usage}:{})};
 }
 
 export async function fetchCFUsage({sessionToken,signal,fetchImpl=fetch}={}){
@@ -103,6 +103,6 @@ export async function fetchCFUsage({sessionToken,signal,fetchImpl=fetch}={}){
  const response=await fetchImpl(ROOT+"/api/account-usage",{method:"GET",credentials:"omit",cache:"no-store",mode:"cors",signal,headers:{Authorization:"Bearer "+sessionToken}});
  if(!response.ok)throw new Error(response.status===401?"sign_in_required":"quota_unavailable");
  const data=await response.json();
- if(!Number.isSafeInteger(data.limitTokens)||!Number.isSafeInteger(data.remainingTokens)||!Number.isSafeInteger(data.usedTokens)||data.limitTokens<0||data.remainingTokens<0||data.remainingTokens>data.limitTokens||typeof data.resetAt!=="string")throw new Error("invalid_usage");
- return {limitTokens:data.limitTokens,remainingTokens:data.remainingTokens,usedTokens:data.usedTokens,resetAt:data.resetAt,estimated:true};
+ if(!Number.isSafeInteger(data.usedTokens)||data.usedTokens<0||!(data.unlimited===true&&data.limitTokens===null&&data.remainingTokens===null||Number.isSafeInteger(data.limitTokens)&&Number.isSafeInteger(data.remainingTokens)&&data.limitTokens>=0&&data.remainingTokens>=0&&data.remainingTokens<=data.limitTokens)||typeof data.resetAt!=="string")throw new Error("invalid_usage");
+ return {...data,estimated:true};
 }
