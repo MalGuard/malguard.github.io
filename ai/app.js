@@ -845,7 +845,7 @@ async function bootAssistant(){
  renderStatus();
 }
 async function loadAccountUsage(){
- if(!account.getToken())return;
+ if(!cfQuotaEnabled||!account.getToken())return;
  const token=account.getToken();
  try{const usage=await fetchCFUsage({sessionToken:token,signal:AbortSignal.timeout(6000)});if(account.getToken()===token){accountUsage=usage;usageView.confirmed();renderStatus();}}catch{ /* Never replace unconfirmed usage with zero. */ }
 }
@@ -869,6 +869,7 @@ async function loadCFModels(){
   cfCatalogLoading=false;
   if(!modelChosen&&cfModels.length&&!cfModels.some(m=>m.id===$('model').value&&m.available))$('model').value=activeMode==='build'?CF_DEFAULTS.code:CF_DEFAULTS.chat;
   renderStatus();
+  if(cfQuotaEnabled&&account.getToken())void loadAccountUsage();
  }
 }
 async function loadCloudStatus(){
