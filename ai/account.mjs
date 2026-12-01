@@ -8,17 +8,17 @@ export function accountApiBase(hostname=globalThis.location?.hostname||''){
  return PRODUCTION_HOSTS.includes(hostname)?'https://game-scam-guard-connected.vercel.app':'';
 }
 export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
- let sessionToken=null,profile=null,dialog,controller,pendingSignup,resendTimer,expiryTimer;
+ let sessionToken=null,profile=null,dialog,controller,pendingSignup,resendTimer,expiryTimer,blockPane=null,blockedToken=null,appealTicket=null,polling=false,pollAfter=0,noticePane=null;
  const text=(en,fa)=>locale()==='fa'?fa:en;
  const node=(tag,value,cls)=>{const n=document.createElement(tag);if(value)n.textContent=value;if(cls)n.className=cls;return n;};
  const refresh=()=>{button.textContent=profile?.username||text('Sign in','ورود');button.ariaLabel=profile?text('Your MalGuard account','حساب مالگارد شما'):text('Sign in or create account','ورود یا ساخت حساب');};
  const discardSignup=()=>{clearTimeout(expiryTimer);if(pendingSignup)pendingSignup.password='';pendingSignup=undefined;};
  const close=()=>{controller?.abort();controller=undefined;clearInterval(resendTimer);discardSignup();if(dialog){const old=dialog;dialog=undefined;old.close();old.remove();}button.focus();};
  async function request(endpoint,body){
-  if(!['status','start','verify','password','session','availability'].includes(endpoint))throw Error('invalid_endpoint');
+  if(!['status','start','verify','password','session','availability','appeal'].includes(endpoint))throw Error('invalid_endpoint');
   const response=await fetch(`${accountApiBase()}/api/game-scam-guard/auth/${endpoint}`,{method:body?'POST':'GET',credentials:'omit',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)});
   const raw=await response.text();if(raw.length>65536)throw Error('invalid_response');let data;try{data=JSON.parse(raw);}catch{throw Error('invalid_response');}
-  if(!response.ok)throw Object.assign(Error('account_failed'),{status:response.status});return data;
+  if(!response.ok)throw Object.assign(Error(typeof data?.error==='string'?data.error:'account_failed'),{status:response.status,accountBlock:data?.accountBlock});return data;
  }
  function shell(title){
   clearInterval(resendTimer);dialog?.remove();dialog=node('dialog',null,'ai-account');dialog.dir=locale()==='fa'?'rtl':'ltr';dialog.setAttribute('aria-labelledby','account-title');
@@ -29,19 +29,65 @@ export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
  function field(form,fields,key,en,fa,type='text',autocomplete){const label=node('label',text(en,fa)),input=node('input');input.type=type;input.setAttribute('aria-label',text(en,fa));input.required=true;input.name=key;input.id='account-'+key;input.placeholder=({firstName:text('Alex','محمد'),lastName:text('Morgan','آذردرخش'),username:'Player_Guard',email:'you@example.com',password:text('At least 10 characters','حداقل ۱۰ کاراکتر'),confirm:text('Type the password again','رمز را دوباره وارد کن')})[key]||'';input.maxLength=key==='email'?254:key==='password'||key==='confirm'?128:80;if(autocomplete)input.autocomplete=autocomplete;if(['email','password'].includes(type))input.dir='ltr';if(type==='password')input.minLength=10;if(key==='birthDate'){input.min='1900-01-01';const d=new Date();d.setFullYear(d.getFullYear()-13);input.max=d.toISOString().slice(0,10);}label.append(input);form.append(label);fields[key]=input;return input;}
  function action(container,en,fa,handler){const b=node('button',text(en,fa));b.type='button';b.onclick=handler;container.append(b);return b;}
  function feedback(container){const error=node('p');error.setAttribute('role','alert');error.hidden=true;container.append(error);return error;}
- function failure(error,target){target.hidden=false;target.textContent=error.status===409?text('That email or username is already registered. Sign in instead.','این ایمیل یا نام کاربری قبلاً ثبت شده است؛ وارد حساب شو.'):error.status===429?text('Too many attempts. Please wait and try again.','تعداد تلاش‌ها زیاد است؛ کمی صبر کن و دوباره امتحان کن.'):text('The account request could not be completed. Check your details and connection, then try again.','درخواست حساب کامل نشد؛ اطلاعات و اتصال را بررسی کن و دوباره امتحان کن.');}
+ function failure(error,target){if(error?.status===403&&error.message==='ACCOUNT_SUSPENDED'){showBlock(error.accountBlock);return;}target.hidden=false;target.textContent=error.status===403?text('Account suspended or session revoked. Contact MalGuard support.','حساب مسدود شده یا نشست لغو شده است. با پشتیبانی مالگارد تماس بگیر.'):error.status===409?text('That email or username is already registered. Sign in instead.','این ایمیل یا نام کاربری قبلاً ثبت شده است؛ وارد حساب شو.'):error.status===429?text('Too many attempts. Please wait and try again.','تعداد تلاش‌ها زیاد است؛ کمی صبر کن و دوباره امتحان کن.'):text('The account request could not be completed. Check your details and connection, then try again.','درخواست حساب کامل نشد؛ اطلاعات و اتصال را بررسی کن و دوباره امتحان کن.');}
+
+ function clearNotice(){noticePane?.remove();noticePane=null;}
+ function showNotices(notices){
+  if(blockPane||!sessionToken||!Array.isArray(notices))return;
+  const items=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.body==='string'&&n.body.length<=2000).slice(0,20);
+  if(!items.length){clearNotice();return;}
+  const item=items[0];if(noticePane?.dataset.noticeId===item.id)return;clearNotice();
+  const pane=node('section',null,'mg-admin-notice');noticePane=pane;pane.dataset.noticeId=item.id;pane.dir=locale()==='fa'?'rtl':'ltr';pane.setAttribute('role','status');
+  const mark=node('img');mark.src='/ai/malguard-ai-orbit.svg?v=20261028-mono';mark.alt='';mark.width=36;mark.height=36;
+  const copy=node('div',null,'mg-admin-notice-copy');copy.append(node('strong',text('Message from MalGuard administration','پیام از مدیریت مالگارد')),node('p',item.body));
+  const read=node('button',text('Mark as read','خواندم'));read.type='button';
+  pane.append(mark,copy,read);document.body.append(pane);
+  read.onclick=async()=>{if(!sessionToken||blockPane)return;read.disabled=true;const original=sessionToken;try{const data=await request('session',{sessionToken:original,ack:item.id});if(sessionToken!==original||blockPane)return;clearNotice();showNotices(data.notices);}catch(e){if(e.status===403&&e.message==='ACCOUNT_SUSPENDED')showBlock(e.accountBlock);else{read.disabled=false;read.textContent=text('Retry','تلاش دوباره');}}};
+ }
+ function showBlock(details={}){
+  if(!details||typeof details!=='object')details={};
+  if(typeof details.appealTicket==='string'&&details.appealTicket.length<=4000)appealTicket=details.appealTicket;
+  if(blockPane){if(details.appealSubmitted===true){blockPane.querySelector('form')?.setAttribute('hidden','');const n=blockPane.querySelector('.mg-block-status');if(n)n.textContent=text('Review request received.','درخواست بررسی ثبت شده است.');}return;}
+  blockedToken=sessionToken||blockedToken;sessionToken=null;saveSession(null);profile=null;close();clearNotice();refresh();onChange(null);
+  const pane=node('dialog',null,'mg-account-block');blockPane=pane;pane.dir=locale()==='fa'?'rtl':'ltr';pane.setAttribute('aria-labelledby','mg-block-heading');pane.addEventListener('cancel',e=>e.preventDefault());
+  // Close pre-existing application dialogs so that the suspension screen owns the top layer.
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  const card=node('div',null,'mg-block-card'),mark=node('img');mark.src='/ai/malguard-ai-orbit.svg?v=20261028-mono';mark.alt='MalGuard';mark.width=76;mark.height=76;
+  const h=node('h1',text('Account suspended','حساب شما مسدود شده است'));h.id='mg-block-heading';
+  const label=node('div','MALGUARD / ACCOUNT SECURITY','mg-block-kicker');
+  const reason=node('section',null,'mg-block-reason');reason.append(node('small',text('Reason for suspension','دلیل مسدودی')),node('p',typeof details.reason==='string'&&details.reason.trim()?details.reason:text('No specific reason has been recorded.','دلیل مشخصی ثبت نشده است.')));
+  card.append(mark,label,h,node('p',text('Access to MalGuard AI has been restricted. You may request a review below.','دسترسی به MalGuard AI محدود شده است. می‌توانی درخواست بررسی ثبت کنی.')),reason);
+  if(typeof details.suspendedAt==='string'&&Number.isFinite(Date.parse(details.suspendedAt)))card.append(node('small',text('Suspended: ','زمان مسدودی: ')+new Date(details.suspendedAt).toLocaleString()));
+  const form=node('form',null,'mg-block-form'),area=node('textarea');area.required=true;area.maxLength=1500;area.rows=4;area.placeholder=text('Explain why you are requesting a review…','توضیح بده چرا درخواست بررسی داری…');area.setAttribute('aria-label',area.placeholder);
+  const send=node('button',text('Request a review','درخواست بررسی و رفع مسدودی'));send.type='submit';form.append(area,send);form.hidden=details.appealSubmitted===true||!appealTicket;
+  const feedback=node('p',details.appealSubmitted===true?text('Review request received.','درخواست بررسی ثبت شده است.'):!appealTicket?text('Sign in again to verify your identity before requesting a review.','برای ثبت درخواست، دوباره هویتت را تأیید کن.'):text('Your request goes to support and is recorded in the management system.','درخواست به پشتیبانی ارسال و در مرکز مدیریت ثبت می‌شود.'),'mg-block-status');feedback.setAttribute('role','status');
+  form.onsubmit=async e=>{e.preventDefault();if(!appealTicket||send.disabled||!area.value.trim())return;send.disabled=true;try{const result=await request('appeal',{appealTicket,body:area.value.trim()});if(result.ok!==true)throw Error('APPEAL_UNCONFIRMED');form.hidden=true;area.value='';feedback.textContent=text('Request recorded. Reference: ','درخواست ثبت شد. کد پیگیری: ')+result.id+(result.ownerMail&&result.userMail?'':text(' Email delivery was not fully confirmed.',' ارسال هر دو ایمیل تأیید نشده است.'));}catch(e){if(e.message==='APPEAL_ALREADY_SUBMITTED'){form.hidden=true;feedback.textContent=text('A request is already registered.','قبلاً درخواست ثبت شده است.');}else feedback.textContent=e.message==='APPEAL_EXPIRED'?text('Sign in again to renew review authorization.','برای تمدید مجوز ثبت درخواست دوباره وارد شو.'):text('Request not confirmed. Try again.','ثبت درخواست تأیید نشد؛ دوباره امتحان کن.');}finally{send.disabled=false;}};
+  const retry=node('button',text('Sign in again / check status','ورود دوباره / بررسی وضعیت'),'mg-block-secondary');retry.type='button';retry.onclick=()=>{blockedToken=null;appealTicket=null;blockPane=null;pane.close();pane.remove();button.click();};
+  card.append(form,feedback,retry);pane.append(card);document.body.append(pane);pane.showModal();
+ }
+ async function checkSession(force=false){
+  const original=sessionToken||blockedToken;if(!original||polling||(!force&&(document.hidden||Date.now()<pollAfter)))return;
+  polling=true;pollAfter=Date.now()+10000;
+  try{const p=await request('session',{sessionToken:original});if(original!==(sessionToken||blockedToken))return;if(blockPane)return;showNotices(p.notices);}
+  catch(e){if(original!==(sessionToken||blockedToken))return;if(e.status===403&&e.message==='ACCOUNT_SUSPENDED')showBlock(e.accountBlock);else if([401,403].includes(e.status)){blockedToken=null;sessionToken=null;profile=null;saveSession(null);clearNotice();if(blockPane){const n=blockPane.querySelector('.mg-block-status');if(n)n.textContent=text('Sign in again to check your current access.','برای بررسی وضعیت فعلی دوباره وارد شو.');}else{refresh();onChange(null);}}else if(e.status===429)pollAfter=Date.now()+60000;}
+  finally{polling=false;}
+ }
+ setInterval(()=>void checkSession(),10000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkSession(true);});
+ window.addEventListener('focus',()=>void checkSession(true));
  async function signedIn(result,expected){
   if(dialog!==expected)return;
   if(typeof result.sessionToken!=='string'||result.sessionToken.length>16000)throw Error('invalid_session');
   const p=await request('session',{sessionToken:result.sessionToken});
   if(typeof p.email!=='string'||p.email.length>254||typeof p.username!=='string'||p.username.length>80||!Number.isFinite(p.expiresAt)||p.expiresAt<=Date.now())throw Error('invalid_profile');
-  if(dialog!==expected)return;sessionToken=typeof p.sessionToken==='string'?p.sessionToken:result.sessionToken;saveSession(sessionToken);profile={email:p.email,username:p.username};close();refresh();onChange({...profile});
+  if(dialog!==expected)return;sessionToken=typeof p.sessionToken==='string'?p.sessionToken:result.sessionToken;saveSession(sessionToken);profile={email:p.email,username:p.username};close();refresh();onChange({...profile});showNotices(p.notices);
  }
  async function restore(){
   const token=savedSession();if(!token)return false;
   try{const p=await request('session',{sessionToken:token});if(typeof p.email!=='string'||p.email.length>254||typeof p.username!=='string'||p.username.length>80||!Number.isFinite(p.expiresAt))throw Error('invalid_profile');if(p.expiresAt<=Date.now())throw Error('expired_session');
-   sessionToken=typeof p.sessionToken==='string'?p.sessionToken:token;saveSession(sessionToken);profile={email:p.email,username:p.username};refresh();onChange({...profile});return true;
+   sessionToken=typeof p.sessionToken==='string'?p.sessionToken:token;saveSession(sessionToken);profile={email:p.email,username:p.username};refresh();onChange({...profile});showNotices(p.notices);return true;
   }catch(error){
+   if(error?.status===403&&error.message==='ACCOUNT_SUSPENDED'){blockedToken=token;showBlock(error.accountBlock);return false;}
    // A temporary outage must not erase an otherwise valid session. The server
    // explicitly rejects invalid/expired bearer tokens with 401.
    if([400,401,403].includes(error?.status)||error?.message==='expired_session')saveSession(null);
@@ -116,10 +162,10 @@ export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
  }
  button.onclick=async()=>{
   if(dialog)return;controller=new AbortController();
-  if(profile){const pane=shell(text('Your MalGuard account','حساب مالگارد شما'));pane.append(node('p',profile.username),node('p',profile.email));note(pane);action(pane,'Sign out on this page','خروج از همین صفحه',()=>{sessionToken=null;saveSession(null);profile=null;close();refresh();onChange(null);});return;}
+  if(profile){const pane=shell(text('Your MalGuard account','حساب مالگارد شما'));pane.append(node('p',profile.username),node('p',profile.email));note(pane);action(pane,'Sign out on this page','خروج از همین صفحه',()=>{sessionToken=null;blockedToken=null;saveSession(null);profile=null;clearNotice();close();refresh();onChange(null);});return;}
   const pane=shell(text('Preparing sign-in…','در حال آماده‌سازی ورود…'));try{const status=await request('status');if(status.configured!==true||status.persistentAccounts!==true)throw Error('unavailable');if(controller)authForm();}catch(e){if(controller&&!controller.signal.aborted){const err=feedback(pane);failure(e,err);action(pane,'Retry','تلاش دوباره',()=>{close();button.click();});}}
  };addEventListener('storage',event=>{if(event.key===SESSION_KEY&&!event.newValue&&sessionToken){sessionToken=null;profile=null;refresh();onChange(null);}});refresh();
  async function authStatus(){const response=await fetch(`${accountApiBase()}/api/game-scam-guard/auth/status`,{credentials:'omit',signal:AbortSignal.timeout(4000)});const raw=await response.text();if(!response.ok||raw.length>65536)throw Error('unavailable');let data;try{data=JSON.parse(raw);}catch{throw Error('unavailable');}return data;}
- return {refresh,restore,getToken:()=>sessionToken,hasSavedSession:()=>!!savedSession(),authStatus,usesProductionAuth:()=>PRODUCTION_HOSTS.includes(location.hostname),open(signup=false){if(dialog)return;controller=new AbortController();if(signup)authForm(true);else button.click();}};
+ return {refresh,restore,checkSession,showBlock,isBlocked:()=>!!blockPane,getToken:()=>sessionToken,hasSavedSession:()=>!!savedSession(),authStatus,usesProductionAuth:()=>PRODUCTION_HOSTS.includes(location.hostname),open(signup=false){if(dialog)return;controller=new AbortController();if(signup)authForm(true);else button.click();}};
 }
 

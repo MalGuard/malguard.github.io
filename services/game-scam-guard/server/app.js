@@ -5,10 +5,12 @@ import * as scanner from './scanner.js';
 import { ScanError } from './network.js';
 import {startScanJob,stepScanJob,scanJobReport,prepareJobPreview} from './scan-jobs.js';
 import {createEmailAuth} from './email-auth.js';
+import {createMccAccountAdmin} from './mcc-account-admin.js';
 import {cachedSelfTest} from './self-test.js';
 
 export function createApp({ scanSite = scanner.scanSite, providerStatus = scanner.providerStatus,startJob=startScanJob,stepJob=stepScanJob,emailAuth=createEmailAuth(),preparePreview=prepareJobPreview } = {}) {
 const app = express();
+const mccAdmin=createMccAccountAdmin();
 app.disable('x-powered-by');
 if (process.env.VERCEL) app.set('trust proxy', 1);
 // Pages hosts the UI; only our explicit first-party origins may call this API.
@@ -31,12 +33,13 @@ app.use('/api', (req,res,next)=>{
   next();
 });
 app.use('/api/jobs',express.json({limit:'1600kb'}));
+app.use('/api/admin/account-action',express.json({limit:'12kb'}));
 app.use(express.json({ limit: '4kb' }));
 app.use('/api', (req, res, next) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   // JSON + same-origin POSTs prevent cross-origin scan requests using a visitor's browser.
   // Vercel may supply an already-parsed body; enforce the same limits in that case.
-  const limit = req.path.startsWith('/jobs/')?1600*1024:4*1024;
+  const limit = req.path.startsWith('/jobs/')?1600*1024:req.path==='/admin/account-action'?12*1024:4*1024;
   if (req.body && (Buffer.isBuffer(req.body)?req.body.length:Buffer.byteLength(JSON.stringify(req.body))) > limit) return res.status(413).json({error:'حجم درخواست بیش‌ازحد مجاز است. فقط لینک یا گزارش صادرشده را ارسال کنید.'});
   if (req.method === 'POST' && !req.is('application/json')) return res.status(403).json({ error: 'درخواست باید از داخل برنامه ارسال شود.' });
   next();
@@ -86,7 +89,9 @@ app.post('/api/auth/availability',async(req,res,next)=>{try{res.json(await email
 app.post('/api/auth/start',async(req,res,next)=>{try{res.json(await emailAuth.start({emailAddress:req.body?.email,name:req.body?.username,profile:req.body?.profile,ip:req.ip}));}catch(error){next(error);}});
 app.post('/api/auth/verify',async(req,res,next)=>{try{res.json(await emailAuth.verify({verificationToken:req.body?.verificationToken,code:req.body?.code}));}catch(error){next(error);}});
 app.post('/api/auth/password',async(req,res,next)=>{try{res.json(await emailAuth.passwordSignIn({emailAddress:req.body?.email,password:req.body?.password}));}catch(error){next(error);}});
-app.post('/api/auth/session',(req,res,next)=>{try{res.json(emailAuth.session({sessionToken:req.body?.sessionToken}));}catch(error){next(error);}});
+app.post('/api/auth/session',async(req,res,next)=>{try{const input={sessionToken:req.body?.sessionToken,ack:req.body?.ack??null};res.json(await (emailAuth.checkedSession||emailAuth.session)(input));}catch(error){next(error);}});
+app.post('/api/auth/appeal',async(req,res,next)=>{try{res.json(await emailAuth.appeal({appealTicket:req.body?.appealTicket,body:req.body?.body}));}catch(error){next(error);}});
+app.post('/api/admin/account-action',async(req,res,next)=>{try{res.json(await mccAdmin(req.body));}catch(error){next(error);}});
 app.post('/api/scan', handleScan(body=>scanSite(body?.url,{allowThreatContent:body?.mode==='advanced',allowCloudPreview:body?.mode==='advanced'})));
 app.post('/api/scan/live',async(req,res,next)=>{
   if(activeScans>=8)return res.status(503).json({error:'سرویس مشغول است؛ کمی بعد دوباره تلاش کنید.'});
@@ -111,7 +116,7 @@ app.post('/api/jobs/step',async(req,res,next)=>{
   finally{activeScans--;}
 });
 app.use('/api', (error,req,res,next)=> {
-  if (Number.isInteger(error.status)&&error.status>=400&&error.status<600) return res.status(error.status).json({error:error.message});
+  if (Number.isInteger(error.status)&&error.status>=400&&error.status<600) return res.status(error.status).json({error:error.message,...(error.status===403&&error.message==='ACCOUNT_SUSPENDED'&&error.accountBlock?{accountBlock:error.accountBlock}:{})});
   if (error instanceof ScanError) return res.status(error.status).json({ error: error.message });
   if (error.type === 'entity.too.large') return res.status(413).json({error:'حجم درخواست بیش‌ازحد مجاز است. فقط لینک یا گزارش صادرشده را ارسال کنید.'});
   if (error.type === 'entity.parse.failed') return res.status(400).json({error:'درخواست نامعتبر است.'});

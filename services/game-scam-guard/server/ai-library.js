@@ -33,7 +33,7 @@ export function createLibrary({auth=createEmailAuth(),url=process.env.SUPABASE_U
  }
  return async function run(token,value){
   if(typeof token!=='string'||token.length>16000)throw fail(401);
-  const p=auth.session({sessionToken:token});if(!p||typeof p.email!=='string'||!Number.isFinite(p.expiresAt)||p.expiresAt<=Date.now())throw fail(401);
+  const p=await (auth.checkedSession||auth.session)({sessionToken:token});if(!p||typeof p.email!=='string'||!Number.isFinite(p.expiresAt)||p.expiresAt<=Date.now())throw fail(401);
   const clean=value===undefined?undefined:validateLibrary(value);
   await privateBucket();
   // Ownership comes exclusively from the authenticated session, never a caller path.
