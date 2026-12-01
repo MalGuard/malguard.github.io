@@ -39,6 +39,7 @@ function gatewayFixture(route){
  const headers={'Access-Control-Allow-Origin':base,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
  if(req.method()==='GET'&&url.pathname==='/api/public-models')return route.fulfill({contentType:'application/json',headers,body:JSON.stringify({models:gatewayModels,thinking:{available:true,provider:'workers_ai_rest',byMode:{chat:true,work:true,code:true}},search:{available:true,provider:'tavily',modes:['web','research']},accountQuota:{enabled:false}})});
+ if(req.method()==='GET'&&url.pathname==='/api/account-usage')return route.fulfill({contentType:'application/json',headers,body:JSON.stringify({limitTokens:1000000,usedTokens:12000,remainingTokens:988000,resetAt:'2027-01-01T00:00:00.000Z',windows:{day:{limitTokens:40000,usedTokens:2000,remainingTokens:38000,resetAt:'2027-01-01T00:00:00Z'},week:{limitTokens:250000,usedTokens:12000,remainingTokens:238000,resetAt:'2027-01-01T00:00:00Z'}},models:{}})});
  if(req.method()!=='POST'||url.pathname!=='/api/public-model-chat')throw Error('unexpected gateway endpoint');
  assert.equal(req.headers().authorization,'Bearer synthetic-session-valid-user');
  const body=req.postDataJSON();
