@@ -135,3 +135,19 @@ test('signed owner account requests reject tampering and expired timestamps',asy
   await assert.rejects(()=>run({...good,payload:JSON.stringify({...input,message:'Tampered'})}),{status:403});
   await assert.rejects(()=>run(signed({...input,at:-40000})),{status:400});assert.equal(called,1);
 });
+
+test('suspension details follow verified identity; appeal ticket is scoped and mail is reported truthfully',async()=>{
+ let time=1000,mail=[],saved=0,delivery=null,state={status:'active',revision:0,notices:[],plan:'free'};
+ const store={enabled:true,status:{},findByEmail:async email=>({id:'test-id',email,username:'test_user'}),controls:async()=>state,
+ submitAppeal:async(email,revision,body)=>{assert.equal(email,'player@example.invalid');assert.equal(revision,1);assert.equal(body,'Please review');saved++;return {ok:true,id:'synthetic-appeal'};},
+ recordAppealDelivery:async(id,owner,user)=>{delivery={id,owner,user};}};
+ const auth=createEmailAuth({apiKey:'x'.repeat(32),fromEmail:'guard@example.com',accountStore:store,now:()=>time,fetchImpl:async(_url,opts)=>{mail.push(JSON.parse(opts.body));return {ok:mail.at(-1).subject!=='MalGuard appeal received'};}});
+ const challenge=await auth.start({emailAddress:'player@example.invalid'});const code=mail[0].htmlContent.match(/>(\d{6})</)[1];const token=(await auth.verify({...challenge,code})).sessionToken;
+ state={...state,status:'suspended',revision:1,reason:'Synthetic reason',suspendedAt:'2026-12-01T00:00:00Z'};
+ let ticket;await assert.rejects(()=>auth.checkedSession({sessionToken:token}),e=>{assert.equal(e.message,'ACCOUNT_SUSPENDED');assert.equal(e.accountBlock.reason,'Synthetic reason');ticket=e.accountBlock.appealTicket;return true;});
+ await assert.rejects(()=>auth.checkedSession({sessionToken:ticket}),{status:401});
+ await assert.rejects(()=>auth.appeal({appealTicket:token,body:'Please review'}),{status:401});
+ assert.deepEqual(await auth.appeal({appealTicket:ticket,body:'Please review'}),{ok:true,id:'synthetic-appeal',ownerMail:true,userMail:false});assert.equal(saved,1);assert.deepEqual(delivery,{id:'synthetic-appeal',owner:true,user:false});
+ state={...state,revision:3};await assert.rejects(()=>auth.checkedSession({sessionToken:token}),e=>e.message==='ACCOUNT_REVOKED'&&!e.accountBlock);
+ time+=16*60*1000;await assert.rejects(()=>auth.appeal({appealTicket:ticket,body:'Please review'}),{status:401});assert.equal(saved,1);
+});
