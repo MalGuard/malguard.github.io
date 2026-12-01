@@ -110,3 +110,29 @@ test('welcome mail failure still returns a session after the account is created'
   assert.match(verified.sessionToken,/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);assert.equal(calls,2);
 });
 
+
+test('account controls reject suspended, deleted and revoked sessions and fail closed',async()=>{
+  let state={accountId:'a30887c8-53e5-4a45-8961-3ee0082d7ab2',status:'active',sessionRevision:0,plan:'free'},body,unavailable=false;
+  const store={enabled:true,status:{},findByEmail:async()=>null,readControlState:async()=>{if(unavailable)throw new Error('database failure');return {...state};}};
+  const auth=createEmailAuth({apiKey:'x'.repeat(32),fromEmail:'guard@example.com',enforceAccountControls:true,accountStore:store,fetchImpl:async(_,options)=>{body=JSON.parse(options.body);return {ok:true};}});
+  const challenge=await auth.start({emailAddress:'player@example.com'});
+  const token=await auth.verify({...challenge,code:body.htmlContent.match(/>(\d{6})</)[1]});
+  assert.equal((await auth.session(token)).accountId,state.accountId);
+  for(const status of ['suspended','soft_deleted']){state.status=status;await assert.rejects(()=>auth.session(token),{status:403});}
+  state.status='active';state.sessionRevision=1;
+  await assert.rejects(()=>auth.session(token),{status:401});
+  state.sessionRevision=0;state.accountId='a30887c8-53e5-4a45-8961-3ee0082d7ab3';
+  await assert.rejects(()=>auth.session(token),{status:401});
+  unavailable=true;await assert.rejects(()=>auth.session(token),{status:503});
+});
+
+test('legacy sessions upgrade only at revision zero',async()=>{
+  let body,revision=0;
+  const common={apiKey:'x'.repeat(32),fromEmail:'guard@example.com',accountStore:{enabled:true,status:{},findByEmail:async()=>null,readControlState:async()=>({accountId:'a30887c8-53e5-4a45-8961-3ee0082d7ab2',status:'active',sessionRevision:revision,plan:'plus'})},fetchImpl:async(_,options)=>{body=JSON.parse(options.body);return {ok:true};}};
+  const legacy=createEmailAuth({...common,enforceAccountControls:false});
+  const challenge=await legacy.start({emailAddress:'legacy@example.com'});
+  const token=await legacy.verify({...challenge,code:body.htmlContent.match(/>(\d{6})</)[1]});
+  const controlled=createEmailAuth({...common,enforceAccountControls:true});
+  assert.equal((await controlled.session(token)).plan,'plus');
+  revision=1;await assert.rejects(()=>controlled.session(token),{status:401});
+});
