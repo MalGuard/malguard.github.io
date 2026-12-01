@@ -11,7 +11,7 @@ export function createMccAccountAdmin({store=createAccountStore(),publicKey=PUBL
   if(sig.length!==64||!verify('sha256',Buffer.from(body.payload),{key,dsaEncoding:'ieee-p1363'},sig))throw fail(403,'Admin authorization denied.');
   let p;try{p=JSON.parse(body.payload);}catch{throw fail(400,'Invalid request.');}
   if(!p||Object.keys(p).sort().join(',')!=='accountId,action,at,message,requestId'||!UUID.test(p.requestId)||!UUID.test(p.accountId)||!Number.isSafeInteger(p.at)||Math.abs(now()-p.at)>30000||!['suspend','restore','message'].includes(p.action))throw fail(400,'Invalid request.');
-  if(p.action==='message'?(typeof p.message!=='string'||!p.message.trim()||p.message.length>2000):p.message!==null)throw fail(400,'Invalid message.');
+  if(p.action==='message'?(typeof p.message!=='string'||!p.message.trim()||p.message.length>2000):p.action==='suspend'?(p.message!==null&&(typeof p.message!=='string'||!p.message.trim()||p.message.length>1000)):p.message!==null)throw fail(400,'Invalid message.');
   const result=await store.adminAction(p);
   if(result?.ok!==true)throw fail(result?.error==='account_not_found'?404:409,'Account operation rejected.');
   return {ok:true};
