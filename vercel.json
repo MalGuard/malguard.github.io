@@ -124,6 +124,23 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/console-8d42b69fda13705cc47a.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
     }
   ],
   "git": {

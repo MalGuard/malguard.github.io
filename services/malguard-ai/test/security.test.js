@@ -112,6 +112,18 @@ test('HTTP API validates JSON, content type, CORS, disabled switch and request l
  assert.equal((await post(base,{message:'x'.repeat(MAX_BODY_BYTES)})).status,413);
  const disabled=await serve(t,{enabled:false});assert.equal((await post(disabled,{})).status,503);const s=await(await fetch(disabled+'/status')).json();assert.equal(s.enabled,false);assert.ok(Object.values(s.tools).every(x=>x.state==='disabled'));
 });
+test('public capability status omits internal integration diagnostics without mutating upstream state',async t=>{
+ const internal={model:{state:'configured',provider:'private-fixture',model:'private-upstream-id',reason:'private-diagnostic',defaultModel:'public-choice',models:[{id:'public-choice',label:'Public choice',state:'configured',provider:'private-fixture',reason:'private-diagnostic'}]},tools:{fixture:{state:'available',reason:'private-diagnostic',internal:'private-configuration'}}};
+ const orchestrator={status:()=>internal};
+ for(const enabled of [true,false]){
+  const base=await serve(t,{enabled,orchestrator});
+  const response=await fetch(base+'/status');assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
+  const data=await response.json();assert.equal(data.enabled,enabled);assert.deepEqual(data.tools,{fixture:{state:enabled?'available':'disabled'}});
+  assert.deepEqual(data.model,{state:enabled?'configured':'disabled',liveVerified:false,defaultModel:'public-choice',models:[{id:'public-choice',label:'Public choice',state:enabled?'configured':'disabled'}]});
+  assert.equal(JSON.stringify(data).includes('private-'),false);
+ }
+ assert.equal(internal.tools.fixture.state,'available');
+});
 test('HTTP streaming is real tool progress plus one complete result; no fabricated tokens',async t=>{
  const base=await serve(t);const r=await post(base,{mode:'worker',tool:'gta_guard',input:{file:{name:'benign.txt',base64:Buffer.from('hello').toString('base64')}},consent:{fileUpload:true}}, {Accept:'application/x-ndjson',Origin:'https://malguard.github.io'});
  assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/ndjson/);const lines=(await r.text()).trim().split('\n').map(JSON.parse);assert.equal(lines[0].event.phase,'tool_started');assert.equal(lines[1].event.phase,'tool_finished');assert.equal(lines[2].result.result.outcome,'no_evidence');assert.equal(lines.length,3);assert.equal(r.headers.get('cache-control'),'no-store');

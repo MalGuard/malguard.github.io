@@ -37,8 +37,14 @@ export function createApp({orchestrator=createOrchestrator(),enabled=process.env
   app.get('/status',async(req,res)=>{
     await orchestrator.refresh?.();
     const status=orchestrator.status();
-    if(!enabled)for(const tool of Object.values(status.tools))Object.assign(tool,{state:'disabled',reason:'service_disabled'});
-    res.json({enabled,...status});
+    // Public capabilities only: never serialize upstream diagnostics or configuration.
+    const state=value=>['available','configured','disabled'].includes(value)?value:'disabled';
+    const tools=Object.fromEntries(Object.entries(status.tools||{}).map(([id,tool])=>[id,{state:enabled?state(tool?.state):'disabled'}]));
+    const source=status.model||{};
+    const model={state:enabled?state(source.state):'disabled',liveVerified:enabled&&source.liveVerified===true};
+    if(typeof source.defaultModel==='string')model.defaultModel=source.defaultModel;
+    if(Array.isArray(source.models))model.models=source.models.filter(m=>typeof m?.id==='string'&&typeof m.label==='string').map(m=>({id:m.id,label:m.label,state:enabled?state(m.state):'disabled'}));
+    res.json({enabled,model,tools,modes:['chat','worker'],history:'client_memory',streaming:'ndjson_events',retention:'no_application_storage'});
   });
   app.post('/chat',async(req,res,next)=>{
     if(!enabled)return res.status(503).json({error:'service_disabled'});
