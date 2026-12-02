@@ -1,5 +1,35 @@
 // User-facing quota state comes from the authenticated server, never local estimates.
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+// Keep canonical quota keys internal. Friendly names describe the actual
+// model family, never the hosting provider or an unrelated product.
+const modelBrands=[
+ [/^granite(?:[-.]|$)/,'Granite','ibm'],[/^gpt-oss(?:[-.]|$)/,'GPT-OSS','openai'],
+ [/^(?:gpt-\d|chatgpt|o[134](?:[-.]|$))/,'GPT','openai'],
+ [/^gemini(?:[-.]|$)/,'Gemini','gemini'],[/^gemma(?:[-.]|$)/,'Gemma','gemma'],
+ [/^qwen(?:\d|[-.]|$)/,'Qwen','qwen'],[/^llama(?:[-.]|$)/,'Llama','meta'],
+ [/^nemotron(?:[-.]|$)/,'Nemotron','nvidia'],[/^mistral(?:[-.]|$)|^mixtral(?:[-.]|$)/,'Mistral','mistral'],
+ [/^glm(?:[-.]|\d|$)/,'GLM','zhipu'],[/^claude(?:[-.]|$)/,'Claude','claude'],
+ [/^deepseek(?:[-.]|$)/,'DeepSeek','deepseek']
+];
+function modelIdentity(key){
+ const model=String(key).toLowerCase().split('/').pop().split(':').filter(Boolean);
+ const raw=model.length>1&&['workers_ai','workers_ai_rest','gemini','openrouter','groq'].includes(model[0])?model[1]:model[0]||'';
+ const brand=modelBrands.find(([pattern])=>pattern.test(raw));
+ if(!brand)return {name:'Other model',icon:null,variant:''};
+ let variant='';
+ if(brand[1]==='GPT-OSS')variant=raw.match(/\b\d+b\b/i)?.[0].toUpperCase()||'';
+ else if(brand[1]==='Granite')variant=raw.includes('micro')?'Micro':'';
+ else if(brand[1]==='Nemotron')variant=raw.includes('ultra')?'Ultra':raw.includes('super')?'Super':'';
+ else if(brand[1]==='Gemini')variant=[raw.match(/^gemini-(\d+(?:\.\d+)?)/)?.[1],raw.includes('flash-lite')?'Flash-Lite':raw.includes('flash')?'Flash':raw.includes('pro')?'Pro':''].filter(Boolean).join(' ');
+ else if(brand[1]==='Qwen'||brand[1]==='Gemma'||brand[1]==='Llama')variant=[raw.match(/^(?:qwen|gemma|llama)-?(\d+(?:\.\d+)?)/)?.[1],raw.match(/(?:^|[-.])(\d+b)(?:[-.]|$)/i)?.[1]?.toUpperCase()].filter(Boolean).join(' · ');
+ return {name:brand[1],icon:brand[2],variant};
+}
+function modelMark(icon){
+ const badge=node('span',undefined,'mg-model-mark');badge.setAttribute('aria-hidden','true');
+ if(!icon){badge.append(node('span','◇','mg-model-fallback'));return badge;}
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('focusable','false');use.setAttribute('href','./model-brand-icons.svg?v=20261202#'+icon);svg.append(use);badge.append(svg);return badge;
+}
 export function createUsageView({locale,getUsage,refresh,hasSession,getModel,changeModel}){
  const button=document.getElementById('usage-entry'),composer=document.getElementById('composer');
  const dialog=node('dialog',undefined,'mg-usage-dialog');dialog.setAttribute('aria-labelledby','mg-usage-title');document.body.append(dialog);
@@ -33,13 +63,17 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
   const grid=node('div',undefined,'mg-usage-grid');for(const [k,w]of windows(u))grid.append(meter(k,w));dialog.append(grid);
   const section=node('section',undefined,'mg-model-section');section.append(node('h3',t('Model limits · daily','سقف روزانه مدل‌ها'),'mg-model-title'));
   const list=node('div',undefined,'mg-usage-models');
-  for(const [key,m] of Object.entries(u.models||{})){
+  const models=Object.entries(u.models||{}).filter(([,m])=>m&&Number.isFinite(m.limitTokens)&&Number.isFinite(m.limitMessages)).map(([key,m])=>({key,m,identity:modelIdentity(key)}));
+  const familyCounts=new Map();for(const {identity} of models)familyCounts.set(identity.name,(familyCounts.get(identity.name)||0)+1);
+  for(const {key,m,identity} of models){
    if(!m||!Number.isFinite(m.limitTokens)||!Number.isFinite(m.limitMessages))continue;
    const row=node('article',undefined,'mg-usage-model'),detail=node('div',undefined,'mg-model-detail'),stats=node('div',undefined,'mg-model-stats');
-   detail.append(node('strong',key.replace(/^[^:]+:/,'')),node('span',num(m.usedTokens)+' / '+num(m.limitTokens)+' '+t('tokens','توکن')+' · '+num(m.usedMessages)+' / '+num(m.limitMessages)+' '+t('messages','پیام')),node('small',t('Context: ','کانتکست: ')+num(m.contextTokens)+' '+t('estimated input tokens','توکن ورودی تخمینی')));
+   const label=identity.icon?identity.name:t('Other model','مدل دیگر'),head=node('div',undefined,'mg-model-identity'),name=node('strong',label,'mg-model-name');
+   head.append(modelMark(identity.icon),name);if(familyCounts.get(identity.name)>1&&identity.variant)head.append(node('small',identity.variant,'mg-model-variant'));
+   detail.append(head,node('span',num(m.usedTokens)+' / '+num(m.limitTokens)+' '+t('tokens','توکن')+' · '+num(m.usedMessages)+' / '+num(m.limitMessages)+' '+t('messages','پیام')),node('small',t('Context: ','کانتکست: ')+num(m.contextTokens)+' '+t('estimated input tokens','توکن ورودی تخمینی')));
    const consumed=Math.max(0,Number(m.usedTokens)||0),percent=m.limitTokens>0?Math.min(100,Math.floor(consumed/m.limitTokens*100)):null;
    stats.append(node('strong',percent===null?t('Paused','متوقف'):num(percent)+'% '+t('used','مصرف‌شده')));
-   const bar=node('progress');bar.max=Math.max(1,m.limitTokens);bar.value=Math.min(bar.max,consumed);bar.setAttribute('aria-label',key+' · '+t('token usage','مصرف توکن'));stats.append(bar);row.append(detail,stats);list.append(row);
+   const bar=node('progress');bar.max=Math.max(1,m.limitTokens);bar.value=Math.min(bar.max,consumed);bar.setAttribute('aria-label',label+' · '+t('token usage','مصرف توکن'));stats.append(bar);row.append(detail,stats);list.append(row);
   }
   if(!list.children.length)list.append(node('p',t('No model usage details available yet.','هنوز جزئیات مصرف مدل‌ها در دسترس نیست.'),'mg-model-empty'));
   section.append(list);dialog.append(section);

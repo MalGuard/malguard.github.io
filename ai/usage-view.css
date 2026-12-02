@@ -74,3 +74,12 @@ html:root body :is(.mg-usage-dialog,.mg-quota-lock) button:focus-visible{outline
  html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:10px}.mg-reset-pill{font-size:9px;padding:5px 4px}
  .mg-model-section{padding:13px}.mg-usage-model{grid-template-columns:minmax(0,1fr);gap:10px}.mg-quota-lock{padding:12px}
 }
+
+/* Brand marks use a local, reviewed SVG sprite; no external image requests. */
+.mg-model-identity{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.mg-model-mark{width:26px;height:26px;display:inline-grid;place-items:center;flex:none;border-radius:7px;background:var(--usage-pill);color:var(--usage-ink)}
+.mg-model-mark svg{display:block;width:18px;height:18px;color:inherit}
+.mg-model-identity .mg-model-name{font-size:14px;line-height:1.35;font-weight:650;letter-spacing:-.015em}
+.mg-model-identity .mg-model-variant{font-size:10px;font-weight:500;line-height:1.25}
+.mg-model-fallback{font-size:16px;line-height:1}
+@media(max-width:500px){.mg-model-identity{gap:7px}.mg-model-mark{width:24px;height:24px}.mg-model-mark svg{width:16px;height:16px}}
