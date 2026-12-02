@@ -99,12 +99,6 @@
       "surface": "approved Fusion"
     },
     {
-      "path": "ios-preview/index.html",
-      "baselineSHA256": "a29be316085a72bbbd7d6f000d75f188a24adfd7a8ee5c0149f595c1b9dbbef7",
-      "preparedSHA256": "5e3e952ec061b74ac78666d70c892986318966fd6f54e4f450387caf6e6ea577",
-      "surface": "preserved content and functional controls"
-    },
-    {
       "path": "labs.html",
       "baselineSHA256": "a20fc365efd95b28ac8163a02b0b5e11ceb6a7b2b7df91c46f5bc641d8485d8d",
       "preparedSHA256": "58652f9fced0cd7223268b0b53213fc557b1a6f9394b1878a67dc96c5b51d9ba",
@@ -257,15 +251,14 @@
       "surface": "preserved content and functional controls"
     }
   ],
-  "publicRouteCount": 51,
+  "publicRouteCount": 50,
   "unshippedDeveloperPrototypes": "Excluded from Pages exactly as before. No admin/server/download source is published.",
   "functionalRuntimePreserved": [
     "assets/public-release.mjs",
     "assets/public-release-model.mjs",
     "assets/i18n.mjs",
     "assets/malware-ai-update.js",
-    "assets/page-history.js",
-    "ios-preview/app.js"
+    "assets/page-history.js"
   ],
   "assetPolicy": "Authentic marks, exact approved particle/GTA engine and time lines; no inactive laptop or Apple model copied.",
   "integrationBaseCommit": "05991be3e18b42a84aed17994ef404f0bcfe54d7"

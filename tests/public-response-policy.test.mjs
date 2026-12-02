@@ -11,7 +11,14 @@ test('HTTPS response baseline covers all public routes without unverified subdom
 test('public documents only declare the canonical origin',()=>{
  for(const route of ['/','/index.html'])assert.equal(headers(route)['access-control-allow-origin'],'https://malguard.site');
 });
-test('public preview is not advertised in robots and retains indexing protection',()=>{
+test('unreleased preview is excluded from production inventory, builds and public navigation',()=>{
+ const inventory=JSON.parse(read('tests/unified-source-inventory.json'));
+ assert.equal(inventory.publicRouteCount,inventory.routes.length);
+ assert.ok(!inventory.routes.some(r=>r.path.startsWith('ios-preview/')));
+ for(const path of ['about.html','tools.html','assets/contextual-header.js'])assert.ok(!read(path).includes('/ios-preview/'),path);
+ assert.ok(!read('.github/workflows/static.yml').includes('cp -R ios-preview'));
+ assert.ok(read('.github/workflows/static.yml').includes('test ! -e _site/ios-preview'));
+ assert.ok(read('.github/workflows/experience-validation.yml').includes('test ! -e _site/ios-preview'));
  assert.doesNotMatch(read('robots.txt'),/^Disallow:\s*\/ios-preview\//m);
  assert.match(read('ios-preview/index.html'),/<meta name="robots" content="noindex,nofollow">/);
  assert.equal(headers('/ios-preview/(.*)')['x-robots-tag'],'noindex, nofollow, noarchive');
