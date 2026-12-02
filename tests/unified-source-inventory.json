@@ -35,10 +35,6 @@
       "surface": "Native project resource or reporting page"
     },
     {
-      "path": "console-8d42b69fda13705cc47a.html",
-      "surface": "Private console"
-    },
-    {
       "path": "contact.html",
       "surface": "Borderless direct email, official Instagram and founder LinkedIn contact links"
     },
@@ -251,7 +247,7 @@
       "surface": "preserved content and functional controls"
     }
   ],
-  "publicRouteCount": 50,
+  "publicRouteCount": 49,
   "unshippedDeveloperPrototypes": "Excluded from Pages exactly as before. No admin/server/download source is published.",
   "functionalRuntimePreserved": [
     "assets/public-release.mjs",

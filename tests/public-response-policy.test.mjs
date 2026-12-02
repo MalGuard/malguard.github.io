@@ -30,3 +30,10 @@ test('existing restrictive AI policy remains intact',()=>{
  assert.match(policy,/frame-ancestors 'none'/);
  assert.match(policy,/object-src 'none'/);
 });
+
+test('retired administrator entry is outside the public inventory',()=>{
+ const inventory=JSON.parse(read('tests/unified-source-inventory.json'));
+ assert.ok(!inventory.routes.some(r=>r.surface==='Private console'));
+ assert.ok(read('tools/build-public-site.py').includes('retire-public-admin.py'));
+ assert.ok(read('.github/workflows/static.yml').includes('python3 tools/retire-public-admin.py _site'));
+});

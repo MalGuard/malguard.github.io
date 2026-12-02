@@ -26,6 +26,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           test ! -e _site/ios-preview
+          test ! -e _site/console-8d42b69fda13705cc47a.html
+          test ! -e _site/assets/site-entry.js
+          python3 tests/retire-public-admin-test.py
           node --test tests/product-engine-drive.test.mjs tests/shared-card-videos.test.mjs
           node tests/public-release/browser.cjs
           npm run test:game-scam-guard
