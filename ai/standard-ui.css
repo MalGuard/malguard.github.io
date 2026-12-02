@@ -70,7 +70,7 @@ html:root body.mg-pro .pro-in-composer .pro-select-sub,html:root body.mg-pro .pr
 html:root body.mg-pro .pro-in-composer .pro-select-label{max-width:160px}
 html:root body.mg-pro .composer-actions{flex:1;justify-content:flex-end;min-width:0}
 /* Menus, dialogs */
-html:root body.mg-pro :is(.pro-select-list,#attach-options,.history-menu,dialog,#pro-settings){background:var(--s-raised)!important;border-color:var(--s-border)!important}
+html:root body.mg-pro :is(.pro-select-list,#attach-options,.history-menu,dialog:not(.mg-usage-dialog),#pro-settings){background:var(--s-raised)!important;border-color:var(--s-border)!important}
 html:root body.mg-pro dialog::backdrop{background:rgba(0,0,0,.4);backdrop-filter:none}
 html:root body.mg-pro .pro-sheet-head{background:var(--s-raised)}
 @media (max-width:760px){
