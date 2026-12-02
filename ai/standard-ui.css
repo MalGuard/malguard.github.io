@@ -70,7 +70,7 @@ html:root body.mg-pro .pro-in-composer .pro-select-sub,html:root body.mg-pro .pr
 html:root body.mg-pro .pro-in-composer .pro-select-label{max-width:160px}
 html:root body.mg-pro .composer-actions{flex:1;justify-content:flex-end;min-width:0}
 /* Menus, dialogs */
-html:root body.mg-pro :is(.pro-select-list,#attach-options,.history-menu,dialog:not(.mg-usage-dialog),#pro-settings){background:var(--s-raised)!important;border-color:var(--s-border)!important}
+html:root body.mg-pro :is(.pro-select-list,#attach-options,.history-menu,dialog:not(.mg-usage-dialog,.ai-account,.mg-account-block),#pro-settings){background:var(--s-raised)!important;border-color:var(--s-border)!important}
 html:root body.mg-pro dialog::backdrop{background:rgba(0,0,0,.4);backdrop-filter:none}
 html:root body.mg-pro .pro-sheet-head{background:var(--s-raised)}
 @media (max-width:760px){
@@ -259,3 +259,108 @@ html:root body.mg-pro :is(.answer,.bubble){font-size:15.5px!important;line-heigh
 html:root body.mg-pro .answer :is(h1,h2,h3){letter-spacing:-.02em!important;font-weight:600!important}
 html:root body.mg-pro :focus-visible{outline:2px solid color-mix(in srgb,var(--s-text) 55%,transparent)!important;outline-offset:2px!important}
 @media (max-width:760px){html:root body.mg-pro .intro::before{width:38px;height:38px;margin-bottom:14px}html:root body.mg-pro .intro h1{font-size:30px!important;margin-bottom:22px!important}}
+
+/* Account dialogs — centered, monochrome, responsive. Presentation only. */
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] {
+ --mg-account-bg:#18181a; --mg-account-field:#111113; --mg-account-text:#f5f5f5;
+ --mg-account-muted:#b8b8bd; --mg-account-line:#454549; --mg-account-primary:#f2f2f2; --mg-account-primary-ink:#151515;
+ position:fixed!important; inset:0!important; margin:auto!important;
+ box-sizing:border-box!important; width:min(480px,calc(100% - 32px))!important;
+ max-width:calc(100% - 32px)!important; height:fit-content!important;
+ max-height:calc(100vh - 32px)!important;
+ max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)))!important;
+ padding:clamp(20px,4vw,36px)!important; overflow:auto!important; overscroll-behavior:contain;
+ border:1px solid var(--mg-account-line)!important; border-radius:24px!important;
+ background:var(--mg-account-bg)!important; color:var(--mg-account-text)!important;
+ box-shadow:0 24px 80px #0008!important; color-scheme:dark; text-align:start;
+}
+html.theme-light:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby],
+html[data-theme=light]:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] {
+ --mg-account-bg:#fff; --mg-account-field:#f7f7f7; --mg-account-text:#171717;
+ --mg-account-muted:#5b5b60; --mg-account-line:#c9c9ce; --mg-account-primary:#202020; --mg-account-primary-ink:#fff;
+ color-scheme:light;
+}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby]::backdrop {
+ background:rgba(0,0,0,.72)!important; backdrop-filter:blur(10px)!important; -webkit-backdrop-filter:blur(10px)!important;
+}
+html:root body dialog.ai-account[aria-labelledby]> * {width:100%;margin-inline:0;box-sizing:border-box}
+html:root body dialog.ai-account[aria-labelledby] .account-product-mark {
+ display:block;width:52px!important;height:52px!important;margin:0 auto 18px!important;object-fit:contain;
+}
+html:root body dialog.ai-account[aria-labelledby] h2,
+html:root body dialog.mg-account-block[aria-labelledby] h1 {
+ font-size:clamp(25px,4vw,32px)!important;font-weight:650!important;line-height:1.2!important;
+ letter-spacing:-.025em!important;text-align:center;margin:0 0 12px!important;color:var(--mg-account-text)!important;overflow-wrap:anywhere;
+}
+html:root body dialog.ai-account[aria-labelledby] .account-note {
+ color:var(--mg-account-muted)!important;font-size:13px!important;line-height:1.65!important;margin:0 0 20px!important;
+}
+html:root body dialog.ai-account[aria-labelledby]>.account-note{text-align:center}
+html:root body dialog.ai-account[aria-labelledby] form {display:grid;gap:14px}
+html:root body dialog.ai-account[aria-labelledby] label {color:var(--mg-account-text)!important;gap:7px;min-width:0;font-size:13px;font-weight:500}
+html:root body dialog.ai-account[aria-labelledby] .account-two-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] :is(input:not([type=checkbox]):not([type=radio]),textarea) {
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;
+ background:var(--mg-account-field)!important;color:var(--mg-account-text)!important;
+ border:1px solid var(--mg-account-line)!important;border-radius:12px!important;padding:12px 14px!important;
+ font-size:16px!important;line-height:1.4;caret-color:var(--mg-account-text);
+}
+html:root body dialog.ai-account[aria-labelledby] input:-webkit-autofill,
+html:root body dialog.ai-account[aria-labelledby] input:-webkit-autofill:hover,
+html:root body dialog.ai-account[aria-labelledby] input:-webkit-autofill:focus {
+ -webkit-box-shadow:0 0 0 1000px var(--mg-account-field) inset!important;
+ -webkit-text-fill-color:var(--mg-account-text)!important;caret-color:var(--mg-account-text);
+}
+html:root body dialog.ai-account[aria-labelledby] input:autofill {
+ box-shadow:0 0 0 1000px var(--mg-account-field) inset!important;
+}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] :is(input,textarea)::placeholder {color:var(--mg-account-muted);opacity:.85}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] :is(button,input,textarea):focus-visible {
+ outline:2px solid var(--mg-account-text)!important;outline-offset:3px!important;
+}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] button {
+ min-height:46px!important;border-radius:12px!important;font-weight:600;
+ border:1px solid var(--mg-account-line)!important;background:transparent!important;color:var(--mg-account-text)!important;
+}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] button:disabled{opacity:.5;cursor:not-allowed}
+html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby] :is(.account-submit,.mg-block-form button[type=submit]) {
+ width:100%;min-height:50px!important;background:var(--mg-account-primary)!important;color:var(--mg-account-primary-ink)!important;
+ border-color:transparent!important;
+}
+html:root body dialog.ai-account[aria-labelledby] .account-actions {display:grid!important;grid-template-columns:1fr;gap:10px;margin:12px 0 0!important}
+html:root body dialog.ai-account[aria-labelledby] .account-actions button {width:100%}
+html:root body dialog.ai-account[aria-labelledby] >button:not(.account-close){margin-top:10px}
+html:root body dialog.ai-account[aria-labelledby] .account-close {
+ position:absolute!important;inset-block-start:12px!important;inset-inline-end:12px!important;
+ display:grid!important;place-items:center;width:40px!important;height:40px!important;min-height:40px!important;
+ padding:0!important;margin:0!important;border-radius:50%!important;font-size:0!important;
+}
+html:root body dialog.ai-account[aria-labelledby] .account-close::before {content:"×";font-size:23px;line-height:1;width:auto;color:var(--mg-account-text)}
+html:root body dialog.ai-account[aria-labelledby] .account-strength progress {accent-color:var(--mg-account-muted)}
+html:root body dialog.ai-account[aria-labelledby] [role=alert] {color:var(--mg-account-text)!important}
+html:root body dialog.ai-account[aria-labelledby] .username-heading .account-suggestion{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+html:root body dialog.mg-account-block[aria-labelledby] {width:min(540px,calc(100% - 32px))!important}
+html:root body dialog.mg-account-block[aria-labelledby][open] {display:block!important}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-card{width:100%;padding:0;margin:0 auto}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-card img{width:56px;height:56px;margin:0 auto 14px}
+html.theme-light:root body dialog.mg-account-block[aria-labelledby] .mg-block-card img,
+html[data-theme=light]:root body dialog.mg-account-block[aria-labelledby] .mg-block-card img{filter:brightness(0)}
+html:root body dialog.mg-account-block[aria-labelledby] :is(.mg-block-kicker,.mg-block-card p,.mg-block-card small) {color:var(--mg-account-muted)!important}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-card p {font-size:14px;line-height:1.6;margin:0}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-reason {
+ background:var(--mg-account-field)!important;border:1px solid var(--mg-account-line)!important;
+ border-inline-start:3px solid var(--mg-account-muted)!important;border-radius:12px;padding:14px 16px;margin:20px 0 12px;
+}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-reason p{color:var(--mg-account-text)!important;margin:6px 0 0;unicode-bidi:plaintext}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-form{margin:18px 0 12px;gap:12px}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-form[hidden]{display:none!important}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-form textarea{min-height:100px!important;resize:vertical}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-status{font-size:13px!important}
+html:root body dialog.mg-account-block[aria-labelledby] .mg-block-secondary{margin-top:16px}
+@media(max-width:440px){
+ html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby]{width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;padding:20px!important;border-radius:20px!important}
+ html:root body dialog.ai-account[aria-labelledby] .account-two-columns,html:root body dialog.ai-account[aria-labelledby] .account-strength ul{grid-template-columns:1fr}
+}
+@media(max-height:520px){
+ html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby]{padding:18px 22px!important}
+}
