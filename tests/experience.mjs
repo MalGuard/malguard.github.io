@@ -189,23 +189,26 @@ for (const [name, engine, sizes] of browserMatrix.filter(([name])=>!selectedBrow
     const context=await browser.newContext({...fixtureTLS,reducedMotion:'reduce'});
     await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
     const page=await context.newPage();
-    const readBrand = async path => {
+    const readBrand = async (path, headingSelector) => {
       await page.goto(base + path);
       await settle(page);
       await page.waitForFunction(() => document.documentElement.dataset.theme);
+      return page.evaluate(selector => {
+        const body = getComputedStyle(document.body).backgroundColor;
+        // A transparent body still paints on the document's shared canvas.
+        const canvas = body === 'rgba(0, 0, 0, 0)'
+          ? getComputedStyle(document.documentElement).backgroundColor
+          : body;
+        return {
+          canvas,
+          heading: getComputedStyle(document.querySelector(selector)).fontFamily,
+          accent: getComputedStyle(document.documentElement).getPropertyValue('--mg-accent').trim(),
+        };
+      }, headingSelector);
     };
-    await readBrand('/products.html');
-    const original=await page.evaluate(()=>({
-      body:getComputedStyle(document.body).backgroundColor,
-      heading:getComputedStyle(document.querySelector('.product-hero h1')).fontFamily,
-      accent:getComputedStyle(document.documentElement).getPropertyValue('--mg-accent').trim()
-    }));
-    await readBrand('/threat-radar.html');
-    const radar=await page.evaluate(()=>({
-      body:getComputedStyle(document.body).backgroundColor,
-      heading:getComputedStyle(document.querySelector('.radar-hero h1')).fontFamily,
-      accent:getComputedStyle(document.documentElement).getPropertyValue('--mg-accent').trim()
-    }));
+    const original = await readBrand('/products.html', '.product-hero h1');
+    assert.notEqual(original.canvas, 'rgba(0, 0, 0, 0)', 'The shared site canvas must be painted');
+    const radar = await readBrand('/threat-radar.html', '.radar-hero h1');
     assert.deepEqual(radar,original,'Radar must inherit the exact existing MalGuard background, heading font and brand accent');
     await context.close();
   });
