@@ -49,6 +49,44 @@
 .mg-lock-actions button{border:1px solid var(--usage-line);border-radius:12px;background:var(--usage-card);color:var(--usage-ink);padding:9px 12px}
 .mg-usage-dialog button:focus-visible,.mg-lock-actions button:focus-visible{outline:2px solid #b66a78;outline-offset:3px}
 @keyframes mg-meniscus{from{transform:translateX(-1.5%) rotate(-.6deg)}to{transform:translateX(1.5%) rotate(.6deg)}}
-@media(prefers-color-scheme:dark){.mg-usage-dialog,.mg-quota-lock{--usage-bg:#17181b;--usage-card:#202126;--usage-ink:#f0f1f4;--usage-muted:#a8acb6;--usage-line:#383a42;--orb-bg:#303c4b;--orb-rim:#65798e;--orb-ink:#f5f8fc;--orb-deep:#3e607e;--orb-mid:#648aa9;--orb-top:#98b6cc;color-scheme:dark}.mg-water{box-shadow:inset 0 0 0 3px #ffffff0f,0 6px 18px #0003}.mg-water strong{text-shadow:0 1px 5px #172435b0}.mg-usage-tile.is-low{--orb-bg:#423728;--orb-rim:#94754c;--orb-ink:#ffe3b2}.mg-usage-tile.is-limited{--orb-bg:#3e2930;--orb-rim:#aa6573;--orb-ink:#ffd3da;border-color:#844450}.mg-limit-line{color:#f3a5b2!important}}
 @media(max-width:500px){.mg-usage-dialog{padding:14px}.mg-usage-grid{gap:6px}.mg-usage-tile{padding:12px 5px;border-radius:15px}.mg-usage-tile h3{margin-bottom:10px;font-size:12px}.mg-water{margin-bottom:10px}.mg-usage-count{font-size:10px}.mg-usage-models{grid-template-columns:1fr}.mg-quota-lock{padding:12px}.mg-usage-tile small{font-size:9px}.mg-water strong{font-size:clamp(18px,5.5vw,26px)}}
 @media(prefers-reduced-motion:reduce){.mg-liquid{transition:none}.mg-liquid::before,.mg-liquid::after{animation:none}}
+
+/* Follow MalGuard's resolved app theme, not the OS preference. Dark is the
+   application's initial fallback; explicit light always wins. */
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock){
+ --usage-bg:#17181b;--usage-card:#222428;--usage-ink:#f2f4f7;--usage-muted:#b2b8c2;--usage-line:#3b3e46;
+ --orb-bg:#27323e;--orb-rim:#65798e;--orb-ink:#f5f8fc;--orb-deep:#304b66;--orb-mid:#446784;--orb-top:#688ca7;
+ --orb-highlight:#ffffff16;--orb-reflection:#ffffff21;--orb-rim-glint:#ffffff20;
+ --usage-danger:#ffb4c0;--usage-focus:#93b7d7;color-scheme:dark;
+}
+html:is([data-theme=light],.theme-light) :is(.mg-usage-dialog,.mg-quota-lock){
+ --orb-highlight:#ffffff99;--orb-reflection:#ffffff66;--orb-rim-glint:#ffffff50;
+ --usage-danger:#a73549;--usage-focus:#94606b;color-scheme:light;
+}
+/* Scoped specificity beats the shared pro/standard dialog and global heading
+   rules, without altering unrelated account or settings windows. */
+html:root body .mg-usage-dialog.mg-usage-dialog{background:var(--usage-bg)!important;color:var(--usage-ink)!important;border:1px solid var(--usage-line)!important;border-radius:26px!important;width:min(760px,calc(100vw - 24px));padding:clamp(14px,3vw,30px);box-shadow:0 24px 80px #0005!important}
+html:root body .mg-usage-dialog.mg-usage-dialog::backdrop{background:#0008;backdrop-filter:blur(8px)}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(h2,h3,p,strong,span,small,b){color:var(--usage-ink)!important}
+html:root body .mg-usage-dialog.mg-usage-dialog h2{font-size:clamp(22px,4vw,30px)!important;margin:5px 0!important;line-height:1.35}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-usage-head p,.mg-usage-head small,.mg-usage-tile h3,.mg-usage-tile small,.mg-usage-note,.mg-usage-model small,.mg-reset-countdown){color:var(--usage-muted)!important}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-tile{background:var(--usage-card);border-color:var(--usage-line)}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-model{background:var(--usage-card)}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water strong{color:var(--orb-ink)!important}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:11px;line-height:1.55}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-usage-note,.mg-usage-head p){font-size:12px;line-height:1.65}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-limit-line,.mg-limit-line .mg-reset-countdown,.is-limited .mg-reset-countdown){color:var(--usage-danger,#a73549)!important}
+html:root body .mg-usage-dialog.mg-usage-dialog .mg-usage-head button{border-radius:50%!important;background:var(--usage-card)!important;color:var(--usage-ink)!important;border:1px solid var(--usage-line)!important}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) button:focus-visible{outline:2px solid var(--usage-focus,#94606b);outline-offset:3px}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water{background:radial-gradient(ellipse at 34% 20%,var(--orb-highlight,#ffffff16),transparent 58%),var(--orb-bg)}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water::before{border-color:var(--orb-rim-glint,#ffffff20)}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water::after{background:radial-gradient(ellipse at 32% 14%,var(--orb-reflection,#ffffff21),transparent 43%),linear-gradient(115deg,#ffffff0d,transparent 35%,transparent 72%,#ffffff0d)}
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-water{box-shadow:inset 0 0 0 3px #ffffff0f,0 6px 18px #0003}
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-water strong{text-shadow:0 1px 5px #101923d9}
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-liquid::before{box-shadow:0 1px 2px #ffffff30}
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-liquid::after{background:#ffffff26}
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .is-low{--orb-bg:#3a3023;--orb-rim:#94754c;--orb-ink:#ffe3b2;--orb-deep:#74512e;--orb-mid:#936b3e;--orb-top:#b38b58}
+html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .is-limited{--orb-bg:#39262d;--orb-rim:#aa6573;--orb-ink:#ffd3da;--orb-deep:#763444;--orb-mid:#a35363;--orb-top:#ba7282}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-tile.is-limited{border-color:var(--orb-rim)}
+@media(max-width:500px){html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:10px}html:root body .mg-usage-dialog.mg-usage-dialog{padding:14px}}
