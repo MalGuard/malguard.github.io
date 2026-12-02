@@ -24,6 +24,7 @@ shutil.copytree(root/'services/game-scam-guard/dist',out/'game-scam-guard')
 shutil.copytree(root/'ai',out/'ai')
 shutil.copytree(root/'code-preview',out/'code-preview')
 subprocess.run([sys.executable,str(root/'tools/retire-public-admin.py'),str(out)],check=True)
+subprocess.run([sys.executable,str(root/'tools/externalize-home-styles.py'),str(out)],check=True)
 # Preserve the standalone preview added to main while this feature was developed.
 shutil.copy2(root/'malguard-ai-motion.html',out/'malguard-ai-motion.html')
 for forbidden in ['services','api','private-download-service','tests','tools','.git','node_modules','agent-runtime-test-v1','malware-ai-preview-v02','ios-preview',"console-8d42b69fda13705cc47a.html",'assets/site-entry.js']:

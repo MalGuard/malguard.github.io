@@ -58,6 +58,7 @@ jobs:
           cp .well-known/security.txt _site/.well-known/security.txt
 
           python3 tools/retire-public-admin.py _site
+          python3 tools/externalize-home-styles.py _site
           test ! -e _site/console-8d42b69fda13705cc47a.html
           test ! -e _site/assets/site-entry.js
 

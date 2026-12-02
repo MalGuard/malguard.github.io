@@ -37,3 +37,9 @@ test('retired administrator entry is outside the public inventory',()=>{
  assert.ok(read('tools/build-public-site.py').includes('retire-public-admin.py'));
  assert.ok(read('.github/workflows/static.yml').includes('python3 tools/retire-public-admin.py _site'));
 });
+
+test('homepage style policy excludes unsafe-inline while preserving existing script restrictions',()=>{
+ const baseline=headers('/(.*)')['content-security-policy'];
+ for(const path of ['/','/index.html'])assert.equal(headers(path)['content-security-policy'],baseline.replace("style-src 'self' 'unsafe-inline';","style-src 'self';"));
+ for(const path of ['tools/build-public-site.py','.github/workflows/static.yml'])assert.ok(read(path).includes('externalize-home-styles.py'));
+});
