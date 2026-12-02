@@ -50,6 +50,10 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
         }
       ]
     },
@@ -148,10 +152,6 @@
         {
           "key": "Access-Control-Allow-Origin",
           "value": "https://malguard.site"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000"
         }
       ]
     },
@@ -161,17 +161,23 @@
         {
           "key": "Access-Control-Allow-Origin",
           "value": "https://malguard.site"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/ios-preview/(.*)",
+      "headers": [
         {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
         }
       ]
     }
   ],
   "git": {
     "deploymentEnabled": {
-      "feature/malguard-ai-evidence-first": false
+      "feature/malguard-ai-evidence-first": false,
+      "maintenance/public-surface-hardening-20261202": false
     }
   }
 }

@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const config=JSON.parse(read('vercel.json'));
+const headers=source=>Object.fromEntries((config.headers.find(x=>x.source===source)?.headers||[]).map(h=>[h.key.toLowerCase(),h.value]));
+test('HTTPS response baseline covers all public routes without unverified subdomain preload',()=>{
+ assert.equal(headers('/(.*)')['strict-transport-security'],'max-age=63072000');
+ for(const route of config.headers)assert.ok(route.headers.filter(h=>h.key.toLowerCase()==='strict-transport-security').length<=1);
+});
+test('public documents only declare the canonical origin',()=>{
+ for(const route of ['/','/index.html'])assert.equal(headers(route)['access-control-allow-origin'],'https://malguard.site');
+});
+test('public preview is not advertised in robots and retains indexing protection',()=>{
+ assert.doesNotMatch(read('robots.txt'),/^Disallow:\s*\/ios-preview\//m);
+ assert.match(read('ios-preview/index.html'),/<meta name="robots" content="noindex,nofollow">/);
+ assert.equal(headers('/ios-preview/(.*)')['x-robots-tag'],'noindex, nofollow, noarchive');
+});
+test('existing restrictive AI policy remains intact',()=>{
+ const policy=headers('/ai/(.*)')['content-security-policy'];
+ assert.match(policy,/script-src 'self' 'wasm-unsafe-eval';/);
+ assert.match(policy,/style-src 'self';/);
+ assert.match(policy,/frame-ancestors 'none'/);
+ assert.match(policy,/object-src 'none'/);
+});
