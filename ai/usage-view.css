@@ -1,92 +1,76 @@
-/* MalGuard Usage · glass reservoir, isolated from the app's global styles. */
+/* MalGuard Usage · minimal red progress rings, scoped to the account UI. */
 #usage-entry{font-weight:650;white-space:nowrap}
 #usage-entry[hidden],.mg-quota-lock[hidden],#composer[data-quota-locked]{display:none!important}
 .mg-usage-dialog,.mg-quota-lock{
- --usage-bg:#f8f8fa;--usage-card:#fff;--usage-ink:#202126;--usage-muted:#626673;--usage-line:#dfe1e7;
- --orb-bg:#eef2f6;--orb-rim:#c0c9d3;--orb-ink:#202a38;--orb-deep:#6685a5;--orb-mid:#91b0cd;--orb-top:#c3d6e8;
- background:var(--usage-bg);color:var(--usage-ink);color-scheme:light;font-family:inherit;
+ --usage-bg:#faf9f5;--usage-card:#fff;--usage-ink:#141413;--usage-muted:#5f5c56;--usage-line:#dedbd5;--usage-track:#d9d7d2;--usage-pill:#eeece7;--usage-red:#df172b;--usage-danger:#a71c30;
+ color-scheme:light;font-family:inherit;color:var(--usage-ink);background:var(--usage-bg);
 }
-.mg-usage-dialog{width:min(760px,calc(100vw - 24px));max-height:88dvh;overflow:auto;border:1px solid var(--usage-line);border-radius:28px;padding:clamp(16px,3vw,30px);box-shadow:0 24px 80px #0005}
-.mg-usage-dialog::backdrop{background:#0007;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mg-usage-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
-.mg-usage-head h2{font-size:30px;font-weight:650;letter-spacing:-.7px;line-height:1.35;margin:5px 0}
-.mg-usage-head p{margin:0;color:var(--usage-muted);font-size:13px;line-height:1.6}
-.mg-usage-head small{letter-spacing:.18em;font-size:10px;font-weight:700;color:var(--usage-muted)}
-.mg-usage-head button{font-size:25px;border:1px solid var(--usage-line);background:var(--usage-card);border-radius:50%;width:40px;height:40px;padding:0;min-height:40px;line-height:1;color:var(--usage-ink);flex:none}
-.mg-usage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.mg-usage-tile{min-width:0;text-align:center;border:1px solid var(--usage-line);border-radius:20px;padding:18px 9px 16px;background:var(--usage-card);box-shadow:0 2px 6px #00000005}
-.mg-usage-tile h3{margin:0 0 15px;font-size:13px;font-weight:650;color:var(--usage-muted)}
-/* All liquid effects are clipped inside the actual reservoir. The meniscus is
-   deliberately shallow. No unbounded filters, canvas, or animation loops in JS. */
-.mg-water{position:relative;overflow:hidden;border-radius:50%;border:1px solid var(--orb-rim);aspect-ratio:1;width:min(144px,100%);margin:0 auto 15px;background:radial-gradient(ellipse at 34% 20%,#fff9,transparent 58%),var(--orb-bg);isolation:isolate;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #ffffff38,inset 0 -8px 18px #25394e12,0 6px 18px #283e5612;transform:translateZ(0)}
-.mg-liquid{position:absolute;inset:auto 0 0;background:linear-gradient(180deg,var(--orb-top) 0%,var(--orb-mid) 15%,var(--orb-deep) 100%);transition:height .72s cubic-bezier(.22,.75,.22,1);z-index:0;min-height:0}
-.mg-liquid::before,.mg-liquid::after{content:"";position:absolute;top:-3px;left:-15%;width:130%;height:7px;border-radius:48% 52% 47% 53%;background:var(--orb-top);box-shadow:0 1px 2px #ffffff70;opacity:.76;animation:mg-meniscus 7s ease-in-out infinite alternate;pointer-events:none}
-.mg-liquid::after{top:-1px;left:-25%;width:150%;height:5px;background:#ffffff63;opacity:.45;animation-duration:9s;animation-direction:alternate-reverse}
-.mg-water::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #ffffff50;pointer-events:none;z-index:2}
-.mg-water::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 32% 14%,#ffffff66,transparent 43%),linear-gradient(115deg,#ffffff22,transparent 35%,transparent 72%,#ffffff16);box-shadow:inset 0 -10px 24px #17243519;pointer-events:none;z-index:2}
-.mg-water strong{position:relative;z-index:3;font-size:clamp(23px,4.1vw,37px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.06em;line-height:1;color:var(--orb-ink);text-shadow:0 1px 2px #ffffff75;direction:ltr}
-.mg-water[data-fill="empty"] .mg-liquid,.mg-water[data-fill="full"] .mg-liquid::before,.mg-water[data-fill="full"] .mg-liquid::after{visibility:hidden}
-.mg-usage-tile.is-low{--orb-bg:#f6f1e7;--orb-rim:#cfb88f;--orb-deep:#aa824f;--orb-mid:#c5a475;--orb-top:#e8d5b3;--orb-ink:#624421}
-.mg-usage-tile.is-limited{border-color:#d6a1a8;--orb-bg:#f5e9eb;--orb-rim:#cf939d;--orb-deep:#aa4d5e;--orb-mid:#ce7d89;--orb-top:#eac2c9;--orb-ink:#943244}
-.mg-usage-count{font-size:11px;font-weight:550;line-height:1.65;overflow-wrap:anywhere;margin:4px 0;color:var(--usage-ink)}
-.mg-usage-tile small{font-size:10px;display:block;color:var(--usage-muted);line-height:1.6}
-.mg-reset-countdown{display:block;font-variant-numeric:tabular-nums;direction:ltr;color:var(--usage-muted);font-size:11px;margin-top:6px;letter-spacing:.025em}
-.is-limited .mg-reset-countdown,.mg-limit-line .mg-reset-countdown{color:inherit}
-.mg-usage-note{font-size:12px;line-height:1.8;color:var(--usage-muted);margin:16px 0}
-.mg-usage-models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.mg-usage-model{background:var(--usage-card);padding:14px;border:1px solid var(--usage-line);border-radius:14px;display:grid;gap:5px;font-size:11px;overflow-wrap:anywhere}
-.mg-usage-model strong{font-size:12px;font-weight:650}
-.mg-usage-model small{color:var(--usage-muted)}
-.mg-usage-model progress{width:100%;height:4px;accent-color:#7797b7;border-radius:999px}
-.mg-quota-lock{max-width:760px;margin:10px auto;width:100%;padding:20px;border:1px solid var(--usage-line);border-radius:24px;box-shadow:0 8px 28px #0001}
-.mg-quota-lock h3{margin:0 0 5px;font-size:18px;font-weight:650}
-.mg-quota-lock>p{font-size:12px;line-height:1.7;color:var(--usage-muted)}
-.mg-quota-lock .mg-water{max-width:84px;margin-bottom:9px}
-.mg-quota-lock .mg-water strong{font-size:clamp(18px,3vw,25px)}
-.mg-quota-lock .mg-usage-tile{padding:10px 5px}
-.mg-limit-line{color:#a73549!important;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--usage-line);padding-top:9px}
-.mg-lock-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.mg-lock-actions button{border:1px solid var(--usage-line);border-radius:12px;background:var(--usage-card);color:var(--usage-ink);padding:9px 12px}
-.mg-usage-dialog button:focus-visible,.mg-lock-actions button:focus-visible{outline:2px solid #b66a78;outline-offset:3px}
-@keyframes mg-meniscus{from{transform:translateX(-1.5%) rotate(-.6deg)}to{transform:translateX(1.5%) rotate(.6deg)}}
-@media(max-width:500px){.mg-usage-dialog{padding:14px}.mg-usage-grid{gap:6px}.mg-usage-tile{padding:12px 5px;border-radius:15px}.mg-usage-tile h3{margin-bottom:10px;font-size:12px}.mg-water{margin-bottom:10px}.mg-usage-count{font-size:10px}.mg-usage-models{grid-template-columns:1fr}.mg-quota-lock{padding:12px}.mg-usage-tile small{font-size:9px}.mg-water strong{font-size:clamp(18px,5.5vw,26px)}}
-@media(prefers-reduced-motion:reduce){.mg-liquid{transition:none}.mg-liquid::before,.mg-liquid::after{animation:none}}
-
-/* Follow MalGuard's resolved app theme, not the OS preference. Dark is the
-   application's initial fallback; explicit light always wins. */
 html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock){
- --usage-bg:#17181b;--usage-card:#222428;--usage-ink:#f2f4f7;--usage-muted:#b2b8c2;--usage-line:#3b3e46;
- --orb-bg:#27323e;--orb-rim:#65798e;--orb-ink:#f5f8fc;--orb-deep:#304b66;--orb-mid:#446784;--orb-top:#688ca7;
- --orb-highlight:#ffffff16;--orb-reflection:#ffffff21;--orb-rim-glint:#ffffff20;
- --usage-danger:#ffb4c0;--usage-focus:#93b7d7;color-scheme:dark;
+ --usage-bg:#101010;--usage-card:#18181a;--usage-ink:#f5f5f5;--usage-muted:#b4b4ba;--usage-line:#38383c;--usage-track:#39393e;--usage-pill:#242426;--usage-red:#ff3b4e;--usage-danger:#ff9da7;color-scheme:dark;
 }
-html:is([data-theme=light],.theme-light) :is(.mg-usage-dialog,.mg-quota-lock){
- --orb-highlight:#ffffff99;--orb-reflection:#ffffff66;--orb-rim-glint:#ffffff50;
- --usage-danger:#a73549;--usage-focus:#94606b;color-scheme:light;
+html:root body .mg-usage-dialog.mg-usage-dialog{
+ width:min(820px,calc(100vw - 24px));max-height:88dvh;overflow:auto;box-sizing:border-box;padding:clamp(16px,3vw,32px);background:var(--usage-bg)!important;color:var(--usage-ink)!important;border:1px solid var(--usage-line)!important;border-radius:26px!important;box-shadow:0 24px 80px #0005!important;
 }
-/* Scoped specificity beats the shared pro/standard dialog and global heading
-   rules, without altering unrelated account or settings windows. */
-html:root body .mg-usage-dialog.mg-usage-dialog{background:var(--usage-bg)!important;color:var(--usage-ink)!important;border:1px solid var(--usage-line)!important;border-radius:26px!important;width:min(760px,calc(100vw - 24px));padding:clamp(14px,3vw,30px);box-shadow:0 24px 80px #0005!important}
 html:root body .mg-usage-dialog.mg-usage-dialog::backdrop{background:#0008;backdrop-filter:blur(8px)}
 html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(h2,h3,p,strong,span,small,b){color:var(--usage-ink)!important}
-html:root body .mg-usage-dialog.mg-usage-dialog h2{font-size:clamp(22px,4vw,30px)!important;margin:5px 0!important;line-height:1.35}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-usage-head p,.mg-usage-head small,.mg-usage-tile h3,.mg-usage-tile small,.mg-usage-note,.mg-usage-model small,.mg-reset-countdown){color:var(--usage-muted)!important}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-tile{background:var(--usage-card);border-color:var(--usage-line)}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-model{background:var(--usage-card)}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water strong{color:var(--orb-ink)!important}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:11px;line-height:1.55}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-usage-note,.mg-usage-head p){font-size:12px;line-height:1.65}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-limit-line,.mg-limit-line .mg-reset-countdown,.is-limited .mg-reset-countdown){color:var(--usage-danger,#a73549)!important}
-html:root body .mg-usage-dialog.mg-usage-dialog .mg-usage-head button{border-radius:50%!important;background:var(--usage-card)!important;color:var(--usage-ink)!important;border:1px solid var(--usage-line)!important}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) button:focus-visible{outline:2px solid var(--usage-focus,#94606b);outline-offset:3px}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water{background:radial-gradient(ellipse at 34% 20%,var(--orb-highlight,#ffffff16),transparent 58%),var(--orb-bg)}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water::before{border-color:var(--orb-rim-glint,#ffffff20)}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-water::after{background:radial-gradient(ellipse at 32% 14%,var(--orb-reflection,#ffffff21),transparent 43%),linear-gradient(115deg,#ffffff0d,transparent 35%,transparent 72%,#ffffff0d)}
-html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-water{box-shadow:inset 0 0 0 3px #ffffff0f,0 6px 18px #0003}
-html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-water strong{text-shadow:0 1px 5px #101923d9}
-html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-liquid::before{box-shadow:0 1px 2px #ffffff30}
-html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .mg-liquid::after{background:#ffffff26}
-html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .is-low{--orb-bg:#3a3023;--orb-rim:#94754c;--orb-ink:#ffe3b2;--orb-deep:#74512e;--orb-mid:#936b3e;--orb-top:#b38b58}
-html:not([data-theme=light]):not(.theme-light) :is(.mg-usage-dialog,.mg-quota-lock) .is-limited{--orb-bg:#39262d;--orb-rim:#aa6573;--orb-ink:#ffd3da;--orb-deep:#763444;--orb-mid:#a35363;--orb-top:#ba7282}
-html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-tile.is-limited{border-color:var(--orb-rim)}
-@media(max-width:500px){html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:10px}html:root body .mg-usage-dialog.mg-usage-dialog{padding:14px}}
+.mg-usage-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:26px}
+html:root body .mg-usage-dialog.mg-usage-dialog h2{font-size:clamp(28px,5vw,36px)!important;font-weight:650!important;letter-spacing:-.045em;line-height:1.15;margin:14px 0 7px!important}
+.mg-usage-head small{font-weight:650;font-size:12px;letter-spacing:.025em}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.mg-usage-head p,.mg-ring-center small,.mg-reset-pill,.mg-model-detail span,.mg-model-detail small,.mg-model-empty,.mg-shared-note p){color:var(--usage-muted)!important}
+html:root body .mg-usage-dialog .mg-usage-head p{font-size:13px;line-height:1.55;margin:0}
+html:root body .mg-usage-dialog.mg-usage-dialog .mg-usage-head button{width:38px;height:38px;min-height:38px;flex:none;padding:0;line-height:1;font-size:24px;border-radius:50%!important;background:var(--usage-pill)!important;border:0!important;color:var(--usage-ink)!important}
+.mg-usage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:8px 0 28px}
+.mg-usage-tile{min-width:0;text-align:center;padding:0 12px 4px;box-sizing:border-box}
+.mg-usage-tile+.mg-usage-tile{border-inline-start:1px solid var(--usage-line)}
+.mg-usage-ring{position:relative;width:min(144px,100%);aspect-ratio:1;margin:0 auto 12px;display:grid;place-items:center}
+.mg-usage-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.mg-ring-track,.mg-ring-value{fill:none;stroke-width:8;stroke-linecap:round}
+.mg-ring-track{stroke:var(--usage-track)}
+.mg-ring-value{stroke:var(--usage-red)}
+.mg-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none}
+.mg-ring-center strong{font-size:clamp(21px,4vw,36px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.05;direction:ltr}
+.mg-ring-center small{font-size:11px;line-height:1.2}
+.mg-usage-tile h3{margin:0 0 8px;font-size:16px;font-weight:650;line-height:1.35}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:12px;font-variant-numeric:tabular-nums;line-height:1.55;overflow-wrap:anywhere;margin:0 0 9px}
+.mg-usage-count strong{font-weight:650}
+.mg-reset-pill{display:inline-block;font-size:10px;line-height:1.45;border-radius:10px;padding:7px 8px;background:var(--usage-pill);max-width:100%;overflow-wrap:anywhere}
+.mg-reset-countdown{display:block;font-variant-numeric:tabular-nums;direction:ltr;font-size:12px;margin-top:8px}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) :is(.is-limited .mg-ring-center strong,.is-limited .mg-reset-countdown,.mg-limit-line,.mg-limit-line .mg-reset-countdown){color:var(--usage-danger)!important}
+.mg-model-section{border:1px solid var(--usage-line);border-radius:18px;padding:18px;background:var(--usage-card)}
+.mg-model-title{font-size:17px;font-weight:650;letter-spacing:-.015em;margin:0 0 13px}
+.mg-usage-models{display:grid;gap:0}
+.mg-usage-model{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:16px;padding:14px 0;overflow-wrap:anywhere}
+.mg-usage-model+.mg-usage-model{border-top:1px solid var(--usage-line)}
+.mg-usage-model:last-child{padding-bottom:2px}
+.mg-model-detail,.mg-model-stats{display:grid;gap:5px;min-width:0}
+.mg-model-detail strong{font-size:13px;font-weight:650}
+.mg-model-detail span,.mg-model-detail small{font-size:11px;line-height:1.45}
+.mg-model-stats strong{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.mg-model-stats progress{width:100%;height:8px;border:0;border-radius:999px;appearance:none;-webkit-appearance:none;background:var(--usage-track);accent-color:var(--usage-red);overflow:hidden}
+.mg-model-stats progress::-webkit-progress-bar{background:var(--usage-track);border-radius:999px}
+.mg-model-stats progress::-webkit-progress-value{background:var(--usage-red);border-radius:999px}
+.mg-model-stats progress::-moz-progress-bar{background:var(--usage-red);border-radius:999px}
+.mg-model-empty{font-size:12px;margin:0}
+.mg-shared-note{display:flex;gap:10px;align-items:flex-start;margin:20px 2px 0;font-size:12px;line-height:1.6}
+.mg-shared-note strong{font-weight:650}
+html:root body .mg-usage-dialog .mg-shared-note p{font-size:11px;line-height:1.65;margin:4px 0 0}
+.mg-info-icon{width:18px;height:18px;border:1px solid var(--usage-muted);border-radius:50%;text-align:center;line-height:16px;flex:none;font-size:11px;margin-top:1px}
+.mg-quota-lock{max-width:760px;margin:10px auto;width:100%;padding:20px;border:1px solid var(--usage-line);border-radius:20px;box-sizing:border-box}
+.mg-quota-lock h3{margin:0 0 5px;font-size:18px;font-weight:650}
+.mg-quota-lock>p{font-size:12px;line-height:1.6}
+.mg-quota-lock .mg-usage-grid{margin:18px 0}
+.mg-quota-lock .mg-usage-ring{max-width:88px;margin-bottom:8px}
+.mg-quota-lock .mg-ring-center strong{font-size:clamp(17px,3vw,25px)}
+.mg-quota-lock .mg-ring-center small{font-size:9px}
+.mg-quota-lock .mg-usage-tile h3{font-size:12px}
+.mg-limit-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--usage-line);padding-top:9px}
+.mg-lock-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mg-lock-actions button{border:1px solid var(--usage-line);border-radius:10px;background:var(--usage-card);color:var(--usage-ink);padding:9px 12px}
+html:root body :is(.mg-usage-dialog,.mg-quota-lock) button:focus-visible{outline:2px solid var(--usage-red);outline-offset:3px}
+@media(max-width:500px){
+ html:root body .mg-usage-dialog.mg-usage-dialog{padding:16px 12px}
+ .mg-usage-head{margin-bottom:20px}.mg-usage-grid{margin-bottom:20px}.mg-usage-tile{padding:0 5px 3px}.mg-usage-ring{margin-bottom:10px}
+ .mg-ring-center strong{font-size:clamp(17px,5vw,26px)}.mg-ring-center small{font-size:9px}.mg-usage-tile h3{font-size:12px}
+ html:root body :is(.mg-usage-dialog,.mg-quota-lock) .mg-usage-count{font-size:10px}.mg-reset-pill{font-size:9px;padding:5px 4px}
+ .mg-model-section{padding:13px}.mg-usage-model{grid-template-columns:minmax(0,1fr);gap:10px}.mg-quota-lock{padding:12px}
+}
