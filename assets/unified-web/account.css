@@ -1,34 +1,36 @@
 /* Presentation only; the original MalGuard account flow owns all state. */
 html body.auth-required #entry-gate {
-  --gate-bg: #f7f3ed;
-  --gate-card: #fffaf5;
-  --gate-text: #241e20;
-  --gate-muted: #64565a;
-  --gate-line: #e0d5d5;
-  background: radial-gradient(ellipse at 50% 12%,#f0e0df,transparent 58%),var(--gate-bg);
+  --gate-bg: var(--site-canvas);
+  --gate-card: var(--site-surface);
+  --gate-text: var(--site-text);
+  --gate-muted: var(--site-muted);
+  --gate-line: var(--site-border);
+  background: radial-gradient(ellipse at 50% 12%,var(--site-glow),transparent 58%),var(--gate-bg);
   padding: clamp(18px,4vw,48px);
   overflow: auto;
 }
 html.theme-dark body.auth-required #entry-gate,html[data-theme=dark] body.auth-required #entry-gate{
-  --gate-bg:#140f13;--gate-card:#21191e;--gate-text:#fff8f8;--gate-muted:#d1bfc5;--gate-line:#46343c;
-  background:radial-gradient(ellipse at 50% 12%,#321e2a,transparent 58%),var(--gate-bg);
+  --gate-bg:var(--site-canvas);--gate-card:var(--site-surface);--gate-text:var(--site-text);--gate-muted:var(--site-muted);--gate-line:var(--site-border);
+  background:radial-gradient(ellipse at 50% 12%,var(--site-glow),transparent 58%),var(--gate-bg);
 }
 html body.auth-required #entry-gate .entry-content{
   box-sizing:border-box;width:min(100%,520px);padding:clamp(20px,5vw,44px);
   background:var(--gate-card);border:1px solid var(--gate-line);border-radius:28px;color:var(--gate-text);
-  box-shadow:0 24px 75px rgba(37,13,22,.12);
+  box-shadow:var(--site-shadow);
 }
 html body.auth-required #entry-gate :is(h1,.entry-brand,.entry-capability strong){color:var(--gate-text)}
 html body.auth-required #entry-gate :is(.entry-description,.entry-capability span,.entry-content>a){color:var(--gate-muted)}
 html body.auth-required #entry-gate .entry-capability{background:transparent;border-color:var(--gate-line)}
-html body.auth-required #entry-gate #entry-signin{background:#262126;color:#fff;border:1px solid #262126}
+html body.auth-required #entry-gate #entry-signin{background:var(--site-action);color:var(--site-action-ink);border:1px solid var(--site-action)}
 html body.auth-required #entry-gate #entry-signup{background:transparent;color:var(--gate-text);border:1px solid var(--gate-line)}
 html:root body.auth-required dialog.ai-account[aria-labelledby] {
-  --mg-account-bg:#21191e;--mg-account-field:#171216;--mg-account-text:#fff8f8;
-  --mg-account-muted:#d1bfc5;--mg-account-line:#5d4b54;
+  --mg-account-bg:var(--site-surface);--mg-account-field:var(--site-canvas);--mg-account-text:var(--site-text);
+  --mg-account-muted:var(--site-muted);--mg-account-line:var(--site-border);--mg-account-primary:var(--site-action);--mg-account-primary-ink:var(--site-action-ink);
 }
 html.theme-light:root body.auth-required dialog.ai-account[aria-labelledby],
 html[data-theme=light]:root body.auth-required dialog.ai-account[aria-labelledby] {
-  --mg-account-bg:#fffaf5;--mg-account-field:#fff;--mg-account-text:#241e20;
-  --mg-account-muted:#64565a;--mg-account-line:#cdbdc2;--mg-account-primary:#262126;
+  --mg-account-bg:var(--site-surface);--mg-account-field:var(--site-canvas);--mg-account-text:var(--site-text);
+  --mg-account-muted:var(--site-muted);--mg-account-line:var(--site-border);--mg-account-primary:var(--site-action);--mg-account-primary-ink:var(--site-action-ink);
 }
+html:root body.auth-required dialog.ai-account[aria-labelledby]{box-shadow:var(--site-shadow)!important}
+html:root body.auth-required dialog.ai-account[aria-labelledby] :focus-visible{outline-color:var(--site-accent)!important}
