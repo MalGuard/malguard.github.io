@@ -34,3 +34,12 @@ html[data-theme=light]:root body.auth-required dialog.ai-account[aria-labelledby
 }
 html:root body.auth-required dialog.ai-account[aria-labelledby]{box-shadow:var(--site-shadow)!important}
 html:root body.auth-required dialog.ai-account[aria-labelledby] :focus-visible{outline-color:var(--site-accent)!important}
+
+/* The account sheet loads after the legacy desktop and compact rules. */
+html:root body dialog.ai-account:has(#account-title) form label{
+ font-size:14px!important;font-weight:550;line-height:1.4;
+}
+html:root body dialog.ai-account:has(#account-title) .account-note{font-size:14px!important;line-height:1.6!important}
+html:root body dialog.ai-account:has(#account-title) form{gap:clamp(12px,1.8vw,17px)}
+html:root body dialog.ai-account[dir=rtl]:has(#account-title) :is(h2,p,label,button){letter-spacing:normal!important}
+html:root body dialog.ai-account[dir=rtl]:has(#account-title) h2{line-height:1.38!important}
