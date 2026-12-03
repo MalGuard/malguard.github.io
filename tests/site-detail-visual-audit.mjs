@@ -51,11 +51,11 @@ try {
      const colors=theme==='light'?{field:'rgb(255, 247, 250)',card:'rgb(248, 232, 238)',action:'rgb(153, 24, 50)'}:{field:'rgb(33, 22, 32)',card:'rgb(37, 24, 34)',action:'rgb(148, 42, 71)'};
      for(const [role,list] of Object.entries(expectedSurfaces[path]??{}))for(const selector of list){
       const nodes=page.locator(selector);if(!await nodes.count())throw Error('Missing audit target '+selector);
-      for(const actual of await nodes.evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundColor))){
-       if(actual!==colors[role])throw Error('Palette mismatch '+selector+': '+actual+' expected '+colors[role]);
-      }
+      try{await page.waitForFunction(([selector,color])=>[...document.querySelectorAll(selector)].every(e=>getComputedStyle(e).backgroundColor===color),[selector,colors[role]],{timeout:3500});}
+      catch{const actual=await nodes.evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundColor));throw Error('Palette mismatch '+selector+': '+actual.join('; ')+' expected '+colors[role]);}
      }
     }
+    await page.evaluate(()=>document.fonts.ready);
     out.push({path,state,width,theme,...await page.evaluate(()=>{
      const viewport=document.documentElement.clientWidth;
      const cache=new WeakMap(),style=e=>{if(!cache.has(e))cache.set(e,getComputedStyle(e));return cache.get(e);};
