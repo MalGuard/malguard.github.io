@@ -6,7 +6,7 @@ import re, json
 from hashlib import sha256
 ROOT=Path(__file__).resolve().parents[1]
 PUBLIC_AI_GUIDES=[ROOT/'research/gta-5-mod-security.html', ROOT/'research/gta-mod-security-fa.html']
-PAGES=[ROOT/'index.html', *[p for p in ROOT.glob('*.html') if p.name!='index.html'],ROOT/'ios-preview/index.html',ROOT/'research/repackaged-mod.html',ROOT/'research/security-motion.html',*PUBLIC_AI_GUIDES,ROOT/'research/mod-download-checklist.html',ROOT/'research/scan-result-limits.html',
+PAGES=[ROOT/'index.html', ROOT/'workspace/index.html', *[p for p in ROOT.glob('*.html') if p.name!='index.html'],ROOT/'ios-preview/index.html',ROOT/'research/repackaged-mod.html',ROOT/'research/security-motion.html',*PUBLIC_AI_GUIDES,ROOT/'research/mod-download-checklist.html',ROOT/'research/scan-result-limits.html',
     ROOT/'research/windows-signatures-hashes-and-smartscreen.html',
     ROOT/'research/game-mod-archives-file-types.html',
     ROOT/'research/fake-gaming-download-links.html',
