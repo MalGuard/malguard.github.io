@@ -1,11 +1,13 @@
-.mg-unified #navbar .menu-btn,
-.mg-unified #navbar .nav-icon {
-  display: none !important;
-}
+@media (min-width: 361px) {
+  .mg-unified #navbar .menu-btn,
+  .mg-unified #navbar .nav-icon {
+    display: none !important;
+  }
 
-.mg-unified #navbar .mg-primary-links {
-  display: flex !important;
-  gap: 8px !important;
+  .mg-unified #navbar .mg-primary-links {
+    display: flex !important;
+    gap: 8px !important;
+  }
 }
 
 .mg-unified #navbar .mg-primary-links a {

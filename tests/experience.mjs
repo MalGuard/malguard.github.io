@@ -41,6 +41,23 @@ for (const [name, engine, sizes] of browserMatrix.filter(([name])=>!selectedBrow
         return {scroll:document.documentElement.scrollWidth,client:vw,outside,spill,h1:!!document.querySelector('h1')};
       });
       assert.ok(state.h1,'h1 required'); assert.ok(state.scroll<=state.client+1,JSON.stringify(state));assert.deepEqual(state.outside,[],JSON.stringify(state.outside));assert.deepEqual(errors.slice(startErrors),[],'Runtime exception');
+      if (['/about.html','/founder.html'].includes(path) && [320,1440].includes(width)) {
+        const primary = page.locator('#navbar .mg-primary-links');
+        const button = page.locator('#menuBtn');
+        if (width === 320) {
+          assert.equal(await primary.isVisible(),false);
+          await button.click();
+          assert.equal(await button.getAttribute('aria-expanded'),'true');
+          const about = page.locator('#navLinks a[href="/about.html"]');
+          const box = await about.boundingBox();
+          assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1,'About is reachable inside the mobile menu');
+          await page.keyboard.press('Escape');
+          assert.equal(await button.getAttribute('aria-expanded'),'false');
+        } else {
+          assert.equal(await primary.getByRole('link',{name:'About'}).isVisible(),true);
+          assert.equal(await button.isVisible(),false);
+        }
+      }
       if(path==='/gta-guard.html'){
         assert.deepEqual(await page.locator('#platforms h3').allTextContents(),['Windows x64','macOS'],'GTA Guard only lists Windows and Mac');
         assert.equal(await page.locator('#platforms a[href$=".apk"]').count(),0,'GTA Guard must not offer an Android download');
