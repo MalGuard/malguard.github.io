@@ -459,3 +459,10 @@
 .web-theme-control .mg-theme-toggle{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--ink)}
 .web-theme-control .mg-theme-toggle svg{width:19px;height:19px}
 .web-theme-control .mg-theme-toggle:focus-visible{outline:2px solid #d87893;outline-offset:3px}
+
+/* Product landing reuses the homepage demo and palette, with a shorter type scale. */
+.products-reference .hero .home-intro h1{font-size:clamp(34px,6.6vw,88px);line-height:1.04;text-wrap:balance}
+.products-reference .products-highlight{color:#991832}
+[data-tone=night] .products-reference .products-highlight{color:#f3a5bb}
+.products-reference .products-hero{padding-block-end:clamp(18px,3vw,40px)}
+.products-reference #preview-document{scroll-margin-block-start:5rem}
