@@ -53,6 +53,7 @@ jobs:
           node tests/sitewide-theme.mjs https://127.0.0.1:8462
           node tests/gamescam-theme.mjs https://127.0.0.1:8462
           node tests/shared-palette-browser.mjs https://127.0.0.1:8462
+          node tests/shared-typography-browser.mjs https://127.0.0.1:8462
           python3 tests/serve-https.py > /tmp/malguard-site-test.log 2>&1 &
           TEST_BROWSER=webkit xvfb-run --auto-servernum node tests/secure-cinematic.mjs
           TEST_BROWSER=chromium node tests/secure-cinematic.mjs
