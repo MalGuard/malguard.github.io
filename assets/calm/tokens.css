@@ -1,4 +1,5 @@
 @import url("./typography.css");
+@import url("./card-surfaces.css");
 /* MalGuard public palette. Product, account and scanner shells share these
    values. Semantic verdict and provider colors belong to their own UI. */
 :root {
