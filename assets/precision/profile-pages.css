@@ -1,0 +1,108 @@
+.mg-unified #navbar .menu-btn,
+.mg-unified #navbar .nav-icon {
+  display: none !important;
+}
+
+.mg-unified #navbar .mg-primary-links {
+  display: flex !important;
+  gap: 8px !important;
+}
+
+.mg-unified #navbar .mg-primary-links a {
+  font-size: 10px !important;
+}
+
+.mg-unified .mg-reveal {
+  opacity: 1 !important;
+  filter: none !important;
+  translate: none !important;
+}
+
+.mg-fusion .scene .t,
+.mg-fusion .rv,
+.mg-fusion .hero,
+.mg-fusion .w {
+  visibility: visible !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.mg-fusion #home-opening-controls,
+.mg-fusion #home-opening {
+  display: none !important;
+}
+
+.site-entry-gate {
+  display: none !important;
+}
+
+.profile-followup {
+  margin-top: 14px;
+}
+
+.about-founder-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(16px,4vw,36px);
+}
+
+.about-founder-link {
+  display: block;
+  flex: 0 0 155px;
+  max-width: 155px;
+}
+
+.about-founder-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(180,195,225,.15);
+}
+
+.about-founder-copy {
+  flex: 1 1 270px;
+}
+
+.founder-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.founder-profile-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(20px,5vw,50px);
+}
+
+.founder-profile-figure {
+  margin: 0;
+  flex: 0 0 min(100%,240px);
+  max-width: 240px;
+}
+
+.founder-profile-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid rgba(180,195,225,.15);
+}
+
+.founder-profile-caption {
+  font-size: .8rem;
+  opacity: .75;
+  margin-top: 8px;
+}
+
+.founder-profile-copy {
+  flex: 1 1 300px;
+}

@@ -43,3 +43,23 @@ test('homepage style policy excludes unsafe-inline while preserving existing scr
  for(const path of ['/','/index.html'])assert.equal(headers(path)['content-security-policy'],baseline.replace("style-src 'self' 'unsafe-inline';","style-src 'self';"));
  for(const path of ['tools/build-public-site.py','.github/workflows/static.yml'])assert.ok(read(path).includes('externalize-home-styles.py'));
 });
+
+test('About and Founder use the homepage policy and an external stylesheet',()=>{
+ const source='/:page(about|founder).html';
+ const policy=headers(source);
+ assert.deepEqual(policy,headers('/index.html'));
+ assert.equal(policy['access-control-allow-origin'],'https://malguard.site');
+ assert.match(policy['content-security-policy'],/style-src 'self';/);
+ const css=read('assets/precision/profile-pages.css');
+ const hero=read('assets/malguard-unified.js');
+ assert.doesNotMatch(hero,/class="mg-art-frame"\s+style=/);
+ assert.match(hero,/frame\.style\.setProperty\("--i",String\(index\)\)/);
+ for(const page of ['about','founder']){
+  const html=read(page+'.html');
+  assert.doesNotMatch(html,/<style\b|<[^<>]+\sstyle\s*=/i,page);
+  assert.match(html,/<link rel="stylesheet" href="\/assets\/precision\/profile-pages\.css">/);
+  const layout=page==='about'?'about-founder-layout':'founder-profile-layout';
+  assert.ok(html.includes('class="'+layout+'"'),page);
+  assert.ok(css.includes('.'+layout+' {'),page);
+ }
+});
