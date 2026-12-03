@@ -47,10 +47,13 @@ try {
             expectedMode = mode;
             await page.waitForFunction(([m,t])=>document.documentElement.dataset.themeMode===m &&
               document.documentElement.dataset.theme===t,[mode,theme]);
-            const expectedCanvas = theme === 'light' ? 'rgb(250, 249, 245)' : 'rgb(0, 0, 0)';
-            await page.waitForFunction(expected =>
-              getComputedStyle(document.querySelector('#root') || document.documentElement).backgroundColor === expected,
-              expectedCanvas);
+            const unified = ['/index.html','/products.html','/workspace/index.html'].includes(path);
+            const expectedCanvas = unified
+              ? (theme === 'light' ? (path === '/index.html' ? 'rgb(248, 241, 240)' : 'rgb(244, 238, 235)') : 'rgb(16, 13, 16)')
+              : (theme === 'light' ? 'rgb(250, 249, 245)' : 'rgb(0, 0, 0)');
+            await page.waitForFunction(([expected,unified]) =>
+              getComputedStyle(unified ? document.body : document.querySelector('#root') || document.documentElement).backgroundColor === expected,
+              [expectedCanvas,unified]);
             await toggle.click();
           }
         } catch (error) {

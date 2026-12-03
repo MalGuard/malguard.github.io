@@ -3,8 +3,9 @@ import {chromium} from 'playwright';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:['--no-sandbox']});
 const origin=process.env.MALGUARD_TEST_ORIGIN || 'http://127.0.0.1:4823';
 try {
-  for (const width of [390,1440]){
+  for (const width of [320,390,1440]){
     const context=await browser.newContext({viewport:{width,height:850}, reducedMotion:'reduce'});
+    await context.addInitScript(()=>{if(!localStorage.getItem('malguard-theme'))localStorage.setItem('malguard-theme','light')});
     const page=await context.newPage(), errors=[];
     page.setDefaultTimeout(7500);
     if(!process.env.MALGUARD_TEST_ORIGIN) await page.route('**/api/game-scam-guard/auth/status',r=>r.fulfill({json:{configured:true,persistentAccounts:true}}));
@@ -23,10 +24,11 @@ try {
       await page.locator('[data-check-expand]').click();
       assert.ok(await page.locator('#demo-check-list li').count()>0,mode);
     }
-    await page.locator('[data-theme]').click();
+    await page.locator('#mgThemeToggle').click();
     assert.equal(await page.locator('html').getAttribute('data-tone'),'night');
     await page.getByRole('link',{name:'Open MalGuard',exact:true}).click();
     assert.equal(new URL(page.url()).pathname,'/workspace/');
+    await page.waitForFunction(()=>document.documentElement.dataset.tone==='night');
     assert.equal(await page.locator('html').getAttribute('data-tone'),'night');
     await noOverflow();
     await page.locator('#workspace-link-input').fill('https://malguard.site');

@@ -26,6 +26,15 @@ class HomepageStyles(unittest.TestCase):
             data = home.read_text(encoding="utf-8")
             self.assertFalse(any(mod.STYLE.search(m.group()) for m in mod.TAG.finditer(data)))
             self.assertIn(mod.CSS_LINK, data)
+            self.assertIn('id="product-demo"', data)
+            self.assertIn('/assets/unified-web/site.css', data)
+
+    def test_legacy_orbit_styles_are_externalized(self):
+        raw = '<html><head></head><body><span class="orbit-item" style="--angle:0deg"></span><span class="orbit-item" style="--angle:315deg"></span></body></html>'
+        with TemporaryDirectory() as path:
+            out, home = self.fixture(path, raw)
+            mod.externalize_home(out)
+            data = home.read_text(encoding="utf-8")
             self.assertIn('class="orbit-item mg-orbit-angle-0"', data)
             self.assertIn('class="orbit-item mg-orbit-angle-7"', data)
 

@@ -7,7 +7,7 @@ const base = process.env.TEST_BASE_URL || 'https://127.0.0.1:8443';
 // restricted to this loopback origin; production CSP and TLS remain unchanged.
 assert.equal(base, 'https://127.0.0.1:8443', 'This isolated suite only targets the local HTTPS fixture');
 const fixtureTLS = { ignoreHTTPSErrors: true };
-const routes = ['/', '/products.html', '/tools.html', '/scan-url.html', '/gta-guard.html', '/threat-radar.html', '/ai-intelligence.html', '/malware-ai.html', '/malware-ai-windows.html', '/scan-mods.html', '/download.html', '/app.html', '/trust.html', '/privacy.html', '/about.html', '/founder.html', '/docs.html', '/labs.html', '/support.html', '/sandbox-help.html', '/ios-preview/', '/research/repackaged-mod.html','/game-scam-guard.html','/research/security-motion.html','/release/sandbox-help-historical.html','/404.html'];
+const routes = ['/', '/workspace/', '/products.html', '/tools.html', '/scan-url.html', '/gta-guard.html', '/threat-radar.html', '/ai-intelligence.html', '/malware-ai.html', '/malware-ai-windows.html', '/scan-mods.html', '/download.html', '/app.html', '/trust.html', '/privacy.html', '/about.html', '/founder.html', '/docs.html', '/labs.html', '/support.html', '/sandbox-help.html', '/ios-preview/', '/research/repackaged-mod.html','/game-scam-guard.html','/research/security-motion.html','/release/sandbox-help-historical.html','/404.html'];
 await mkdir('test-results', { recursive: true });
 const report = { passed: [], failed: [], consoleErrors: [], requestFailures: [] };
 let activePage;
@@ -76,22 +76,20 @@ for (const [name, engine, sizes] of browserMatrix.filter(([name])=>!selectedBrow
       const text=(await page.locator('body').textContent()).replace(/\s+/g,' ').trim();
       for(const paragraph of expected)assert.ok(text.includes(paragraph),'Missing original copy: '+paragraph);
     });
-    await check(`${name} ${width}px accessible Precision nav, four stages and no-WebGL view`,async()=>{
+    await check(`${name} ${width}px accessible navigation, demo and no-WebGL view`,async()=>{
       await page.goto(base+'/');await publicEntry(page);
-      await page.waitForFunction(()=>document.querySelector('#navbar')?.dataset.navigationReady==='true');
-      assert.equal(await page.locator('#navbar .mg-primary-links a').count(),5);
-      assert.equal(await page.locator('#navbar .nav-download').getAttribute('href'),'/download.html');
-      const button=page.locator('#menuBtn'),menu=page.locator('#navLinks');
-      await button.click();assert.equal(await button.getAttribute('aria-expanded'),'true');
+      assert.equal(await page.locator('#navbar .primary-live a').count(),5);
+      assert.equal(await page.getByRole('link',{name:'Open MalGuard',exact:true}).getAttribute('href'),'/workspace/');
+      const button=page.locator('.home-menu summary'),menu=page.locator('.home-menu nav');
+      await button.click();assert.equal(await page.locator('.home-menu').evaluate(el=>el.open),true);
       const box=await menu.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1);
-      await page.keyboard.press('Escape');assert.equal(await button.getAttribute('aria-expanded'),'false');
-      await page.locator('#searchButton').click();
-      assert.equal(await page.locator('#siteSearch').isVisible(),true);
-      await page.keyboard.press('Escape');assert.equal(await page.locator('#siteSearch').isVisible(),false);
-      assert.equal(await page.locator('.brand-orbit').count(),1);
-      assert.equal(await page.locator('.flow-stage svg text').filter({hasText:'undefined'}).count(),0);
-      assert.equal(await page.locator('.brand-orbit canvas').count(),0);
-      for(const step of ['Identify','Inspect','Analyze','Decide'])assert.ok((await page.locator('#technology h3').allTextContents()).some(t=>t.trim()===step));
+      await page.keyboard.press('Escape');assert.equal(await page.locator('.home-menu').evaluate(el=>el.open),false);
+      await page.locator('[data-site-search]').click();
+      assert.equal(await page.locator('#site-search').isVisible(),true);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#site-search').isVisible(),false);
+      assert.equal(await page.locator('#product-demo [data-mode]').count(),4);
+      assert.equal(await page.locator('#product-demo canvas').count(),0);
       assert.equal(await page.locator('.metrics').count(),0,'Illustrative usage counters retired');
     });
     await check(`${name} ${width}px URL inputs and local SHA-256`,async()=>{
@@ -126,8 +124,8 @@ for (const [name, engine, sizes] of browserMatrix.filter(([name])=>!selectedBrow
 
     await check(`${name} ${width}px accessible product links and lightweight cards`,async()=>{
       await page.goto(base+'/');await publicEntry(page);
-      const links=page.locator('#products article.product a.text-link');
-      assert.deepEqual(await links.evaluateAll(a=>a.map(x=>new URL(x.href).pathname)),['/gta-guard.html','/game-scam-guard.html','/ai-product.html','/products.html']);
+      const links=page.locator('#products article.product-card a.product-more');
+      assert.deepEqual(await links.evaluateAll(a=>a.map(x=>new URL(x.href).hash)),['#mods','#links','#assistant','#agent-guard']);
       assert.equal(await page.locator('#products canvas').count(),0);
       for(const link of await links.all()){await link.focus();assert.equal(await link.evaluate(el=>document.activeElement===el),true);}
     });
@@ -223,7 +221,7 @@ for (const [name, engine, sizes] of browserMatrix.filter(([name])=>!selectedBrow
         };
       }, headingSelector);
     };
-    const original = await readBrand('/products.html', '.product-hero h1');
+    const original = await readBrand('/tools.html', 'main h1');
     assert.notEqual(original.canvas, 'rgba(0, 0, 0, 0)', 'The shared site canvas must be painted');
     const radar = await readBrand('/threat-radar.html', '.radar-hero h1');
     assert.deepEqual(radar,original,'Radar must inherit the exact existing MalGuard background, heading font and brand accent');
@@ -232,22 +230,20 @@ for (const [name, engine, sizes] of browserMatrix.filter(([name])=>!selectedBrow
   await check(`${name} reduced motion and JS-free copy remain visible`,async()=>{
      const c=await browser.newContext({...fixtureTLS,reducedMotion:'reduce'}),p=await c.newPage();
      await p.goto(base+'/');await settle(p);
-     assert.equal(await p.locator('.brand-orbit').count(),1);
+     assert.equal(await p.locator('#product-demo').count(),1);
      assert.equal(await p.locator('.motion-toggle').count(),0);
      assert.equal(await p.locator('.flow-stage svg text').filter({hasText:'undefined'}).count(),0);
      await c.close();
      const nojs=await browser.newContext({...fixtureTLS,javaScriptEnabled:false}),q=await nojs.newPage();await q.goto(base+'/');
      assert.ok(await q.getByRole('heading',{name:'Scan smart. Play safe.'}).isVisible());
-     assert.ok(await q.getByRole('link',{name:'Explore products'}).isVisible());await nojs.close();
+     assert.ok(await q.getByRole('link',{name:'Open MalGuard'}).isVisible());await nojs.close();
    });
    await check(`${name} public content is immediately available`,async()=>{
      const c=await browser.newContext({...fixtureTLS,viewport:{width:1280,height:850},reducedMotion:'no-preference'}),p=await c.newPage();
      await c.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
      await p.goto(base+'/');await settle(p);
-     const title=p.locator('#technology [data-type]').first();assert.equal(await title.getAttribute('data-type-state'),'complete');
-     await title.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
-     await p.waitForFunction(()=>['typing','complete'].includes(document.querySelector('#technology [data-type]')?.dataset.typeState),null,{timeout:30000});
-     assert.equal(await p.locator('#products article.product').count(),4);await c.close();
+     const title=p.locator('#technology-title');assert.ok(await title.isVisible());
+     assert.equal(await p.locator('#products article.product-card').count(),4);await c.close();
    });
    await browser.close();
 }
