@@ -221,12 +221,14 @@ html:not(#_):not(#_) #platforms .gamescam-security-notice {
   border-radius: var(--c-r);
 }
 html:not(#_):not(#_) .mg-card-hero--scam .scam-hero-actions .btn.primary {
-  color: #191919!important;
-  background: #fafafa!important;
+ color:var(--site-action-ink)!important;
+ background:var(--site-action)!important;
+ border-color:var(--site-action)!important;
 }
 html:not(#_):not(#_) .mg-card-hero--scam .scam-hero-actions .btn.secondary {
-  color: #f5f5f5!important;
-  background: #18191b!important;
+ color:#fff4f7!important;
+ background:#38242e!important;
+ border-color:#94687c!important;
 }
 
 /* Standalone help and onboarding pages use the public site's theme tokens. */
