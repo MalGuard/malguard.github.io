@@ -47,7 +47,9 @@ try{
   await page.locator('#entry-signup').click();
   const dialog=page.locator('dialog.ai-account[open]');
   await dialog.getByRole('heading',{name:'Create your MalGuard account',exact:true}).waitFor();
-  assert.ok((await css(dialog.locator('form label').first())).size>=14,'Readable signup labels');
+  const signupLabel=dialog.locator('form label').first();
+  try{await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('dialog.ai-account[open] form label')).fontSize)>=14,null,{timeout:4500});}
+  catch(error){throw new Error('Unreadable signup label '+JSON.stringify(await css(signupLabel)),{cause:error});}
   assert.ok((await css(dialog.locator('form input:not([type=hidden])').first())).size>=16,'Prevent mobile auto-zoom');
   await noOverflow();
   await go('/game-scam-guard/');

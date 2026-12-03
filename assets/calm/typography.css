@@ -54,12 +54,12 @@ html .preview-site main .source-article :is(h2,h3) {line-height:1.23;margin-bloc
 
 /* Form typography stays readable without increasing field heights or changing
    validation, keyboard order, inline controls, or translated strings. */
-html:root body.auth-required dialog.ai-account[aria-labelledby] form label,
+html:root body dialog.ai-account[aria-labelledby="account-title"]:not(#_) form label,
 html[data-theme] .g-app :is(.g-scan-form,.account-modal) label {
  font-size:14px!important;font-weight:550;line-height:1.4;
 }
-html:root body.auth-required dialog.ai-account[aria-labelledby] .account-note {font-size:14px!important;line-height:1.6!important}
-html:root body.auth-required dialog.ai-account[aria-labelledby] form {gap:clamp(12px,1.8vw,17px)}
+html:root body dialog.ai-account[aria-labelledby="account-title"]:not(#_) .account-note {font-size:14px!important;line-height:1.6!important}
+html:root body dialog.ai-account[aria-labelledby="account-title"]:not(#_) form {gap:clamp(12px,1.8vw,17px)}
 html[data-theme] .g-app :is(.g-url-field input,.account-modal input) {font-size:16px!important;line-height:1.5}
 html[data-theme] .g-app .g-intro h1 {font-size:clamp(23px,3.1vw,32px);line-height:1.15}
 html[data-theme] .g-app .g-intro p {line-height:1.6}
@@ -79,3 +79,5 @@ html[dir=rtl] .g-app :is(.g-nav,.scan-tabs) button {letter-spacing:normal!import
  html body.preview-site #navbar.home-nav>.brand {justify-self:center}
  html body.preview-site #navbar.home-nav .home-actions {justify-content:center;flex-wrap:wrap}
 }
+html:root dialog.ai-account[dir=rtl]:not(#_) :is(h2,p,label,button) {letter-spacing:normal!important}
+html:root dialog.ai-account[dir=rtl]:not(#_) h2 {line-height:1.38!important}
