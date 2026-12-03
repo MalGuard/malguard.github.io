@@ -84,7 +84,11 @@ app.get('/api/account-config',(req,res)=>{
   const configured=/^pk_(test|live)_[A-Za-z0-9]+$/.test(key)&&key.length<1024;
   res.json({provider:'clerk',configured,publishableKey:configured?key:null});
 });
-app.get('/api/auth/status',(req,res)=>res.json({provider:'first-party-email',configured:emailAuth.enabled,...emailAuth.status}));
+// Public capability contract: keep internal configuration metadata server-side.
+app.get('/api/auth/status',(req,res)=>{
+  res.setHeader('Cache-Control','no-store');
+  res.json({provider:'first-party-email',configured:emailAuth.enabled===true,persistentAccounts:emailAuth.status?.persistentAccounts===true});
+});
 app.post('/api/auth/availability',async(req,res,next)=>{try{res.json(await emailAuth.availability({emailAddress:req.body?.email,username:req.body?.username}));}catch(error){next(error);}});
 app.post('/api/auth/start',async(req,res,next)=>{try{res.json(await emailAuth.start({emailAddress:req.body?.email,name:req.body?.username,profile:req.body?.profile,ip:req.ip}));}catch(error){next(error);}});
 app.post('/api/auth/verify',async(req,res,next)=>{try{res.json(await emailAuth.verify({verificationToken:req.body?.verificationToken,code:req.body?.code}));}catch(error){next(error);}});

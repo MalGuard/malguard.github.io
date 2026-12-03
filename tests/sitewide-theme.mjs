@@ -37,7 +37,10 @@ try {
         const path = remaining.pop();
         let expectedMode;
         try {
-          assert.equal((await page.goto(origin+path,{waitUntil:'load'})).status(),200);
+          // This check needs the document, toggle, and computed styles, not
+          // unrelated decorative media. The assertions below still wait for
+          // the required UI and fail when it is missing or incorrect.
+          assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
           const toggle=page.locator('#mgThemeToggle');
           await toggle.waitFor({state:'attached'});
           for (const [mode,theme] of [['auto','light'],['light','light'],['dark','dark']]) {

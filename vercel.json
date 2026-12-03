@@ -50,6 +50,10 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
         }
       ]
     },
@@ -124,11 +128,64 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/console-8d42b69fda13705cc47a.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://malguard.site"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I='; style-src 'self'; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://malguard.site"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I='; style-src 'self'; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/ios-preview/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ],
   "git": {
     "deploymentEnabled": {
-      "feature/malguard-ai-evidence-first": false
+      "feature/malguard-ai-evidence-first": false,
+      "maintenance/public-surface-hardening-20261202": false
     }
   }
 }

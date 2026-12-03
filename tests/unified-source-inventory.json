@@ -35,10 +35,6 @@
       "surface": "Native project resource or reporting page"
     },
     {
-      "path": "console-8d42b69fda13705cc47a.html",
-      "surface": "Private console"
-    },
-    {
       "path": "contact.html",
       "surface": "Borderless direct email, official Instagram and founder LinkedIn contact links"
     },
@@ -97,12 +93,6 @@
       "baselineSHA256": "934a8d0145ace7ff47e1ce2160a903ed9fe3e05a28fedbcccd5e8a532f1acfc7",
       "preparedSHA256": "82e5190648dfc8286d77c9c8a80c7dea77c5ec1a174819a9182a97bce349b373",
       "surface": "approved Fusion"
-    },
-    {
-      "path": "ios-preview/index.html",
-      "baselineSHA256": "a29be316085a72bbbd7d6f000d75f188a24adfd7a8ee5c0149f595c1b9dbbef7",
-      "preparedSHA256": "5e3e952ec061b74ac78666d70c892986318966fd6f54e4f450387caf6e6ea577",
-      "surface": "preserved content and functional controls"
     },
     {
       "path": "labs.html",
@@ -257,15 +247,14 @@
       "surface": "preserved content and functional controls"
     }
   ],
-  "publicRouteCount": 51,
+  "publicRouteCount": 49,
   "unshippedDeveloperPrototypes": "Excluded from Pages exactly as before. No admin/server/download source is published.",
   "functionalRuntimePreserved": [
     "assets/public-release.mjs",
     "assets/public-release-model.mjs",
     "assets/i18n.mjs",
     "assets/malware-ai-update.js",
-    "assets/page-history.js",
-    "ios-preview/app.js"
+    "assets/page-history.js"
   ],
   "assetPolicy": "Authentic marks, exact approved particle/GTA engine and time lines; no inactive laptop or Apple model copied.",
   "integrationBaseCommit": "05991be3e18b42a84aed17994ef404f0bcfe54d7"

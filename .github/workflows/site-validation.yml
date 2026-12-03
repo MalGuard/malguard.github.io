@@ -84,6 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/validate-trust.py
+          node --test tests/public-response-policy.test.mjs
 
       - name: Validate production deploy boundary
         shell: bash

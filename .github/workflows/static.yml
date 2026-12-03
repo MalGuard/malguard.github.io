@@ -41,7 +41,7 @@ jobs:
           mkdir -p _site/.well-known
 
           cp index.html 404.html start.html contribute.html founder.html contact.html game-scam-guard.html gamescam-guard-android.html _site/
-          cp report.html console-8d42b69fda13705cc47a.html source.html security-policy.html privacy-policy.html code-signing.html contributing.html core-guide.html _site/
+          cp report.html source.html security-policy.html privacy-policy.html code-signing.html contributing.html core-guide.html _site/
           cp gta6-security.html malguard-ai-motion.html ai-product.html _site/
           cp press.html security-evidence.html _site/
           cp tools.html trust.html privacy.html support.html about.html labs.html docs.html download.html scan-mods.html ai-intelligence.html malware-ai.html malware-ai-windows.html threat-radar.html scan-url.html products.html gta-guard.html sandbox-help.html app.html _site/
@@ -51,16 +51,21 @@ jobs:
           cp -R assets _site/assets
           cp -R release _site/release
           cp -R data _site/data
-          cp -R ios-preview _site/ios-preview
           cp -R research _site/research
           cp -R services/game-scam-guard/dist _site/game-scam-guard
           cp -R ai _site/ai
           cp -R code-preview _site/code-preview
           cp .well-known/security.txt _site/.well-known/security.txt
 
+          python3 tools/retire-public-admin.py _site
+          python3 tools/externalize-home-styles.py _site
+          test ! -e _site/console-8d42b69fda13705cc47a.html
+          test ! -e _site/assets/site-entry.js
+
           # Guardrail: development prototypes must never ship in the Pages artifact.
           test ! -e _site/agent-runtime-test-v1
           test ! -e _site/malware-ai-preview-v02
+          test ! -e _site/ios-preview
           test -f _site/.well-known/security.txt
           test -f _site/ai/index.html
           test -f _site/ai/app.js

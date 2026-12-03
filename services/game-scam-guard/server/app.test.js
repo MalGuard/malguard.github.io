@@ -106,11 +106,15 @@ test('live validation failures retain their HTTP error status before any stream 
 
 
 test('email-only accounts do not advertise Google or expose OAuth routes',async()=>{
-  const emailAuth={enabled:true,status:{hasApiKey:true,hasFromEmail:true}};
+  const emailAuth={enabled:true,status:{persistentAccounts:true,hasApiKey:true,hasFromEmail:true,hasServiceKey:true,hasUrl:true,internalDiagnostic:'synthetic-private-diagnostic'}};
   const server=createApp({emailAuth}).listen(0,'127.0.0.1');await once(server,'listening');
   const base=`http://127.0.0.1:${server.address().port}`;
   try{
-    assert.deepEqual(await (await fetch(`${base}/api/auth/status`)).json(),{provider:'first-party-email',configured:true,hasApiKey:true,hasFromEmail:true});
+    const status=await fetch(`${base}/api/auth/status`);
+    assert.equal(status.headers.get('cache-control'),'no-store');
+    assert.deepEqual(await status.json(),{provider:'first-party-email',configured:true,persistentAccounts:true});
+    emailAuth.enabled=false;emailAuth.status={persistentAccounts:false,hasServiceKey:false};
+    assert.deepEqual(await (await fetch(`${base}/api/auth/status`)).json(),{provider:'first-party-email',configured:false,persistentAccounts:false});
     for(const route of ['start','callback','complete-signup']){
       const response=await fetch(`${base}/api/auth/google/${route}`,route==='complete-signup'?{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}:{});
       assert.equal(response.status,404);assert.equal(response.headers.get('location'),null);

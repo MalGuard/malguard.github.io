@@ -16,16 +16,18 @@ for record in routes:
  p=Path(record['path']);(out/p).parent.mkdir(parents=True,exist_ok=True);shutil.copy2(root/p,out/p)
 for name in ['robots.txt','sitemap.xml','llms.txt','favicon.ico','favicon-96.png','favicon-192.png','og-image-blue.png','og-image.png','favicon-blue-96.png','favicon-blue-192.png','apple-touch-icon-blue.png']:
  shutil.copy2(root/name,out/name)
-for name in ['assets','release','data','ios-preview','research']:
+for name in ['assets','release','data','research']:
  shutil.copytree(root/name,out/name,dirs_exist_ok=True)
 (out/'.well-known').mkdir(exist_ok=True)
 shutil.copy2(root/'.well-known/security.txt',out/'.well-known/security.txt')
 shutil.copytree(root/'services/game-scam-guard/dist',out/'game-scam-guard')
 shutil.copytree(root/'ai',out/'ai')
 shutil.copytree(root/'code-preview',out/'code-preview')
+subprocess.run([sys.executable,str(root/'tools/retire-public-admin.py'),str(out)],check=True)
+subprocess.run([sys.executable,str(root/'tools/externalize-home-styles.py'),str(out)],check=True)
 # Preserve the standalone preview added to main while this feature was developed.
 shutil.copy2(root/'malguard-ai-motion.html',out/'malguard-ai-motion.html')
-for forbidden in ['services','api','private-download-service','tests','tools','.git','node_modules','agent-runtime-test-v1','malware-ai-preview-v02']:
+for forbidden in ['services','api','private-download-service','tests','tools','.git','node_modules','agent-runtime-test-v1','malware-ai-preview-v02','ios-preview',"console-8d42b69fda13705cc47a.html",'assets/site-entry.js']:
  assert not (out/forbidden).exists(),forbidden+' must never be a Pages artifact'
 release=json.loads((root/'release/malguard-current-release.json').read_text())
 assert sorted(out.rglob('*.exe'))==[out/release['serviceUrl'].lstrip('/')], 'Only the reviewed public installer may ship'
