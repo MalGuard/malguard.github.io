@@ -16,6 +16,20 @@ try{
   for(const path of ['/','/gta-guard.html']){
    const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
    assert.equal(response?.status(),200,path+' HTTP failure');
+   if(path==='/'){
+    const menu=page.locator('.home-menu'),trigger=menu.locator('summary');
+    await trigger.click();
+    assert.equal(await menu.evaluate(n=>n.open),true);
+    assert.ok(await menu.locator('a[href="/gta6-security.html"]').isVisible());
+    assert.ok(await page.locator('#research-title').isVisible());
+    const state=await menu.locator('nav').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter,inside:el.getBoundingClientRect().right<=innerWidth+1}));
+    assert.match(state.bg,/^rgb\(/);
+    assert.equal(state.blur,'none');
+    assert.ok(state.inside);
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.evaluate(n=>n.open),false);
+    continue;
+   }
    await page.waitForFunction(()=>document.querySelector('#navbar')?.dataset.navigationReady==='true',null,{timeout:12000});
    const menu=page.locator('#menuBtn');
    await menu.click();
@@ -34,14 +48,7 @@ try{
    assert.equal(await menu.getAttribute('aria-expanded'),'true','hamburger did not open');
    await page.keyboard.press('Escape');
    assert.equal(await menu.getAttribute('aria-expanded'),'false','Escape did not close');
-   if(path==='/'){
-    const promo=await page.locator('.gta6-home-notice').evaluate(el=>({
-     bg:getComputedStyle(el).backgroundColor,
-     border:getComputedStyle(el).borderColor,
-     action:getComputedStyle(el.querySelector('a')).backgroundColor}));
-    assert.ok(['rgb(12, 12, 13)','rgb(255, 255, 255)'].includes(promo.bg),'GTA VI promo is not a calm neutral surface: '+promo.bg);
-    assert.ok(['rgb(255, 255, 255)','rgb(20, 20, 19)'].includes(promo.action),'GTA VI action is not neutral ink: '+promo.action);
-   }else{
+   {
     assert.equal(await page.locator('body.gta-static').count(),1,'old animated GTA story still enabled');
     assert.equal(await page.locator('#gta-scene,.gate-perspective,.journey-copy,.journey-rail').count(),0,
       'old 3D or cinematic journey DOM still included');

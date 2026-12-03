@@ -79,15 +79,21 @@ try{
   await skipWelcome(context);await context.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined}));
   await context.route('**/*',r=>isModelsRoute(r)?gatewayFixture(r):isCFRoute(r)?cfFixture(r):new URL(r.request().url()).origin===base?r.continue():r.abort());
   const before=requests;
-  for(const [path,selector] of [['/','#products .product-ai a.text-link'],['/products.html','.product-ai .mg-home-product-link']]){
+  for(const path of ['/','/products.html']){
    await page.goto(base+path);
-   const link=page.locator(selector);assert.equal(await link.getAttribute('href'),'/ai-product.html');assert.match(await link.innerText(),/MalGuard AI/);
-   const visited=[];const record=frame=>{if(frame===page.mainFrame())visited.push(new URL(frame.url()).pathname);};
-   page.on('framenavigated',record);await link.click();await page.waitForURL(base+'/ai-product.html');
-   assert.equal(await page.getByRole('heading',{name:'Android · Samsung'}).count(),1);assert.equal(await page.getByRole('heading',{name:'Windows'}).count(),1);
-   await page.getByRole('link',{name:/Open web app/}).first().click();await page.waitForURL(base+'/ai/');
-   await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');page.off('framenavigated',record);
-   assert.deepEqual(visited,['/ai-product.html','/ai/'],'Product card opens the platform guide, then the web app');
+   if(path==='/'){
+    await page.locator('#products a[href="/workspace/#assistant"]').click();
+    await page.waitForURL(base+'/workspace/#assistant');
+    await page.locator('#assistant a[href="/ai/"]').click();
+   }else{
+    await page.locator('main a[href="/ai-product.html"]').click();
+    await page.waitForURL(base+'/ai-product.html');
+    assert.equal(await page.getByRole('heading',{name:'Android · Samsung'}).count(),1);
+    assert.equal(await page.getByRole('heading',{name:'Windows'}).count(),1);
+    await page.getByRole('link',{name:/Open web app/}).first().click();
+   }
+   await page.waitForURL(base+'/ai/');
+   await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
    assert.equal(await page.locator('#composer').isVisible(),true);assert.equal(await page.locator('#settings-panel').getAttribute('open'),null);
    assert.equal(await page.locator('.mg-card-hero--radar').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Assistant must fit after navigation');
@@ -96,8 +102,8 @@ try{
    await page.goto(base+path);await page.waitForURL(base+'/ai/');await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
    assert.equal(await page.locator('#composer').isVisible(),true,'Legacy AI entry opens the current chat');
   }
-  await page.goto(base+'/');await page.waitForFunction(()=>document.querySelector('#navbar')?.dataset.navigationReady==='true');
-  await page.locator('#menuBtn').click();await page.locator('#navLinks a[href="/ai/"]').click();await page.waitForURL(base+'/ai/');
+  await page.goto(base+'/');await page.locator('.home-menu summary').click();
+  await page.locator('.home-menu nav a[href="/ai/"]').first().click();await page.waitForURL(base+'/ai/');
   assert.equal(requests,before,'Navigating into AI must not submit messages, files or consent');
    assert.equal(modelPostRequests,0,'Fetching the model catalog must never submit an inference');
   await context.close();console.log(`PASS platform guide, web app, shared menu and legacy AI URLs at ${width}px`);
