@@ -46,7 +46,7 @@ try{
   await dialog.getByRole('heading',{name:'Welcome back',exact:true}).waitFor();
   await go('/scan-url.html');
   await page.locator('#urlInput').fill('https://malguard.site');
-  assert.equal((await styles(page.locator('#scanUrl'))).background,action);
+  await page.waitForFunction(color=>getComputedStyle(document.querySelector('#scanUrl')).backgroundColor===color,action);
   await page.locator('#scanUrl').click();
   await page.waitForFunction(()=>document.querySelector('#urlResult')?.textContent.includes('malguard.site'));
   await go('/game-scam-guard/');
