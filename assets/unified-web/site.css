@@ -466,3 +466,8 @@
 [data-tone=night] .products-reference .products-highlight{color:#f3a5bb}
 .products-reference .products-hero{padding-block-end:clamp(18px,3vw,40px)}
 .products-reference #preview-document{scroll-margin-block-start:5rem}
+@media(max-width:450px){
+ .preview-site.products-reference .home-nav{display:grid;grid-template-columns:1fr;justify-items:stretch}
+ .products-reference .home-nav .brand{justify-self:center}
+ .products-reference .home-nav .home-actions{justify-content:center;flex-wrap:wrap}
+}

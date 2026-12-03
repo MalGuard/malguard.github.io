@@ -14,6 +14,13 @@ try {
     assert.equal((await page.goto(origin+'/products.html')).status(), 200);
     const heading = page.locator('h1 .products-highlight');
     assert.equal(await heading.count(), 1, 'Products should lead with a live accent-colored heading');
+    assert.equal(await page.locator('.home-nav .brand').evaluate(brand => {
+      const range = document.createRange();
+      range.selectNodeContents(brand);
+      const content = range.getBoundingClientRect();
+      const actions = document.querySelector('.home-nav .home-actions').getBoundingClientRect();
+      return content.right <= actions.left + 1 || content.bottom <= actions.top + 1;
+    }), true, 'Brand text must not overlap the header actions');
     const panel = page.locator('#product-demo');
     assert.equal(await panel.innerHTML(), home, 'The same dashboard belongs on both pages');
     const color = x => x.evaluate(el => getComputedStyle(el).color);
