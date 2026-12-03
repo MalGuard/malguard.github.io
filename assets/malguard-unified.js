@@ -35,7 +35,8 @@
   if(container&&hero.querySelector('h1')&&!hero.querySelector('form')&&!body.classList.contains('mg-app-page')){
    const copy=document.createElement('div');copy.className='mg-page-copy';copy.append(...container.childNodes);container.append(copy);container.classList.add('mg-page-hero');
    const art=document.createElement('div');art.className='mg-page-art';art.setAttribute('aria-hidden','true');
-   art.innerHTML='<div class="mg-art-machine">'+Array.from({length:4},(_,i)=>'<i class="mg-art-frame" style="--i:'+i+'"><svg viewBox="0 0 200 200"><path d="M100 8 180 54 180 146 100 192 20 146 20 54Z"/></svg></i>').join('')+'<img class="mg-art-logo" src="/assets/fusion/assets/malguard-logo.svg" alt="" width="200" height="200"><i class="mg-art-scan"></i></div><span class="mg-art-coordinate">MALGUARD / EVIDENCE FIRST</span>';
+   art.innerHTML='<div class="mg-art-machine">'+Array.from({length:4},()=>'<i class="mg-art-frame"><svg viewBox="0 0 200 200"><path d="M100 8 180 54 180 146 100 192 20 146 20 54Z"/></svg></i>').join('')+'<img class="mg-art-logo" src="/assets/fusion/assets/malguard-logo.svg" alt="" width="200" height="200"><i class="mg-art-scan"></i></div><span class="mg-art-coordinate">MALGUARD / EVIDENCE FIRST</span>';
+   art.querySelectorAll(".mg-art-frame").forEach((frame,index)=>frame.style.setProperty("--i",String(index)));
    container.append(art);
   }
   const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('mg-visible');observer.unobserve(entry.target);}},{threshold:.25}):null;
