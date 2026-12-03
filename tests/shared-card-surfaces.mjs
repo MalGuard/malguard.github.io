@@ -8,7 +8,7 @@ const routes=[
  ['/game-scam-guard.html','.platform-option','.platform-art'],
  ['/gta-guard.html','.platform-option','.platform-art'],
  ['/ai-product.html','.ai-platform-card','.ai-platform-art'],
- ['/gamescam-guard-android.html#install','.android-card,.android-steps li'],
+ ['/gamescam-guard-android.html#install','.android-card,#install,.android-steps li'],
  ['/ai/help/','main details'],
  ['/download.html','.release-card,.release-steps li'],
  ['/products.html','#preview-document'],

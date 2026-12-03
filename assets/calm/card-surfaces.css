@@ -20,7 +20,7 @@
 /* Win against the pre-palette platform and release overrides without
    globally restyling arbitrary panels or color-coded evidence. */
 html[data-theme]:not(#_):not(#_):not(#_) body main
-:is(.platform-option,.ai-platform-card,.android-card,.release-card,.android-steps>li,.release-steps>li,#preview-document,.mg-workspace .card),
+:is(.platform-option,.ai-platform-card,.android-card,.android-section#install,.release-card,.android-steps>li,.release-steps>li,#preview-document,.mg-workspace .card),
 html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main details {
  background-color:var(--site-card-bg)!important;
  background-image:linear-gradient(145deg,var(--site-card-light),transparent 82%)!important;
@@ -29,7 +29,7 @@ html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main details {
  color:var(--site-text)!important;
 }
 html[data-theme]:not(#_):not(#_):not(#_) body main
-:is(.platform-option,.ai-platform-card,.android-card,.release-card,.android-steps>li,.release-steps>li,#preview-document,.mg-workspace .card) :is(h2,h3,strong),
+:is(.platform-option,.ai-platform-card,.android-card,.android-section#install,.release-card,.android-steps>li,.release-steps>li,#preview-document,.mg-workspace .card) :is(h2,h3,strong),
 html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main details summary {color:var(--site-text)!important}
 html[data-theme]:not(#_):not(#_):not(#_) body main
 :is(.platform-option,.ai-platform-card,.android-card,.release-card) :is(.platform-description,.platform-detail,.ai-platform-copy p,.release-note),
@@ -51,9 +51,16 @@ html[data-theme]:not(#_):not(#_):not(#_) body main :is(.platform-action,.ai-plat
 html[data-theme]:not(#_):not(#_):not(#_) body main :is(.platform-action,.ai-platform-action):hover {
  background-color:var(--site-card-bg)!important;
 }
+/* Separate the numbered stages instead of leaving a continuous block. */
+html[data-theme] body main :is(.android-steps,.release-steps)>li {
+ border:1px solid var(--site-card-edge);
+ border-radius:12px;
+ margin-block:0 10px;
+ padding:12px 14px;
+}
 @media (forced-colors:active) {
  html[data-theme]:not(#_):not(#_):not(#_) body main
- :is(.platform-option,.ai-platform-card,.android-card,.release-card,.android-steps>li,.release-steps>li,#preview-document,.mg-workspace .card,.platform-art,.ai-platform-art),
+ :is(.platform-option,.ai-platform-card,.android-card,.android-section#install,.release-card,.android-steps>li,.release-steps>li,#preview-document,.mg-workspace .card,.platform-art,.ai-platform-art),
  html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main details {
   background-image:none!important;box-shadow:none!important;border-color:CanvasText!important;
  }
