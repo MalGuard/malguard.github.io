@@ -102,8 +102,8 @@ try{
    await page.goto(base+path);await page.waitForURL(base+'/ai/');await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
    assert.equal(await page.locator('#composer').isVisible(),true,'Legacy AI entry opens the current chat');
   }
-  await page.goto(base+'/');await page.waitForFunction(()=>document.querySelector('#navbar')?.dataset.navigationReady==='true');
-  await page.locator('#menuBtn').click();await page.locator('#navLinks a[href="/ai/"]').click();await page.waitForURL(base+'/ai/');
+  await page.goto(base+'/');await page.locator('.home-menu summary').click();
+  await page.locator('.home-menu nav a[href="/ai/"]').first().click();await page.waitForURL(base+'/ai/');
   assert.equal(requests,before,'Navigating into AI must not submit messages, files or consent');
    assert.equal(modelPostRequests,0,'Fetching the model catalog must never submit an inference');
   await context.close();console.log(`PASS platform guide, web app, shared menu and legacy AI URLs at ${width}px`);
