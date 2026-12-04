@@ -34,32 +34,39 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
  const button=document.getElementById('usage-entry'),composer=document.getElementById('composer');
  const dialog=node('dialog',undefined,'mg-usage-dialog');dialog.setAttribute('aria-labelledby','mg-usage-title');document.body.append(dialog);
  const lock=node('section',undefined,'mg-quota-lock');lock.hidden=true;composer.after(lock);
- let blocked=[],blockedKey='',lastRefresh=0;
+ let blocked=[],lastRefresh=0;
  const t=(en,fa)=>locale()==='fa'?fa:en;
  const num=n=>Number.isFinite(n)?new Intl.NumberFormat(locale()==='fa'?'fa-IR':'en-US').format(n):'—';
  const names={day:['Daily','روزانه'],week:['Weekly','هفتگی'],month:['Monthly','ماهانه'],model:['Model','مدل']};
  const title=k=>t(...(names[k]||names.model));
- const valid=w=>w&&Number.isFinite(w.usedTokens)&&(w.limitTokens===null||Number.isFinite(w.limitTokens))&&Number.isFinite(Date.parse(w.resetAt));
+ const isTokenCount=n=>Number.isSafeInteger(n)&&n>=0;
+ const valid=w=>w&&isTokenCount(w.usedTokens)&&(w.limitTokens===null||isTokenCount(w.limitTokens))&&Number.isFinite(Date.parse(w.resetAt));
  function windows(u){return [['day',u?.windows?.day],['week',u?.windows?.week],['month',u]].filter(([,w])=>valid(w))}
- function remaining(w){return w.limitTokens===null?null:Math.max(0,Number(w.remainingTokens)||0)}
+ // remainingTokens from the API also subtracts in-flight reservations.
+ // The usage meter and exhausted banner describe charged use only.
+ function remaining(w){return w.limitTokens===null?null:Math.max(0,w.limitTokens-w.usedTokens)}
+ function fresh(w){return Date.parse(w?.resetAt)>Date.now()}
+ function refreshUsage(){lastRefresh=Date.now();return refresh()}
  function fillLevel(w){return w.limitTokens===null?100:w.limitTokens===0?0:Math.min(100,Math.max(0,remaining(w)/w.limitTokens*100))}
  function percentage(w){return Math.floor(fillLevel(w))}
  function clock(at){const ms=Date.parse(at)-Date.now();if(!Number.isFinite(ms))return '—';const sec=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60,s=sec%60;return (d?d+'d ':'')+[h,m,s].map(x=>String(x).padStart(2,'0')).join(':')}
  function resetDate(at){return Number.isFinite(Date.parse(at))?new Intl.DateTimeFormat(locale()==='fa'?'fa-IR':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(at)):'—'}
  function meter(k,w,compact=false){
-  const tile=node('article',undefined,'mg-usage-tile'),p=percentage(w),limited=w.limitTokens!==null&&(remaining(w)<=0||blocked.some(b=>b.window===k));
+  const tile=node('article',undefined,'mg-usage-tile'),p=percentage(w),limited=fresh(w)&&remaining(w)===0;
   tile.classList.toggle('is-limited',limited);
   const circle=node('div',undefined,'mg-usage-ring'),unlimited=w.limitTokens===null,available=fillLevel(w);
-  circle.setAttribute('role','img');circle.setAttribute('aria-label',unlimited?t('Unlimited','نامحدود'):num(p)+'% '+t('remaining','باقی‌مانده')+'; '+num(w.usedTokens)+' '+t('tokens used','توکن مصرف‌شده'));
+  const percentLabel=p===0&&available>0?t('<1%','کمتر از ۱٪'):num(p)+'%';
+  circle.setAttribute('role','img');circle.setAttribute('aria-label',unlimited?t('Unlimited','نامحدود'):percentLabel+' '+t('remaining','باقی‌مانده')+'; '+num(w.usedTokens)+' '+t('tokens used','توکن مصرف‌شده'));
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 120 120');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   for(const name of ['track','value']){const c=document.createElementNS(ns,'circle');c.setAttribute('cx','60');c.setAttribute('cy','60');c.setAttribute('r','52');c.setAttribute('pathLength','100');c.setAttribute('class','mg-ring-'+name);if(name==='value'){c.setAttribute('stroke-dasharray',available+' '+(100-available));c.style.visibility=available===0?'hidden':'visible';}svg.append(c)}
-  const center=node('div',undefined,'mg-ring-center');center.append(node('strong',unlimited?'∞':num(p)+'%'),node('small',unlimited?t('Unlimited','نامحدود'):t('remaining','باقی‌مانده')));circle.append(svg,center);tile.append(circle,node('h3',title(k)));
+  const center=node('div',undefined,'mg-ring-center');center.append(node('strong',unlimited?'∞':percentLabel),node('small',unlimited?t('Unlimited','نامحدود'):t('remaining','باقی‌مانده')));circle.append(svg,center);tile.append(circle,node('h3',title(k)));
   const count=node('p',undefined,'mg-usage-count');count.append(node('strong',num(w.usedTokens)),document.createTextNode(' '+t('used / ','مصرف‌شده / ')+(unlimited?t('Unlimited','نامحدود'):num(w.limitTokens))));tile.append(count);
   const r=node('small',t('Resets: ','بازنشانی: ')+resetDate(w.resetAt),'mg-reset-pill');tile.append(r);
-  if(limited){const c=node('b',clock(w.resetAt),'mg-reset-countdown');c.dataset.resetAt=w.resetAt;tile.append(c)}return tile;
+  if(limited){const c=node('b',clock(w.resetAt),'mg-reset-countdown');c.dataset.resetAt=w.resetAt;tile.append(c)}
+  else if(fresh(w)&&remaining(w)>0&&isTokenCount(w.remainingTokens)&&w.remainingTokens<remaining(w))tile.append(node('small',t('Temporarily reserved for a request: ','موقتاً رزروشده برای درخواست: ')+num(remaining(w)-w.remainingTokens),'mg-reset-pill'));return tile;
  }
  function renderDialog(){const u=getUsage();dialog.dir=locale()==='fa'?'rtl':'ltr';dialog.replaceChildren();const head=node('header',undefined,'mg-usage-head'),h=node('div');const titleEl=node('h2',t('Usage','مصرف'));titleEl.id='mg-usage-title';h.append(node('small','MALGUARD AI'),titleEl,node('p',t('Your usage, limits, and reset times.','مصرف، سقف سهمیه و زمان بازنشانی')));const close=node('button','×');close.type='button';close.setAttribute('aria-label',t('Close','بستن'));close.onclick=()=>dialog.close();head.append(h,close);dialog.append(head);
-  if(!u||!windows(u).length){dialog.append(node('p',t('Usage is not available yet. No balance has been assumed.','اطلاعات مصرف فعلاً در دسترس نیست؛ مقدار فرضی نمایش داده نمی‌شود.')));const retry=node('button',t('Refresh','تازه‌سازی'));retry.onclick=()=>void refresh();dialog.append(retry);return;}
+  if(!u||!windows(u).length){dialog.append(node('p',t('Usage is not available yet. No balance has been assumed.','اطلاعات مصرف فعلاً در دسترس نیست؛ مقدار فرضی نمایش داده نمی‌شود.')));const retry=node('button',t('Refresh','تازه‌سازی'));retry.onclick=()=>void refreshUsage();dialog.append(retry);return;}
   const grid=node('div',undefined,'mg-usage-grid');for(const [k,w]of windows(u))grid.append(meter(k,w));dialog.append(grid);
   const section=node('section',undefined,'mg-model-section');section.append(node('h3',t('Model limits · daily','سقف روزانه مدل‌ها'),'mg-model-title'));
   const list=node('div',undefined,'mg-usage-models');
@@ -77,17 +84,31 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
   }
   if(!list.children.length)list.append(node('p',t('No model usage details available yet.','هنوز جزئیات مصرف مدل‌ها در دسترس نیست.'),'mg-model-empty'));
   section.append(list);dialog.append(section);
-  const note=node('div',undefined,'mg-shared-note');const info=node('span','i','mg-info-icon');info.setAttribute('aria-hidden','true');const copy=node('div');copy.append(node('strong',t('Shared allowance','سهمیه مشترک')),node('p',t('The red ring and center percentage both show remaining allowance. Each charged token reduces all three allowances. Resets follow UTC calendar days, Monday weeks and calendar months; dates are shown in your device time zone. Provider-reported usage is used when available; other charges are estimates. Local models and non-model tools are separate.','حلقه قرمز و درصد مرکز هر دو سهمیه باقی‌مانده را نشان می‌دهند. هر توکن مصرف‌شده از هر سه سهمیه کم می‌شود. بازنشانی روز، هفته از دوشنبه و ماه تقویمی بر اساس UTC است؛ تاریخ‌ها بر اساس منطقه زمانی دستگاه نمایش داده می‌شوند. در صورت وجود از شمارش گزارش‌شده ارائه‌دهنده استفاده می‌شود؛ سایر مصرف‌ها تخمینی‌اند. مدل محلی و ابزار غیرمدلی جدا هستند.')));note.append(info,copy);dialog.append(note);
+  const note=node('div',undefined,'mg-shared-note');const info=node('span','i','mg-info-icon');info.setAttribute('aria-hidden','true');const copy=node('div');copy.append(node('strong',t('Shared allowance','سهمیه مشترک')),node('p',t('The ring and percentage show allowance remaining after charged usage. Temporary reservations are shown separately. Each charged token reduces all three allowances. Resets follow UTC calendar days, Monday weeks and calendar months; dates are shown in your device time zone. Provider-reported usage is used when available; other charges are estimates. Local models and non-model tools are separate.','حلقه و درصد سهمیهٔ باقی‌مانده پس از مصرف را نشان می‌دهند. رزرو موقت جدا نمایش داده می‌شود. هر توکن مصرف‌شده از هر سه سهمیه کم می‌شود. بازنشانی روز، هفته از دوشنبه و ماه تقویمی بر اساس UTC است؛ تاریخ‌ها بر اساس منطقه زمانی دستگاه نمایش داده می‌شوند. در صورت وجود از شمارش گزارش‌شده ارائه‌دهنده استفاده می‌شود؛ سایر مصرف‌ها تخمینی‌اند. مدل محلی و ابزار غیرمدلی جدا هستند.')));note.append(info,copy);dialog.append(note);
  }
- function sync(){const u=getUsage();button.hidden=!hasSession();button.textContent=t('Usage','مصرف');if(!hasSession()){blocked=[];blockedKey='';lock.hidden=true;composer.removeAttribute('data-quota-locked');if(dialog.open)dialog.close();return;}
-  const key=getModel()?.key||'';if(blockedKey!==key){blocked=blocked.filter(x=>x.window!=='model');blockedKey=key;}
-  if(u){const full=windows(u).filter(([,w])=>w.limitTokens!==null&&remaining(w)<=0).map(([window,w])=>({window,resetAt:w.resetAt}));const m=u.models?.[key];if(m&&(m.remainingMessages<=0||m.remainingTokens<=0))full.push({window:'model',model:key,resetAt:m.resetAt});const keep=blocked.filter(x=>Date.parse(x.resetAt)>Date.now());blocked=[...new Map([...keep,...full].map(x=>[x.window,x])).values()];}
-  const cloud=getModel()?.cloud===true,active=cloud&&blocked.length>0;
+ function sync(snapshot){
+  const u=snapshot??getUsage();button.hidden=!hasSession();button.textContent=t('Usage','مصرف');
+  if(!hasSession()){blocked=[];lock.hidden=true;composer.removeAttribute('data-quota-locked');if(dialog.open)dialog.close();return;}
+  const key=getModel()?.key||'';
+  blocked=windows(u).filter(([,w])=>fresh(w)&&remaining(w)===0).map(([window,w])=>({window,resetAt:w.resetAt}));
+  const m=key?u?.models?.[key]:null;
+  if(fresh(m)&&((isTokenCount(m.usedTokens)&&isTokenCount(m.limitTokens)&&m.usedTokens>=m.limitTokens)||(isTokenCount(m.usedMessages)&&isTokenCount(m.limitMessages)&&m.usedMessages>=m.limitMessages)))blocked.push({window:'model',resetAt:m.resetAt});
+  const active=getModel()?.cloud===true&&blocked.length>0;
   lock.hidden=!active;composer.toggleAttribute('data-quota-locked',active);
-  if(active){lock.dir=locale()==='fa'?'rtl':'ltr';lock.replaceChildren(node('h3',t('You’ve reached a usage limit','به سقف مصرف رسیدی')),node('p',t('Your draft is safe. Sending resumes after the applicable limit resets.','متن پیام محفوظ است. بعد از بازنشانی سهمیه مربوط، ارسال دوباره فعال می‌شود.')));const grid=node('div',undefined,'mg-usage-grid');for(const [k,w]of windows(u))grid.append(meter(k,w,true));lock.append(grid);for(const b of blocked){const line=node('p',title(b.window)+' · '+resetDate(b.resetAt),'mg-limit-line');const c=node('b',clock(b.resetAt),'mg-reset-countdown');c.dataset.resetAt=b.resetAt;line.append(c);lock.append(line)}const actions=node('div',undefined,'mg-lock-actions'),open=node('button',t('View usage','مشاهده مصرف'));open.onclick=()=>{renderDialog();dialog.showModal()};actions.append(open);const change=node('button',t('Choose another model','انتخاب مدل دیگر'));change.onclick=()=>{const sel=node('select');for(const o of document.getElementById('model').options){if(!o.disabled&&!o.value.startsWith('__')&&o.value){const opt=node('option',o.textContent);opt.value=o.value;sel.append(opt)}}sel.onchange=()=>changeModel(sel.value);actions.append(sel);sel.focus()};if(blocked.every(b=>b.window==='model'))actions.append(change);lock.append(actions);}
+  if(active){
+   const b=blocked[0],label=b.window==='model'?t('Model limit reached','سهمیهٔ این مدل تموم شده'):t(title(b.window)+' limit reached','سهمیهٔ '+title(b.window)+' تموم شده');
+   lock.dir=locale()==='fa'?'rtl':'ltr';lock.setAttribute('role','status');
+   lock.replaceChildren(node('h3',label),node('p',t('Your draft is still here.','متن پیام هنوز اینجاست.')));
+   for(const hit of blocked){const row=node('p',title(hit.window)+' · '+t('Resets: ','بازنشانی: ')+resetDate(hit.resetAt),'mg-limit-line');
+    const timerLabel=node('b',clock(hit.resetAt),'mg-reset-countdown');timerLabel.dataset.resetAt=hit.resetAt;row.append(timerLabel);lock.append(row);}
+   const actions=node('div',undefined,'mg-lock-actions'),open=node('button',t('View usage','مشاهدهٔ مصرف'));
+   open.onclick=()=>{renderDialog();dialog.showModal();void refreshUsage()};actions.append(open);
+   if(blocked.every(b=>b.window==='model')){const change=node('button',t('Choose another model','انتخاب مدل دیگر'));change.onclick=()=>{const sel=node('select');for(const o of document.getElementById('model').options){if(!o.disabled&&!o.value.startsWith('__')&&o.value){const opt=node('option',o.textContent);opt.value=o.value;sel.append(opt)}}sel.onchange=()=>changeModel(sel.value);actions.append(sel);sel.focus()};actions.append(change);}
+   lock.append(actions);
+  }
   if(dialog.open)renderDialog();
  }
- button.onclick=()=>{if(!hasSession())return;renderDialog();if(!dialog.open)dialog.showModal();void refresh();};
- const timer=setInterval(()=>{let expired=false;for(const e of document.querySelectorAll('.mg-reset-countdown')){e.textContent=clock(e.dataset.resetAt);if(Date.parse(e.dataset.resetAt)<=Date.now())expired=true;}if(expired&&hasSession()&&Date.now()-lastRefresh>5000){lastRefresh=Date.now();void refresh();}},1000);
- return {sync,deny(u){blocked=Array.isArray(u?.blocked)?u.blocked.filter(b=>['day','week','month','model'].includes(b.window)&&Number.isFinite(Date.parse(b.resetAt))):[];blockedKey=getModel()?.key||'';sync()},confirmed(){blocked=[];sync()},locked:()=>!lock.hidden,destroy(){clearInterval(timer);dialog.remove();lock.remove();composer.removeAttribute('data-quota-locked')}};
+ button.onclick=()=>{if(!hasSession())return;renderDialog();if(!dialog.open)dialog.showModal();void refreshUsage();};
+ const timer=setInterval(()=>{let expired=false;for(const e of document.querySelectorAll('.mg-reset-countdown')){e.textContent=clock(e.dataset.resetAt);if(Date.parse(e.dataset.resetAt)<=Date.now())expired=true;}if(expired&&hasSession()&&Date.now()-lastRefresh>5000){sync();void refreshUsage();}},1000);
+ return {sync,deny(u){sync(u);return !lock.hidden},confirmed(){sync()},locked:()=>!lock.hidden,destroy(){clearInterval(timer);dialog.remove();lock.remove();composer.removeAttribute('data-quota-locked')}};
 }

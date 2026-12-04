@@ -78,7 +78,7 @@ export async function callCFModel({mode,model,message,history=[],sessionToken,qu
  }
  let data;try{data=await response.json();}catch{throw new Error("provider_invalid_response");}
  if(!response.ok){const code=typeof data?.error==="string"?data.error:response.status===401?"sign_in_required":"provider_unavailable";
-  throw Object.assign(new Error(code),{code,status:response.status,retryAfterSeconds:data?.retryAfterSeconds,usage:data?.usage,retryAt:typeof data?.resetAt==="string"?data.resetAt:undefined});}
+  throw Object.assign(new Error(code),{code,status:response.status,retryAfterSeconds:data?.retryAfterSeconds,usage:data?.usage,budget:data?.budget,retryAt:typeof data?.resetAt==="string"?data.resetAt:undefined});}
  if(typeof data.text!=="string"||!data.text.trim()||typeof data.model!=="string"||typeof data.provider!=="string")throw Object.assign(new Error("provider_unavailable"),{code:"provider_unavailable"});
  let webSearch;
  if(data.webSearch?.state==="completed"&&Array.isArray(data.webSearch.sources)&&["web","research"].includes(data.webSearch.mode)){
