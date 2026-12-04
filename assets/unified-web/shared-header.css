@@ -147,7 +147,7 @@ html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] .we
 html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] {
  max-width:1100px!important;
 }
-html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] :is(.primary-live,.mg-primary-links) {display:none!important}
+html body header#navbar#navbar#navbar#navbar[data-shared-header] :is(.primary-live,.mg-primary-links) {display:none!important}
 html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] :is(.home-actions,.nav-actions) {gap:4px!important}
 html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] :is(.tone,.nav-icon,.menu-btn,#mgThemeToggle) {
  border:1px solid transparent!important;background:transparent!important;

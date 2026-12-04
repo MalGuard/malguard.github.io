@@ -32,11 +32,11 @@ try {
      assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
      const bar=page.locator('header[data-shared-header]');assert.equal(await bar.count(),1);
      const type=await bar.getAttribute('data-shared-header');
-     assert.ok(await bar.locator('.primary-live,.mg-primary-links').isHidden(),'links belong in the menu');
      const button=bar.locator(type==='legacy'?'#menuBtn':'.home-menu summary');
      const menu=bar.locator(type==='legacy'?'#navLinks':'.home-menu nav');
      const search=bar.locator(type==='legacy'?'#searchButton':'[data-site-search]');
      const toggle=bar.locator('.web-theme-control > #mgThemeToggle');await toggle.waitFor();
+     assert.ok(await bar.locator('.primary-live,.mg-primary-links').isHidden(),'links belong in the menu');
      const themeGeometry=()=>toggle.evaluate(e=>{
       const slot=e.parentElement,search=slot.nextElementSibling,header=e.closest('[data-shared-header]');
       const a=e.getBoundingClientRect(),b=search.getBoundingClientRect(),r=header.getBoundingClientRect();
