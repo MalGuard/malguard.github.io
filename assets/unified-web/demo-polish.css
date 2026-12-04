@@ -189,3 +189,75 @@
 @media(max-width:354px){
  .home-reference #product-demo .chiprow button svg {display:none}
 }
+
+/* Tablet-only profile. The shorter horizontal span and deeper center stage
+   are independent from the phone and mouse/desktop layouts. */
+@media(min-width:741px) and (max-width:1366px) and (any-pointer:coarse){
+ .home-reference #product-demo{
+  --demo-target:clamp(420px,54vw,466px);
+  --inner-radius:23px;
+  --outer-rim:linear-gradient(142deg,#fffdfa 1%,#f3dbe3 21%,#b07b8c 63%,#fff5f5 96%);
+  --glass-haze:radial-gradient(ellipse at 63% 10%,#ffe4ecce,transparent 58%),radial-gradient(ellipse at 91% 100%,#ad365831,transparent 48%);
+  --demo-grid:#8f2f4d0a;
+  width:min(92%,745px);gap:10px;padding:10px;
+  grid-template-columns:88px minmax(0,1fr);
+ }
+ [data-tone=night] .home-reference #product-demo{
+  --outer-rim:linear-gradient(145deg,#c19aa9 2%,#533543 23%,#843752 64%,#54303f 96%);
+  --glass-haze:radial-gradient(ellipse at 64% 12%,#ae436d50,transparent 56%),radial-gradient(ellipse at 94% 95%,#a7456240,transparent 49%);
+  --demo-grid:#f185a714;
+ }
+ .home-reference #product-demo .dash-side{
+  display:grid;gap:7px;align-content:start;justify-items:stretch;padding:8px 4px;
+  border:1px solid color-mix(in srgb,var(--wine) 18%,var(--border));
+  background:color-mix(in srgb,var(--panel) 82%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface) 44%,transparent);
+ }
+ .home-reference #product-demo .demo-brand{
+  display:grid;place-items:center;justify-self:center;float:none;
+  width:44px;height:44px;font-size:0;gap:0;padding:0;
+  border:1px solid var(--border);border-radius:13px;
+  background:color-mix(in srgb,var(--surface) 91%,transparent);
+ }
+ .home-reference #product-demo .demo-brand img{width:24px;height:24px}
+ .home-reference #product-demo .demo-nav-btn{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:3px;min-height:44px;padding:4px 2px;font-size:10px;line-height:1.04;text-align:center;
+ }
+ .home-reference #product-demo .demo-nav-btn svg {width:15px;height:15px}
+ .home-reference #product-demo .dashboard-main{
+  isolation:isolate;padding:61px clamp(17px,3vw,34px) 25px;
+  border:1px solid color-mix(in srgb,var(--wine) 14%,var(--border));
+  border-radius:21px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface) 70%,transparent);
+ }
+ .home-reference #product-demo .dashboard-main::before{
+  inset:1px;border-radius:20px;opacity:.72;
+  background:
+   radial-gradient(ellipse at 50% 33%,var(--demo-ray-bright),transparent 58%),
+   linear-gradient(119deg,color-mix(in srgb,var(--surface) 60%,transparent),transparent 55%);
+  filter:none;
+ }
+ .home-reference #product-demo .demo-topline{inset:10px auto auto 15px}
+ .home-reference #product-demo .demo-tools{inset:9px 13px auto auto}
+ .home-reference #product-demo .demo-home{max-width:515px;gap:9px}
+ .home-reference #product-demo .badge{
+  width:95px;height:95px;position:relative;
+  border-radius:30px;background:radial-gradient(circle at 50% 31%,var(--surface),var(--selected) 78%);
+  box-shadow:0 10px 24px -8px var(--wine),inset 0 1px 1px #fff5;
+ }
+ .home-reference #product-demo .badge::before{
+  content:"";position:absolute;inset:-6px;border-radius:inherit;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--wine) 30%,transparent);
+ }
+ .home-reference #product-demo[data-scan-state="complete"] .dashboard-main{padding-top:61px}
+ .home-reference #product-demo .scan-stage{width:100px;height:100px}
+ .home-reference #product-demo .scan-lens{background-color:var(--selected)}
+}
+@media(min-width:960px) and (max-width:1366px) and (any-pointer:coarse){
+ .home-reference #product-demo{
+  --demo-target:clamp(432px,39vw,477px);
+  width:min(85%,872px);
+  grid-template-columns:92px minmax(0,1fr);
+ }
+}
