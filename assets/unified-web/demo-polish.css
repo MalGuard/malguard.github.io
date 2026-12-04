@@ -133,3 +133,59 @@
   visibility:hidden!important;pointer-events:none!important;
  }
 }
+
+/* Keep the glass proportions distinct from the full-size app sign-in shell. */
+.home-reference #product-demo{
+ --demo-target:clamp(395px,37vw,482px);
+ --inner-radius:clamp(16px,2.1vw,26px);
+ --glass-face:linear-gradient(151deg,#fffdfaeb 0%,#fcf2f3e5 51%,#f6e5e9d9 100%);
+ --demo-grid:#8f2f4d09;
+ -webkit-backdrop-filter:saturate(1.16) blur(11px);
+ backdrop-filter:saturate(1.16) blur(11px);
+ width:min(100%,1040px);
+}
+[data-tone=night] .home-reference #product-demo{
+ --glass-face:linear-gradient(151deg,#2c202ce8 0%,#1d151ee8 55%,#3b1e2be0 100%);
+ --demo-grid:#f185a715;
+}
+.home-reference #product-demo .scanner{
+ background:color-mix(in srgb,var(--surface) 83%,transparent);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface) 66%,white 9%),0 8px 26px -19px var(--wine);
+}
+@media(min-width:741px) and (max-width:1180px){
+ .home-reference #product-demo{
+  --demo-target:clamp(365px,44vw,435px);
+  width:min(100%,940px);
+  grid-template-columns:clamp(142px,17vw,174px) minmax(0,1fr);
+ }
+ .home-reference #product-demo .dashboard-main{padding-inline:clamp(15px,3vw,27px)}
+}
+@media(max-width:740px){
+ .home-reference #product-demo{
+  --demo-target:clamp(372px,110vw,450px);
+  width:100%;
+ }
+ .home-reference #product-demo .demo-side-nav{
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch;
+ }
+ .home-reference #product-demo .demo-nav-btn{
+  flex-direction:column;justify-content:center;align-items:center;
+  gap:4px;padding:4px 1px;min-height:44px;width:100%;font-size:clamp(9px,1.5vw,11px);
+ }
+ .home-reference #product-demo .demo-nav-btn svg {width:17px;height:17px}
+ .home-reference #product-demo .dashboard-main {padding-top:53px;padding-bottom:13px}
+}
+@media(max-width:440px){
+ .home-reference #product-demo .chiprow{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .home-reference #product-demo .chiprow button{font-size:11.5px;line-height:1.13}
+}
+@media(max-width:540px){
+ .home-reference #product-demo .demo-nav-label{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0;
+ }
+}
+
+@media(max-width:354px){
+ .home-reference #product-demo .chiprow button svg {display:none}
+}

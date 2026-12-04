@@ -4,12 +4,12 @@ const origin=new URL(process.argv[2]||'https://127.0.0.1:8462').origin;
 const browser=await chromium.launch(launchOptions('chromium'));
 const outcomes=[];
 try{
- const cases=[[320,740,'light',true],[390,840,'dark',false],[430,870,'light',true],[768,980,'dark',true],[1024,880,'light',true],[1440,940,'dark',true]];
- await Promise.all(cases.map(async([width,height,theme,reduce])=>{
+ const cases=[[320,740,'light',true],[390,840,'dark',false],[430,870,'light',true],[768,1024,'dark',true],[834,1194,'light',true],[1024,768,'dark',true],[1180,820,'light',true],[1024,880,'light',true],[1440,940,'dark',true]];
+ for(let offset=0;offset<cases.length;offset+=3) await Promise.all(cases.slice(offset,offset+3).map(async([width,height,theme,reduce])=>{
   const c=await browser.newContext({viewport:{width,height},ignoreHTTPSErrors:true,reducedMotion:reduce?'reduce':'no-preference',serviceWorkers:'block'});
   await c.addInitScript(theme=>localStorage.setItem('malguard-theme',theme),theme);
   await c.route('**/*',r=>new URL(r.request().url()).origin===origin&&r.request().method()==='GET'?r.continue():r.abort());
-  const p=await c.newPage();p.setDefaultTimeout(10500);
+  const p=await c.newPage();p.setDefaultTimeout(15000);
   assert.equal((await p.goto(origin+'/',{waitUntil:'domcontentloaded'})).status(),200);
   const demo=p.locator('#product-demo'), scan=demo.locator('[data-scan]');
   await p.waitForFunction(()=>window.MalGuardLinkPreview&&document.documentElement.dataset.experienceReady==='true');
@@ -31,7 +31,12 @@ try{
    await p.locator('#mg-report-launcher').waitFor({state:'attached'});
    await p.locator('#mg-report-launcher').waitFor({state:'hidden'});
   }
-  const idle=await geometry();clean(idle);assert.ok(idle.width<=Math.min(width,1081));assert.ok(idle.height<550,JSON.stringify({width,theme,idle}));
+  const idle=await geometry();clean(idle);assert.ok(idle.width<=Math.min(width,1081));assert.ok(idle.height<(width<=740?478:520),JSON.stringify({width,theme,idle}));
+  if(width<=740)assert.ok(idle.width/idle.height>.66&&idle.width/idle.height<1,JSON.stringify({width,theme,idle}));
+  else assert.ok(idle.width/idle.height>1.55&&idle.width/idle.height<2.5,JSON.stringify({width,theme,idle}));
+  for(const name of ['Home','Scan','Agents','Intelligence','Reports','Settings'])
+   assert.ok(await demo.locator('.demo-side-nav').getByRole('button',{name,exact:true}).isVisible());
+  assert.ok(await demo.evaluate(e=>getComputedStyle(e).backdropFilter.includes('blur')));
   for(const mode of ['Link','File','AI Action','Agent']){
    await demo.locator('[data-mode="'+mode+'"]').click();await scan.click();
    await demo.locator('[data-scan-stage]').waitFor();
@@ -48,6 +53,7 @@ try{
    await demo.locator('[data-demo-view="'+panel+'"]').last().click();clean(await geometry());
   }
   outcomes.push({width,theme,idle:[Math.round(idle.width),Math.round(idle.height)],modes:4,views:7});
+  console.log('PASS',width,Math.round(idle.width)+'×'+Math.round(idle.height),theme);
   if(process.env.MG_DEMO_SHOTS&&width===390)await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-mobile.png',animations:'disabled'});
   await c.close();
  }));
