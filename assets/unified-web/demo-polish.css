@@ -1,0 +1,515 @@
+/* Homepage demonstration only. Intrinsic sizing keeps results reachable
+   on small screens and after orientation/zoom changes. */
+.home-reference #product-demo {
+ --demo-target:clamp(390px,38vw,505px);
+ --demo-frame-gap:clamp(7px,1vw,12px);
+ grid-template-columns:clamp(146px,16vw,196px) minmax(0,1fr);
+ grid-template-rows:auto;
+ width:min(100%,1080px);max-width:100%;
+ min-block-size:var(--demo-target);block-size:auto;
+ gap:var(--demo-frame-gap);padding:var(--demo-frame-gap);box-sizing:border-box;
+}
+.home-reference #product-demo:is([data-scan-state="running"],[data-scan-state="complete"])[data-checks-expanded="false"]{
+ block-size:auto;min-block-size:max(var(--demo-target),var(--demo-held-height,0px));
+}
+.home-reference #product-demo[data-checks-expanded="true"] {block-size:auto;min-block-size:var(--demo-target)}
+.home-reference #product-demo .dash-side{
+ padding:clamp(8px,1.35vw,16px);
+ border-radius:calc(var(--inner-radius) - 3px);
+ align-content:start;
+}
+.home-reference #product-demo .demo-side-nav{gap:4px}
+.home-reference #product-demo .demo-nav-btn{min-height:44px;padding:6px 9px;white-space:normal;line-height:1.15}
+.home-reference #product-demo .demo-nav-btn[aria-current="true"]{
+ border-color:color-mix(in srgb,var(--wine) 25%,var(--border));background:var(--selected);
+}
+.home-reference #product-demo .dashboard-main{
+ min-width:0;min-height:0;
+ padding:clamp(56px,6.1vw,76px) clamp(14px,3vw,39px) clamp(17px,2.4vw,27px);
+}
+.home-reference #product-demo .demo-home{max-width:630px;min-width:0;gap:8px}
+.home-reference #product-demo .demo-view{min-width:0;overflow-wrap:anywhere}
+.home-reference #product-demo .demo-topline{
+ inset:12px auto auto 12px;
+ align-items:center;min-height:40px;
+}
+.home-reference #product-demo .demo-topline span{letter-spacing:.075em}
+.home-reference #product-demo .demo-topline span:last-child{
+ background:color-mix(in srgb,var(--wine) 11%,var(--surface));
+}
+.home-reference #product-demo .demo-tools{inset:10px 12px auto auto;gap:4px}
+.home-reference #product-demo .demo-tools button{
+ width:44px;height:44px;border-radius:12px;background:var(--surface);
+}
+.home-reference #product-demo .demo-tools button:is(:hover,[aria-pressed="true"]){background:var(--selected)}
+.home-reference #product-demo .demo-verdict h2{overflow-wrap:anywhere;text-wrap:balance}
+.home-reference #product-demo .badge{
+ width:clamp(79px,9vw,115px);height:clamp(79px,9vw,115px);margin:2px auto 5px;
+ background:radial-gradient(circle at 48% 34%,var(--surface),var(--selected));
+ border:1px solid color-mix(in srgb,var(--wine) 42%,var(--border));
+ box-shadow:inset 0 1px 0 #fff6,0 8px 26px -10px var(--wine);
+}
+.home-reference #product-demo .badge svg{filter:drop-shadow(0 5px 7px var(--demo-ray))}
+.home-reference #product-demo .scanner{
+ width:100%;max-width:630px;min-width:0;
+ padding:clamp(7px,1.15vw,12px);margin:0 auto;
+ background:color-mix(in srgb,var(--surface) 91%,transparent);
+ border:1px solid var(--border);border-radius:16px;
+}
+.home-reference #product-demo .chiprow{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;
+}
+.home-reference #product-demo .chiprow button{
+ min-width:0;min-height:44px;justify-content:center;white-space:normal;
+ font-size:clamp(12px,1.12vw,14px);line-height:1.15;padding:6px 4px;
+}
+.home-reference #product-demo .chiprow button[aria-pressed="true"]{
+ color:var(--ink);border-color:color-mix(in srgb,var(--wine) 48%,var(--border));
+ background:var(--selected);
+}
+.home-reference #product-demo .sample-line{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-width:0;width:100%;
+}
+.home-reference #product-demo .sample-line input{
+ min-width:0;width:100%;height:auto;min-height:44px;box-sizing:border-box;
+ font-size:clamp(12px,1.15vw,14px);text-overflow:ellipsis;
+}
+.home-reference #product-demo .sample-line .btn{
+ min-width:68px;min-height:44px;padding:6px 13px;font-size:13px;
+}
+.home-reference #product-demo .checks-expand {min-height:44px}
+.home-reference #product-demo :is(button,input,[tabindex]):focus-visible{
+ outline:2px solid var(--wine);outline-offset:2px;
+}
+.home-reference #product-demo .scan-stage{width:clamp(85px,11vw,120px);height:clamp(85px,11vw,120px);margin:1px auto 4px}
+.home-reference #product-demo .scan-lens {
+ border-radius:19px;border-color:color-mix(in srgb,var(--wine) 78%,var(--surface));
+ box-shadow:0 6px 27px var(--demo-ray),inset 0 0 20px var(--demo-ray);
+}
+.home-reference #product-demo .scan-lens span{top:0;left:8%;right:8%;animation:mg-demo-lens-pass 720ms ease-in-out infinite alternate}
+@keyframes mg-demo-lens-pass{from{top:10%;opacity:.48}to{top:88%;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .home-reference #product-demo .demo-verdict h2{transition:color 190ms ease}
+ .home-reference #product-demo .chiprow button{transition:background .19s ease,border-color .19s ease,color .19s ease}
+ .home-reference #product-demo[data-scan-state="complete"] .demo-verdict{animation:mg-demo-verdict-in .33s ease-out both}
+}
+@keyframes mg-demo-verdict-in{from{opacity:.52;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:740px){
+ .home-reference #product-demo {--demo-target:0px;grid-template-columns:minmax(0,1fr);gap:4px;padding:7px}
+ .home-reference #product-demo .dash-side{
+  display:block;padding:3px 4px 6px;border-inline-end:0;border-bottom:1px solid var(--border);
+ }
+ .home-reference #product-demo .demo-brand{display:none}
+ .home-reference #product-demo .demo-side-nav{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:visible;width:100%;padding:0;
+ }
+ .home-reference #product-demo .demo-nav-btn{
+  justify-content:center;padding:4px 2px;gap:3px;min-width:0;min-height:44px;
+  font-size:11px;text-align:center;
+ }
+ .home-reference #product-demo .demo-nav-btn svg {width:13px;height:13px;flex:none}
+ .home-reference #product-demo .dashboard-main{padding:53px 8px 12px}
+ .home-reference #product-demo .demo-topline{inset:5px auto auto 7px}
+ .home-reference #product-demo .demo-tools{inset:2px 6px auto auto}
+ .home-reference #product-demo .demo-home{gap:7px}
+ .home-reference #product-demo .demo-view{padding:3px 0 8px}
+ .home-reference #product-demo .badge{width:76px;height:76px}
+ .home-reference #product-demo .chiprow button{font-size:12px;padding:5px 3px}
+ .home-reference #product-demo .chiprow button svg{width:13px;height:13px}
+}
+@media(max-width:440px){
+ .home-reference #product-demo .chiprow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-reference #product-demo .demo-topline span:first-child{display:none}
+}
+@media(max-width:345px){
+ .home-reference #product-demo .demo-nav-btn{flex-direction:column;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-reference #product-demo .scan-lens span{animation:none}
+}
+
+@media(max-width:1024px){
+ .home-reference:has(#product-demo[data-demo-in-view]) #mg-report-launcher:not(:focus-within){
+  visibility:hidden!important;pointer-events:none!important;
+ }
+}
+
+/* Keep the glass proportions distinct from the full-size app sign-in shell. */
+.home-reference #product-demo{
+ --demo-target:clamp(395px,37vw,482px);
+ --inner-radius:clamp(16px,2.1vw,26px);
+ --glass-face:linear-gradient(151deg,#fffdfaeb 0%,#fcf2f3e5 51%,#f6e5e9d9 100%);
+ --demo-grid:#8f2f4d09;
+ -webkit-backdrop-filter:saturate(1.16) blur(11px);
+ backdrop-filter:saturate(1.16) blur(11px);
+ width:min(100%,1040px);
+}
+[data-tone=night] .home-reference #product-demo{
+ --glass-face:linear-gradient(151deg,#2c202ce8 0%,#1d151ee8 55%,#3b1e2be0 100%);
+ --demo-grid:#f185a715;
+}
+.home-reference #product-demo .scanner{
+ background:color-mix(in srgb,var(--surface) 83%,transparent);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface) 66%,white 9%),0 8px 26px -19px var(--wine);
+}
+@media(min-width:741px) and (max-width:1180px){
+ .home-reference #product-demo{
+  --demo-target:clamp(365px,44vw,435px);
+  width:min(100%,940px);
+  grid-template-columns:clamp(142px,17vw,174px) minmax(0,1fr);
+ }
+ .home-reference #product-demo .dashboard-main{padding-inline:clamp(15px,3vw,27px)}
+}
+@media(max-width:740px){
+ .home-reference #product-demo{
+  --demo-target:clamp(372px,110vw,450px);
+  width:100%;
+ }
+ .home-reference #product-demo .demo-side-nav{
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch;
+ }
+ .home-reference #product-demo .demo-nav-btn{
+  flex-direction:column;justify-content:center;align-items:center;
+  gap:4px;padding:4px 1px;min-height:44px;width:100%;font-size:clamp(9px,1.5vw,11px);
+ }
+ .home-reference #product-demo .demo-nav-btn svg {width:17px;height:17px}
+ .home-reference #product-demo .dashboard-main {padding-top:53px;padding-bottom:13px}
+}
+@media(max-width:440px){
+ .home-reference #product-demo .chiprow{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .home-reference #product-demo .chiprow button{font-size:11.5px;line-height:1.13}
+}
+@media(max-width:540px){
+ .home-reference #product-demo .demo-nav-label{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0;
+ }
+}
+
+@media(max-width:354px){
+ .home-reference #product-demo .chiprow button svg {display:none}
+}
+
+/* Tablet-only profile. The shorter horizontal span and deeper center stage
+   are independent from the phone and mouse/desktop layouts. */
+@media(min-width:741px) and (max-width:1366px) and (any-pointer:coarse){
+ .home-reference #product-demo{
+  --demo-target:clamp(420px,54vw,466px);
+  --inner-radius:23px;
+  --outer-rim:linear-gradient(142deg,#fffdfa 1%,#f3dbe3 21%,#b07b8c 63%,#fff5f5 96%);
+  --glass-haze:radial-gradient(ellipse at 63% 10%,#ffe4ecce,transparent 58%),radial-gradient(ellipse at 91% 100%,#ad365831,transparent 48%);
+  --demo-grid:#8f2f4d0a;
+  width:min(92%,745px);gap:10px;padding:10px;
+  grid-template-columns:88px minmax(0,1fr);
+ }
+ [data-tone=night] .home-reference #product-demo{
+  --outer-rim:linear-gradient(145deg,#c19aa9 2%,#533543 23%,#843752 64%,#54303f 96%);
+  --glass-haze:radial-gradient(ellipse at 64% 12%,#ae436d50,transparent 56%),radial-gradient(ellipse at 94% 95%,#a7456240,transparent 49%);
+  --demo-grid:#f185a714;
+ }
+ .home-reference #product-demo .dash-side{
+  display:grid;gap:7px;align-content:start;justify-items:stretch;padding:8px 4px;
+  border:1px solid color-mix(in srgb,var(--wine) 18%,var(--border));
+  background:color-mix(in srgb,var(--panel) 82%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface) 44%,transparent);
+ }
+ .home-reference #product-demo .demo-brand{
+  display:grid;place-items:center;justify-self:center;float:none;
+  width:44px;height:44px;font-size:0;gap:0;padding:0;
+  border:1px solid var(--border);border-radius:13px;
+  background:color-mix(in srgb,var(--surface) 91%,transparent);
+ }
+ .home-reference #product-demo .demo-brand img{width:24px;height:24px}
+ .home-reference #product-demo .demo-nav-btn{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:3px;min-height:44px;padding:4px 2px;font-size:10px;line-height:1.04;text-align:center;
+ }
+ .home-reference #product-demo .demo-nav-btn svg {width:15px;height:15px}
+ .home-reference #product-demo .dashboard-main{
+  isolation:isolate;padding:61px clamp(17px,3vw,34px) 25px;
+  border:1px solid color-mix(in srgb,var(--wine) 14%,var(--border));
+  border-radius:21px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface) 70%,transparent);
+ }
+ .home-reference #product-demo .dashboard-main::before{
+  inset:1px;border-radius:20px;opacity:.72;
+  background:
+   radial-gradient(ellipse at 50% 33%,var(--demo-ray-bright),transparent 58%),
+   linear-gradient(119deg,color-mix(in srgb,var(--surface) 60%,transparent),transparent 55%);
+  filter:none;
+ }
+ .home-reference #product-demo .demo-topline{inset:10px auto auto 15px}
+ .home-reference #product-demo .demo-tools{inset:9px 13px auto auto}
+ .home-reference #product-demo .demo-home{max-width:515px;gap:9px}
+ .home-reference #product-demo .badge{
+  width:95px;height:95px;position:relative;
+  border-radius:30px;background:radial-gradient(circle at 50% 31%,var(--surface),var(--selected) 78%);
+  box-shadow:0 10px 24px -8px var(--wine),inset 0 1px 1px #fff5;
+ }
+ .home-reference #product-demo .badge::before{
+  content:"";position:absolute;inset:-6px;border-radius:inherit;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--wine) 30%,transparent);
+ }
+ .home-reference #product-demo[data-scan-state="complete"] .dashboard-main{padding-top:61px}
+ .home-reference #product-demo .scan-stage{width:100px;height:100px}
+ .home-reference #product-demo .scan-lens{background-color:var(--selected)}
+}
+@media(min-width:960px) and (max-width:1366px) and (any-pointer:coarse){
+ .home-reference #product-demo{
+  --demo-target:clamp(432px,39vw,477px);
+  width:min(85%,872px);
+  grid-template-columns:92px minmax(0,1fr);
+ }
+}
+
+/* Phone composition: one blown-glass shell, one compact tab rail, one accent.
+   Keep the controls full-size; texture lives behind, not on top of them. */
+@media(max-width:740px){
+ .home-reference #product-demo{
+  --phone-rim:linear-gradient(146deg,#fffdfa 1%,#eacfd8 33%,#be91a0 68%,#fff5f7 100%);
+  --phone-face:linear-gradient(155deg,#fffcfa 0%,#fcf3f4 47%,#f7e9ed 100%);
+  --phone-aura:#bc456933;
+  --phone-deck:#f7edf0bf;
+  --phone-seam:#aa75894d;
+  --phone-sheen:#ffffffaa;
+  --phone-shadow:#5320332a;
+  border-radius:29px;
+  background:var(--phone-face) padding-box,var(--phone-rim) border-box;
+  box-shadow:inset 0 1px 0 var(--phone-sheen),0 25px 48px -29px var(--phone-shadow),0 8px 24px -16px var(--phone-shadow);
+  padding:8px;gap:4px;
+ }
+ [data-tone=night] .home-reference #product-demo{
+  --phone-rim:linear-gradient(144deg,#8e6779 0%,#30232e 32%,#683d51 70%,#2d212c 100%);
+  --phone-face:linear-gradient(153deg,#28202a 0%,#1d171e 52%,#291b26 100%);
+  --phone-aura:#b9477054;
+  --phone-deck:#302331dc;
+  --phone-seam:#a667854d;
+  --phone-sheen:#f4c7d427;
+  --phone-shadow:#050305b9;
+ }
+ .home-reference #product-demo::before{
+  inset:5px;border-radius:24px;
+  background:radial-gradient(ellipse at 48% -14%,var(--phone-sheen),transparent 55%);
+  border:1px solid var(--phone-seam);
+  box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo::after{
+  inset:auto 24% 6px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--phone-seam),transparent);
+ }
+ .home-reference #product-demo .dash-side{
+  padding:3px 4px 5px;border:0;border-radius:18px;
+  background:var(--phone-deck);
+  box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo .demo-side-nav{gap:1px;padding:0}
+ .home-reference #product-demo .dashboard-main{padding:53px 8px 13px}
+ .home-reference #product-demo .dashboard-main::before{
+  inset:48px 10% auto;height:min(145px,36vw);opacity:.80;
+  background:radial-gradient(ellipse at 50% 40%,var(--phone-aura),transparent 72%);
+  filter:none;
+ }
+ .home-reference #product-demo[data-demo-dim=true]::before{background:none}
+ .home-reference #product-demo[data-demo-dim=true] .dashboard-main::before{opacity:0}
+ .home-reference #product-demo .demo-topline span{
+  border:none;background:var(--phone-deck);box-shadow:inset 0 1px 0 var(--phone-sheen);
+  font-size:9px;letter-spacing:.11em;padding:5px 8px;
+ }
+ .home-reference #product-demo .demo-topline span:last-child{background:var(--phone-deck)}
+ .home-reference #product-demo .demo-verdict h2{
+  font-size:clamp(20px,5.45vw,27px);line-height:1.04;letter-spacing:-.043em;font-weight:720;
+ }
+ .home-reference #product-demo .demo-verdict .sample-status{font-size:.77rem;line-height:1.35}
+ .home-reference #product-demo .demo-home{gap:7px}
+ .home-reference #product-demo .badge{
+  position:relative;width:78px;height:78px;margin:2px auto 5px;
+  border-radius:25px;border:1px solid var(--phone-seam);
+  background:radial-gradient(ellipse at 45% 21%,var(--phone-sheen),transparent 63%),linear-gradient(154deg,var(--surface),var(--selected));
+  box-shadow:inset 0 1px 0 var(--phone-sheen),0 11px 22px -11px var(--wine);
+ }
+ .home-reference #product-demo .badge::before{
+  content:"";position:absolute;inset:-4px;border:1px solid var(--phone-seam);border-radius:29px;pointer-events:none;
+ }
+ .home-reference #product-demo .badge svg{filter:drop-shadow(0 5px 7px var(--phone-shadow))}
+ .home-reference #product-demo .scanner{
+  padding:5px;border:1px solid var(--phone-seam);border-radius:18px;
+  background:var(--phone-deck);box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo .chiprow{
+  gap:2px;padding:0;border-radius:13px;
+  background:color-mix(in srgb,var(--surface) 44%,transparent);
+ }
+ .home-reference #product-demo .sample-line {
+  padding:3px;border-radius:13px;background:var(--surface);
+ }
+ .home-reference #product-demo .sample-line input{
+  border:0;background:transparent;box-shadow:none;padding-inline:8px;
+ }
+ .home-reference #product-demo .link-result{
+  border-radius:15px;box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo .demo-topline,
+ .home-reference #product-demo .demo-tools{top:3px}
+ /* The publicly shared glass style yields to this continuous phone control bar. */
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo :is(.demo-nav-btn,.chiprow button,.demo-tools button){
+  background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;
+  color:var(--ink)!important;border-radius:13px!important;
+ }
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo :is(.demo-nav-btn[aria-current="true"],.chiprow button[aria-pressed="true"],.demo-tools button[aria-pressed="true"]){
+  background:linear-gradient(150deg,var(--surface),var(--selected))!important;
+  border-color:var(--phone-seam)!important;
+  box-shadow:inset 0 1px 0 var(--phone-sheen),0 4px 12px -9px var(--phone-shadow)!important;
+ }
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo .sample-line [data-scan]{
+  background:radial-gradient(ellipse at 36% 4%,#fff3,transparent 58%),linear-gradient(152deg,var(--wine),color-mix(in srgb,var(--wine) 74%,#35091c))!important;
+  color:var(--site-action-ink,#fff)!important;
+  border-radius:12px!important;border:1px solid var(--phone-seam)!important;
+  box-shadow:inset 0 1px 0 #fff4,0 6px 12px -10px var(--wine)!important;
+ }
+}
+
+/* Give the phone frame a visible margin without making its six touch targets smaller. */
+@media(max-width:740px){
+ .home-reference #product-demo{
+  width:min(530px,calc(100% - clamp(12px,calc(20vw - 52px),38px)));
+  margin-inline:auto;
+ }
+}
+@media(max-width:354px){
+ .home-reference #product-demo{padding-inline:5px}
+ .home-reference #product-demo .dash-side{padding-inline:0}
+ .home-reference #product-demo .demo-side-nav{gap:0}
+ .home-reference #product-demo .dashboard-main{padding-inline:6px}
+}
+
+/* The phone demo is a scan-first surface, not a compressed desktop dashboard. */
+.home-reference #product-demo :is(.demo-phone-bar,.demo-phone-sample){display:none}
+@media(max-width:740px){
+ .home-reference #product-demo{
+  --demo-target:0px;--inner-radius:23px;
+  padding:0;gap:0;display:block;
+ }
+ .home-reference #product-demo .dashboard-main{
+  padding:9px clamp(13px,4.2vw,24px) 16px;
+  position:relative;border:0;border-radius:inherit;isolation:isolate;min-height:0;
+ }
+ .home-reference #product-demo .dashboard-main::before{
+  inset:34px 5% auto;height:185px;opacity:.72;
+  background:radial-gradient(ellipse at 50% 35%,var(--phone-aura),transparent 73%);
+ }
+ .home-reference #product-demo :is(.dash-side,.demo-topline,.demo-tools){display:none}
+ .home-reference #product-demo .demo-phone-bar{
+  position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  width:100%;gap:4px;min-height:44px;margin:0 0 6px;
+ }
+ .home-reference #product-demo .demo-phone-label{
+  color:var(--ink);font-weight:620;font-size:.6875rem;line-height:1.28;letter-spacing:.085em;
+  text-transform:uppercase;
+ }
+ .home-reference #product-demo .demo-phone-back{display:none}
+ .home-reference #product-demo .dashboard-main:has(.demo-view:not([hidden])) .demo-phone-label{display:none}
+ .home-reference #product-demo .dashboard-main:has(.demo-view:not([hidden])) .demo-phone-back{display:inline-flex}
+ .home-reference #product-demo .demo-phone-more{position:relative;margin-inline-start:auto}
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle,
+ .home-reference #product-demo .demo-phone-back{
+  min-height:44px;min-width:44px;padding:0 9px;justify-content:center;align-items:center;gap:5px;
+  color:var(--ink);font:inherit;font-weight:650;font-size:.8125rem;border:1px solid transparent;
+  cursor:pointer;list-style:none;background:transparent;border-radius:12px;
+ }
+ /* The label is intentionally not a glass button. Keep its full touch area. */
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo .demo-more-toggle,
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle{
+  display:flex;gap:6px;min-width:44px;min-height:44px;padding-inline:8px;
+  color:var(--ink)!important;background:none!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;font-weight:650;letter-spacing:.015em;
+  text-underline-offset:.25em;touch-action:manipulation;
+ }
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo .demo-more-toggle:focus-visible,
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle:focus-visible{
+  outline:none!important;text-decoration:underline;text-decoration-thickness:2px;
+ }
+ @media(hover:hover){
+  .home-reference #product-demo .demo-more-toggle:hover{text-decoration:underline}
+ }
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle svg{width:12px;height:12px;stroke-width:1.65;opacity:.76}
+ .home-reference #product-demo .demo-more-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+ .home-reference #product-demo .demo-phone-more nav{
+  position:absolute;inset-block-start:100%;inset-inline-end:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  width:min(242px,calc(100vw - 80px));padding:5px;gap:1px;border:1px solid var(--phone-seam);
+  border-radius:17px;background:var(--surface);box-shadow:0 18px 34px -15px var(--phone-shadow);
+ }
+ .home-reference #product-demo .demo-phone-more nav[hidden]{display:none}
+ .home-reference #product-demo .demo-phone-more nav button{
+  display:block;min-height:44px;min-width:0;padding:4px 8px;text-align:start;overflow-wrap:anywhere;
+  border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:.75rem;line-height:1.2;cursor:pointer;
+ }
+ .home-reference #product-demo .demo-phone-more nav button:is(:hover,:focus-visible){background:var(--selected)}
+ .home-reference #product-demo .demo-phone-bar button:focus-visible{outline:2px solid var(--wine);outline-offset:1px}
+ .home-reference #product-demo .demo-home{gap:7px;isolation:isolate}
+ .home-reference #product-demo .demo-verdict{
+  background:none;border:0;box-shadow:none;padding:0;min-block-size:73px;display:grid;align-content:center;justify-items:center;gap:6px;
+ }
+ .home-reference #product-demo .demo-verdict .eyebrow{display:none}
+ .home-reference #product-demo .demo-verdict h2{
+  margin:0;font-size:clamp(23px,6.65vw,32px);line-height:1.04;letter-spacing:-.043em;font-weight:730;
+ }
+ .home-reference #product-demo .demo-verdict .sample-status{margin:0;font-size:.75rem;text-wrap:pretty;line-height:1.25}
+ .home-reference #product-demo .badge{
+  width:67px;height:67px;margin:0 auto 2px;border-radius:20px;
+  background:radial-gradient(ellipse at 48% 28%,var(--phone-sheen),transparent 73%);
+  border:0;box-shadow:none;
+ }
+ .home-reference #product-demo .badge::before{display:none}
+ .home-reference #product-demo .badge svg{width:53px;height:53px}
+ .home-reference #product-demo .scan-stage{width:67px;height:67px;margin:0 auto 2px}
+ .home-reference #product-demo .scan-lens{max-width:49px;max-height:49px}
+ .home-reference #product-demo .scanner{border:0;background:none;box-shadow:none;padding:0;border-radius:0}
+ .home-reference #product-demo .chiprow{
+  border:0;padding:2px;background:var(--phone-deck);border-radius:13px;gap:1px;
+ }
+ .home-reference #product-demo .chiprow button{
+  min-height:44px;font-size:clamp(.65rem,2.85vw,.81rem);gap:3px;padding-inline:0;line-height:1.12;
+ }
+ .home-reference #product-demo .chiprow button svg{display:none}
+ .home-reference #product-demo .sample-line{
+  margin-top:7px;padding:3px 4px 3px 3px;border:1px solid var(--phone-seam);
+  background:var(--surface);box-shadow:none;
+ }
+ .home-reference #product-demo .sample-line input{display:none}
+ .home-reference #product-demo .sample-line .demo-phone-sample{
+  display:block;flex:1;min-width:0;overflow-wrap:anywhere;padding:3px 6px;
+  font-size:.8125rem;line-height:1.28;text-align:start;color:var(--ink);
+ }
+ .home-reference #product-demo .sample-line [data-scan]{min-height:44px;min-width:72px}
+ .home-reference #product-demo[data-scan-state="complete"] .demo-verdict{min-block-size:0;padding:3px 0 6px}
+ .home-reference #product-demo .link-result{
+  background:none;border:0;border-radius:0;box-shadow:none;width:100%;padding:0;margin:0;
+ }
+ .home-reference #product-demo .link-result-header{
+  display:grid;gap:5px;padding:0;min-height:0;margin:0;border:0;justify-content:stretch;
+ }
+ .home-reference #product-demo .check-heading{padding:0;display:flex;justify-content:center;align-items:center;gap:7px}
+ .home-reference #product-demo .check-heading :is(.link-result-heading,.trace-segments){display:none}
+ .home-reference #product-demo .check-counts.trace-sr{
+  position:static;clip:auto;clip-path:none;width:auto;height:auto;margin:0;padding:0;overflow:visible;
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+ }
+ .home-reference #product-demo .check-counts span{
+  padding:3px 8px;border-radius:999px;font-weight:640;font-size:.6875rem;
+  color:var(--ink);background:var(--phone-deck);border:1px solid var(--phone-seam);
+ }
+ .home-reference #product-demo .check-counts span::before{display:inline;width:auto;height:auto;margin:0;background:none;border-radius:0}
+ .home-reference #product-demo .check-counts span[data-result="pass"]::before{content:"✓ ";color:var(--demo-pass,#187552)}
+ .home-reference #product-demo .check-counts span[data-result="fail"]::before{content:"× ";color:var(--demo-fail,var(--wine))}
+ .home-reference #product-demo .checks-expand{
+  width:100%;min-height:44px;padding:8px 10px;justify-content:space-between;
+  background:var(--phone-deck);border:1px solid var(--phone-seam);border-radius:13px;
+ }
+ .home-reference #product-demo .check-meter,
+ .home-reference #product-demo:not([data-checks-expanded="true"]) .check-scroll{display:none}
+ .home-reference #product-demo[data-checks-expanded="true"] .check-scroll{
+  max-block-size:none;overflow:visible;padding:0;margin-top:8px;
+ }
+ .home-reference #product-demo .demo-view{padding:7px 0 1px}
+ .home-reference #product-demo:has(.demo-view:not([hidden])):is([data-scan-state="running"],[data-scan-state="complete"])[data-checks-expanded="false"]{min-block-size:0}
+}
