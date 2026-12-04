@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {readdir,readFile} from 'node:fs/promises';
+import {join,relative} from 'node:path';
+import {chromium,launchOptions} from './browser-runtime.mjs';
+
+const origin=new URL(process.argv[2]||'https://127.0.0.1:8462').origin;
+async function pages(root){
+ const out=[];
+ for(const entry of await readdir(root,{withFileTypes:true})){
+  const name=join(root,entry.name);
+  if(entry.isDirectory())out.push(...await pages(name));
+  else if(entry.name.endsWith('.html') && (await readFile(name,'utf8')).includes('data-shared-header='))out.push('/'+relative('_site',name));
+ }
+ return out;
+}
+const routes=process.env.MG_HEADER_ROUTES?.split(',')||await pages('_site');
+assert.ok(routes.length>=6);
+const size=[{width:390,height:840},{width:1366,height:900}];
+const browser=await chromium.launch(launchOptions('chromium'));
+const outcomes=[], failures=[];
+try {
+ for(const [idx,viewport] of size.entries()){
+  const paths=[...routes];
+  await Promise.all(Array.from({length:3},async()=>{
+   const c=await browser.newContext({viewport,ignoreHTTPSErrors:true,reducedMotion:'reduce',serviceWorkers:'block'});
+   await c.route('**/*',r=>new URL(r.request().url()).origin===origin&&r.request().method()==='GET'?r.continue():r.abort());
+   const page=await c.newPage();page.setDefaultTimeout(9000);
+   await page.addInitScript(mode=>localStorage.setItem('malguard-theme',mode),idx?'dark':'light');
+   while(paths.length){
+    const path=paths.shift();
+    try{
+     assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
+     const bar=page.locator('header[data-shared-header]');assert.equal(await bar.count(),1);
+     const type=await bar.getAttribute('data-shared-header');
+     const button=bar.locator(type==='legacy'?'#menuBtn':'.home-menu summary');
+     const menu=bar.locator(type==='legacy'?'#navLinks':'.home-menu nav');
+     const search=bar.locator(type==='legacy'?'#searchButton':'[data-site-search]');
+     await bar.locator('#mgThemeToggle').waitFor();
+     for(const el of [button,search,bar.locator('#mgThemeToggle')]){
+      const box=await el.boundingBox();assert.ok(box&&box.width>=40&&box.height>=40&&box.x>=-1&&box.x+box.width<=viewport.width+1,JSON.stringify(box));
+     }
+     await page.evaluate(()=>{if(document.documentElement.scrollHeight<innerHeight+350){const pad=document.createElement('div');pad.style.height='500px';pad.setAttribute('aria-hidden','true');document.body.append(pad);}document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,320)});
+     await bar.locator('xpath=self::*[@data-floated]').waitFor();
+     const top=(await bar.boundingBox()).y;assert.ok(top>=-1&&top<25,'floating header: '+top);
+     if(routes.length<=12||['/download.html','/products.html','/ai-product.html','/scan-url.html','/game-scam-guard/learn/fa.html','/index.html','/workspace/index.html'].includes(path)){
+      await button.click();await menu.waitFor();
+      await menu.getByRole('link',{name:/Workspace/}).waitFor();
+      await page.keyboard.press('Escape');assert.ok(await menu.isHidden());assert.ok(await button.evaluate(e=>document.activeElement===e));
+      await search.click();const input=page.locator(type==='legacy'?'#siteSearchInput':'#site-query');await input.fill('GTA');
+      const results=page.locator(type==='legacy'?'#siteSearchResults button':'.search-links a:not([hidden])');
+      await results.first().waitFor();
+      await page.keyboard.press('Escape');await input.waitFor({state:'hidden'});
+     }
+     outcomes.push([viewport.width,path,type]);
+    }catch(error){failures.push([viewport.width,path,error.message.slice(0,350)]);}
+   }
+   await c.close();
+  }));
+  console.log('Checked width '+viewport.width+': '+outcomes.length+' passed; '+failures.length+' failed');
+ }
+ console.log(JSON.stringify({passed:outcomes.length,failures}));
+ assert.deepEqual(failures,[]);
+}finally{await browser.close();}
