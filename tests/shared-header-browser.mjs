@@ -35,13 +35,23 @@ try {
      const button=bar.locator(type==='legacy'?'#menuBtn':'.home-menu summary');
      const menu=bar.locator(type==='legacy'?'#navLinks':'.home-menu nav');
      const search=bar.locator(type==='legacy'?'#searchButton':'[data-site-search]');
-     await bar.locator('#mgThemeToggle').waitFor();
+     const toggle=bar.locator('.web-theme-control > #mgThemeToggle');await toggle.waitFor();
+     const themeGeometry=()=>toggle.evaluate(e=>{
+      const slot=e.parentElement,search=slot.nextElementSibling,header=e.closest('[data-shared-header]');
+      const a=e.getBoundingClientRect(),b=search.getBoundingClientRect(),r=header.getBoundingClientRect();
+      return {position:getComputedStyle(e).position,inHeader:a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1,
+       nextToSearch:Math.abs((a.top+a.height/2)-(b.top+b.height/2))<2&&Math.min(Math.abs(a.right-b.left),Math.abs(b.right-a.left))<25,
+       overlapsSearch:Math.min(a.right,b.right)>Math.max(a.left,b.left)+1};
+     });
+     const stable={position:'static',inHeader:true,nextToSearch:true,overlapsSearch:false};
+     assert.deepEqual(await themeGeometry(),stable);
      for(const el of [button,search,bar.locator('#mgThemeToggle')]){
       const box=await el.boundingBox();assert.ok(box&&box.width>=40&&box.height>=40&&box.x>=-1&&box.x+box.width<=viewport.width+1,JSON.stringify(box));
      }
      await page.evaluate(()=>{if(document.documentElement.scrollHeight<innerHeight+350){const pad=document.createElement('div');pad.style.height='500px';pad.setAttribute('aria-hidden','true');document.body.append(pad);}document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,320)});
      await bar.locator('xpath=self::*[@data-floated]').waitFor();
      const top=(await bar.boundingBox()).y;assert.ok(top>=-1&&top<25,'floating header: '+top);
+     assert.deepEqual(await themeGeometry(),stable);
      if(routes.length<=12||['/download.html','/products.html','/ai-product.html','/scan-url.html','/game-scam-guard/learn/fa.html','/index.html','/workspace/index.html'].includes(path)){
       await button.click();await menu.waitFor();
       await menu.getByRole('link',{name:/Workspace/}).waitFor();

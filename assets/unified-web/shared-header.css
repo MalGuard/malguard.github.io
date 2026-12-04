@@ -129,3 +129,16 @@ header[data-shared-header] #navLinks[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){
  html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header]{transition:none!important}
 }
+
+/* The standalone toggle is fixed at the viewport edge on legacy pages.
+   Inside the shared header it must instead occupy its own real flex slot. */
+html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] .web-theme-control {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 44px!important;inline-size:44px!important;block-size:44px!important;
+ margin:0!important;padding:0!important;align-self:center!important;
+}
+html[data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] .web-theme-control > #mgThemeToggle {
+ position:static!important;inset:auto!important;margin:0!important;
+ transform:none!important;translate:none!important;z-index:auto!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
