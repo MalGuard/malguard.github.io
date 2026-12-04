@@ -1,6 +1,6 @@
 """Build the static Pages artifact from the reviewed explicit public boundary."""
 from pathlib import Path
-import json,os,shutil,subprocess,sys
+import json,os,re,shutil,subprocess,sys
 root=Path(__file__).resolve().parents[1]
 # Pages providers may invoke this script directly; produce both app bundles first.
 npm=shutil.which('npm.cmd' if sys.platform == 'win32' else 'npm')
@@ -32,6 +32,18 @@ for forbidden in ['services','api','private-download-service','tests','tools','.
  assert not (out/forbidden).exists(),forbidden+' must never be a Pages artifact'
 release=json.loads((root/'release/malguard-current-release.json').read_text())
 assert sorted(out.rglob('*.exe'))==[out/release['serviceUrl'].lstrip('/')], 'Only the reviewed public installer may ship'
+# The public website uses still previews and written guides only. Preserve the
+# original source media for authors, but exclude it from the deployed site.
+video_formats={'.mp4','.webm','.mov','.ogv','.avi','.m4v','.mkv','.mpeg','.mpg'}
+excluded=[p for p in out.rglob('*') if p.is_file() and p.suffix.lower() in video_formats]
+for media in excluded:
+ media.unlink()
+(out/'assets/precision/ai-platform-video.js').unlink(missing_ok=True)
+for page in out.rglob('*.html'):
+ html=page.read_text(encoding='utf-8')
+ assert not re.search(r'<video\b|\b(?:src|href)\s*=\s*["\'][^"\']+\.(?:mp4|webm|mov|ogv|avi|m4v|mkv|mpeg|mpg)(?=[?"\'])',html,re.I), f'Video reference in {page}'
+print(f'PASS static media: excluded {len(excluded)} video files; public HTML has no video references.')
+
 # Cloudflare Pages rejects assets above 25 MiB. The reviewed installer stays on
 # the official GitHub Pages origin; Cloudflare builds redirect its exact URL.
 if os.environ.get('CF_PAGES') == '1':

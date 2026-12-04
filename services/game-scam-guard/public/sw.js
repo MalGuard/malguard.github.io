@@ -1,4 +1,4 @@
-const CACHE = 'gamescam-guard-site-v6';
+const CACHE = 'gamescam-guard-site-v7';
 const APP_PATH = new URL('./',self.location.href).pathname;
 const asset = name => `${APP_PATH}${name}`;
 self.addEventListener('install', event => {
