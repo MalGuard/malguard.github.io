@@ -1,0 +1,11 @@
+#gta-guard .gta-guard-card-art {
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:2/1;
+ object-fit:cover;
+ margin-block-end:clamp(.65rem,2vw,1.3rem);
+ border-radius:clamp(.7rem,2vw,1.2rem);
+ border:1px solid var(--site-border,#ac677a);
+ background:#24121b;
+}
