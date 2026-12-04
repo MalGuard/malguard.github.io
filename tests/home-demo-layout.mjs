@@ -7,7 +7,7 @@ try{
  const cases=[[320,740,'light',true],[390,840,'dark',false],[430,870,'light',true],[768,1024,'dark',true],[834,1194,'light',true],[1024,768,'dark',true],[1194,834,'light',true],[1024,880,'light',true],[1440,940,'dark',true]];
  for(let offset=0;offset<cases.length;offset+=3) await Promise.all(cases.slice(offset,offset+3).map(async([width,height,theme,reduce])=>{
   const tablet=width>=741&&width<=1366;
-  const c=await browser.newContext({viewport:{width,height},hasTouch:tablet,ignoreHTTPSErrors:true,reducedMotion:reduce?'reduce':'no-preference',serviceWorkers:'block'});
+  const c=await browser.newContext({viewport:{width,height},hasTouch:width<=740||tablet,ignoreHTTPSErrors:true,reducedMotion:reduce?'reduce':'no-preference',serviceWorkers:'block'});
   await c.addInitScript(theme=>localStorage.setItem('malguard-theme',theme),theme);
   await c.route('**/*',r=>new URL(r.request().url()).origin===origin&&r.request().method()==='GET'?r.continue():r.abort());
   const p=await c.newPage();p.setDefaultTimeout(15000);
@@ -47,7 +47,7 @@ try{
   }
   assert.ok(await demo.evaluate(e=>getComputedStyle(e).backdropFilter.includes('blur')));
   const more=demo.locator('[data-demo-more]');
-  const summary=more.locator('summary');
+  const summary=more.locator('[data-demo-more-toggle]');
   if(width<=740) {
    const frame=await demo.boundingBox();
    assert.ok(frame.x>=18&&width-frame.x-frame.width>=18,JSON.stringify({width,frame}));
@@ -57,11 +57,17 @@ try{
    assert.equal(await demo.locator('button:visible').count(),5);
    assert.ok((await summary.boundingBox()).height>=44);
    await summary.focus();await summary.press('Enter');assert.ok(await more.locator('nav').isVisible());
-   for(const tool of await more.locator('button').all()){
+   for(const tool of await more.locator('nav button').all()){
     const b=await tool.boundingBox(); assert.ok(b.height>=44&&b.width>=44);
    }
    await summary.press('Escape');assert.equal(await more.locator('nav').isVisible(),false);
    assert.ok(await summary.evaluate(el=>document.activeElement===el));
+   await summary.tap();assert.equal(await summary.getAttribute('aria-expanded'),'true');
+   await summary.tap();assert.equal(await summary.getAttribute('aria-expanded'),'false');
+   assert.equal(await more.locator('nav').isVisible(),false);
+   await summary.tap();await demo.locator('.demo-phone-label').tap();
+   assert.equal(await summary.getAttribute('aria-expanded'),'false');
+   assert.equal(await more.locator('nav').isVisible(),false);
   }
   if(width<=740) await summary.blur();
   if(process.env.MG_DEMO_SHOTS&&width===390)await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-idle.png',animations:'disabled'});
