@@ -43,6 +43,11 @@ try{
   for(const name of ['Home','Scan','Agents','Intelligence','Reports','Settings'])
    assert.ok(await demo.locator('.demo-side-nav').getByRole('button',{name,exact:true}).isVisible());
   assert.ok(await demo.evaluate(e=>getComputedStyle(e).backdropFilter.includes('blur')));
+  if(width<=740) {
+   const finish=await demo.evaluate(e=>({texture:getComputedStyle(e,'::before').backgroundImage,active:getComputedStyle(e.querySelector('.demo-nav-btn[aria-current="true"]')).backgroundImage,other:getComputedStyle(e.querySelector('.demo-nav-btn[aria-current="false"]')).backgroundImage}));
+   assert.ok(finish.texture.includes('radial-gradient')&&!finish.texture.includes('repeating-linear-gradient'));
+   assert.ok(finish.active.includes('linear-gradient'));assert.equal(finish.other,'none');
+  }
   for(const mode of ['Link','File','AI Action','Agent']){
    await demo.locator('[data-mode="'+mode+'"]').click();await scan.click();
    await demo.locator('[data-scan-stage]').waitFor();
@@ -60,7 +65,7 @@ try{
   }
   outcomes.push({width,theme,idle:[Math.round(idle.width),Math.round(idle.height)],modes:4,views:7});
   console.log('PASS',width,Math.round(idle.width)+'×'+Math.round(idle.height),theme);
-  if(process.env.MG_DEMO_SHOTS&&[390,834,1194].includes(width))await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-'+width+'.png',animations:'disabled'});
+  if(process.env.MG_DEMO_SHOTS&&[320,390,430].includes(width))await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-'+width+'.png',animations:'disabled'});
   await c.close();
  }));
  console.log(JSON.stringify(outcomes));

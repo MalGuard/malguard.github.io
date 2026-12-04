@@ -261,3 +261,109 @@
   grid-template-columns:92px minmax(0,1fr);
  }
 }
+
+/* Phone composition: one blown-glass shell, one compact tab rail, one accent.
+   Keep the controls full-size; texture lives behind, not on top of them. */
+@media(max-width:740px){
+ .home-reference #product-demo{
+  --phone-rim:linear-gradient(146deg,#fffdfa 1%,#eacfd8 33%,#be91a0 68%,#fff5f7 100%);
+  --phone-face:linear-gradient(155deg,#fffcfa 0%,#fcf3f4 47%,#f7e9ed 100%);
+  --phone-aura:#bc456933;
+  --phone-deck:#f7edf0bf;
+  --phone-seam:#aa75894d;
+  --phone-sheen:#ffffffaa;
+  --phone-shadow:#5320332a;
+  border-radius:29px;
+  background:var(--phone-face) padding-box,var(--phone-rim) border-box;
+  box-shadow:inset 0 1px 0 var(--phone-sheen),0 25px 48px -29px var(--phone-shadow),0 8px 24px -16px var(--phone-shadow);
+  padding:8px;gap:4px;
+ }
+ [data-tone=night] .home-reference #product-demo{
+  --phone-rim:linear-gradient(144deg,#8e6779 0%,#30232e 32%,#683d51 70%,#2d212c 100%);
+  --phone-face:linear-gradient(153deg,#28202a 0%,#1d171e 52%,#291b26 100%);
+  --phone-aura:#b9477054;
+  --phone-deck:#302331dc;
+  --phone-seam:#a667854d;
+  --phone-sheen:#f4c7d427;
+  --phone-shadow:#050305b9;
+ }
+ .home-reference #product-demo::before{
+  inset:5px;border-radius:24px;
+  background:radial-gradient(ellipse at 48% -14%,var(--phone-sheen),transparent 55%);
+  border:1px solid var(--phone-seam);
+  box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo::after{
+  inset:auto 24% 6px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--phone-seam),transparent);
+ }
+ .home-reference #product-demo .dash-side{
+  padding:3px 4px 5px;border:0;border-radius:18px;
+  background:var(--phone-deck);
+  box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo .demo-side-nav{gap:1px;padding:0}
+ .home-reference #product-demo .dashboard-main{padding:53px 8px 13px}
+ .home-reference #product-demo .dashboard-main::before{
+  inset:48px 10% auto;height:min(145px,36vw);opacity:.80;
+  background:radial-gradient(ellipse at 50% 40%,var(--phone-aura),transparent 72%);
+  filter:none;
+ }
+ .home-reference #product-demo[data-demo-dim=true]::before{background:none}
+ .home-reference #product-demo[data-demo-dim=true] .dashboard-main::before{opacity:0}
+ .home-reference #product-demo .demo-topline span{
+  border:none;background:var(--phone-deck);box-shadow:inset 0 1px 0 var(--phone-sheen);
+  font-size:9px;letter-spacing:.11em;padding:5px 8px;
+ }
+ .home-reference #product-demo .demo-topline span:last-child{background:var(--phone-deck)}
+ .home-reference #product-demo .demo-verdict h2{
+  font-size:clamp(20px,5.45vw,27px);line-height:1.04;letter-spacing:-.043em;font-weight:720;
+ }
+ .home-reference #product-demo .demo-verdict .sample-status{font-size:.77rem;line-height:1.35}
+ .home-reference #product-demo .demo-home{gap:7px}
+ .home-reference #product-demo .badge{
+  position:relative;width:78px;height:78px;margin:2px auto 5px;
+  border-radius:25px;border:1px solid var(--phone-seam);
+  background:radial-gradient(ellipse at 45% 21%,var(--phone-sheen),transparent 63%),linear-gradient(154deg,var(--surface),var(--selected));
+  box-shadow:inset 0 1px 0 var(--phone-sheen),0 11px 22px -11px var(--wine);
+ }
+ .home-reference #product-demo .badge::before{
+  content:"";position:absolute;inset:-4px;border:1px solid var(--phone-seam);border-radius:29px;pointer-events:none;
+ }
+ .home-reference #product-demo .badge svg{filter:drop-shadow(0 5px 7px var(--phone-shadow))}
+ .home-reference #product-demo .scanner{
+  padding:5px;border:1px solid var(--phone-seam);border-radius:18px;
+  background:var(--phone-deck);box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo .chiprow{
+  gap:2px;padding:0;border-radius:13px;
+  background:color-mix(in srgb,var(--surface) 44%,transparent);
+ }
+ .home-reference #product-demo .sample-line {
+  padding:3px;border-radius:13px;background:var(--surface);
+ }
+ .home-reference #product-demo .sample-line input{
+  border:0;background:transparent;box-shadow:none;padding-inline:8px;
+ }
+ .home-reference #product-demo .link-result{
+  border-radius:15px;box-shadow:inset 0 1px 0 var(--phone-sheen);
+ }
+ .home-reference #product-demo .demo-topline,
+ .home-reference #product-demo .demo-tools{top:3px}
+ /* The publicly shared glass style yields to this continuous phone control bar. */
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo :is(.demo-nav-btn,.chiprow button,.demo-tools button){
+  background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;
+  color:var(--ink)!important;border-radius:13px!important;
+ }
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo :is(.demo-nav-btn[aria-current="true"],.chiprow button[aria-pressed="true"],.demo-tools button[aria-pressed="true"]){
+  background:linear-gradient(150deg,var(--surface),var(--selected))!important;
+  border-color:var(--phone-seam)!important;
+  box-shadow:inset 0 1px 0 var(--phone-sheen),0 4px 12px -9px var(--phone-shadow)!important;
+ }
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo .sample-line [data-scan]{
+  background:radial-gradient(ellipse at 36% 4%,#fff3,transparent 58%),linear-gradient(152deg,var(--wine),color-mix(in srgb,var(--wine) 74%,#35091c))!important;
+  color:var(--site-action-ink,#fff)!important;
+  border-radius:12px!important;border:1px solid var(--phone-seam)!important;
+  box-shadow:inset 0 1px 0 #fff4,0 6px 12px -10px var(--wine)!important;
+ }
+}
