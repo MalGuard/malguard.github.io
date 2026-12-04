@@ -33,27 +33,42 @@ try{
    await p.locator('#mg-report-launcher').waitFor({state:'hidden'});
   }
   const idle=await geometry();clean(idle);assert.ok(idle.width<=Math.min(width,1081));assert.ok(idle.height<(width<=740?478:520),JSON.stringify({width,theme,idle}));
-  if(width<=740)assert.ok(idle.width/idle.height>.66&&idle.width/idle.height<1,JSON.stringify({width,theme,idle}));
+  if(width<=740)assert.ok(idle.height<=350,JSON.stringify({width,theme,idle}));
   else assert.ok(idle.width/idle.height>1.55&&idle.width/idle.height<2.5,JSON.stringify({width,theme,idle}));
   if(tablet){
    assert.ok(idle.width<=872&&idle.height>=419,JSON.stringify({width,theme,idle}));
    const rail=await demo.locator('.dash-side').boundingBox();
    assert.ok(rail.width>=86&&rail.width<=94,JSON.stringify({width,rail}));
   }
-  for(const name of ['Home','Scan','Agents','Intelligence','Reports','Settings'])
-   assert.ok(await demo.locator('.demo-side-nav').getByRole('button',{name,exact:true}).isVisible());
+  if(width>740){
+   for(const name of ['Home','Scan','Agents','Intelligence','Reports','Settings'])
+    assert.ok(await demo.locator('.demo-side-nav').getByRole('button',{name,exact:true}).isVisible());
+   assert.equal(await demo.locator('[data-demo-more]').isVisible(),false);
+  }
   assert.ok(await demo.evaluate(e=>getComputedStyle(e).backdropFilter.includes('blur')));
+  const more=demo.locator('[data-demo-more]');
+  const summary=more.locator('summary');
   if(width<=740) {
    const frame=await demo.boundingBox();
    assert.ok(frame.x>=18&&width-frame.x-frame.width>=18,JSON.stringify({width,frame}));
-   const {w,h}=await demo.locator('.demo-nav-btn').first().evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height};});
-   assert.ok(w>=44&&h>=44,JSON.stringify({width,w,h}));
-   const finish=await demo.evaluate(e=>({texture:getComputedStyle(e,'::before').backgroundImage,active:getComputedStyle(e.querySelector('.demo-nav-btn[aria-current="true"]')).backgroundImage,other:getComputedStyle(e.querySelector('.demo-nav-btn[aria-current="false"]')).backgroundImage}));
-   assert.ok(finish.texture.includes('radial-gradient')&&!finish.texture.includes('repeating-linear-gradient'));
-   assert.ok(finish.active.includes('linear-gradient'));assert.equal(finish.other,'none');
+   assert.equal(await demo.locator('.demo-side-nav').isVisible(),false);
+   assert.equal(await demo.locator('.demo-tools').isVisible(),false);
+   assert.equal(await more.locator('nav').isVisible(),false);
+   assert.equal(await demo.locator('button:visible').count(),5);
+   assert.ok((await summary.boundingBox()).height>=44);
+   await summary.focus();await summary.press('Enter');assert.ok(await more.locator('nav').isVisible());
+   for(const tool of await more.locator('button').all()){
+    const b=await tool.boundingBox(); assert.ok(b.height>=44&&b.width>=44);
+   }
+   await summary.press('Escape');assert.equal(await more.locator('nav').isVisible(),false);
+   assert.ok(await summary.evaluate(el=>document.activeElement===el));
   }
+  if(width<=740) await summary.blur();
+  if(process.env.MG_DEMO_SHOTS&&width===390)await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-idle.png',animations:'disabled'});
   for(const mode of ['Link','File','AI Action','Agent']){
-   await demo.locator('[data-mode="'+mode+'"]').click();await scan.click();
+   await demo.locator('[data-mode="'+mode+'"]').click();
+   if(width<=740)assert.equal(await demo.locator("[data-phone-sample]").innerText(),await demo.locator("[data-sample]").inputValue());
+   await scan.click();
    await demo.locator('[data-scan-stage]').waitFor();
    await p.waitForFunction(()=>document.querySelector('#product-demo').dataset.scanState==='complete');
    const closed=await geometry();clean(closed);assert.ok(closed.height>=idle.height-3);
@@ -62,10 +77,27 @@ try{
    await expanded.click();assert.equal(await expanded.getAttribute('aria-expanded'),'true');
    clean(await geometry());
    assert.ok(await demo.locator('[data-link-checks] > li').count()>0);
+   if(width<=740)assert.deepEqual(await demo.locator('[data-check-scroll]').evaluate(el=>[getComputedStyle(el).overflowY,el.clientHeight===el.scrollHeight]),['visible',true]);
    await expanded.click();assert.equal(await expanded.getAttribute('aria-expanded'),'false');
+   if(width<=740){
+    assert.equal(await demo.locator('[data-check-scroll]').isVisible(),false);
+    assert.ok(await demo.locator('[data-check-counts]').isVisible());
+    assert.match(await demo.locator('[data-check-counts]').innerText(),/passed/);
+    if(process.env.MG_DEMO_SHOTS&&width===390&&mode==='Agent')
+     await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-result.png',animations:'disabled'});
+   }
   }
   for(const panel of ['agents','intelligence','reports','settings','notifications','profile','home']){
-   await demo.locator('[data-demo-view="'+panel+'"]').last().click();clean(await geometry());
+   if(width<=740){
+    if(panel==='home')await demo.locator('.demo-phone-back').click();
+    else {
+     await summary.click();
+     await more.locator('[data-demo-view="'+panel+'"]').click();
+     assert.equal(await more.locator('nav').isVisible(),false);
+     assert.ok(await demo.locator('.demo-phone-back').isVisible());
+    }
+   } else await demo.locator(':is(.dash-side,.demo-tools) [data-demo-view="'+panel+'"]').last().click();
+   clean(await geometry());
   }
   outcomes.push({width,theme,idle:[Math.round(idle.width),Math.round(idle.height)],modes:4,views:7});
   console.log('PASS',width,Math.round(idle.width)+'×'+Math.round(idle.height),theme);

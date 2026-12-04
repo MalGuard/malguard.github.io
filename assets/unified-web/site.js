@@ -22,6 +22,7 @@ if('IntersectionObserver' in window){
  viewport.observe(panel);
 }
 const get=s=>panel.querySelector(s), all=s=>[...panel.querySelectorAll(s)];
+const more=get('[data-demo-more]'), moreSummary=more?.querySelector('summary');
 const home=get('[data-demo-home]'), pane=get('[data-demo-pane]'), title=get('[data-demo-title]'), description=get('[data-demo-description]'), content=get('[data-demo-content]'), feedback=get('[data-demo-feedback]'), result=get('[data-result]'), status=get('[data-status]'), sample=get('[data-sample]'), scan=get('[data-scan]');
 const linkResult=get('[data-link-result]'), linkChecks=get('[data-link-checks]'), checkScope=get('[data-check-scope]');
 const samples={Link:'https://malguard.site',File:'sample-note.txt','AI Action':'Draft a reply without sending',Agent:'Proposed file read outside the preview'};
@@ -43,6 +44,7 @@ function setExpanded(on){
 }
 function resetScanLayout(){
  panel.dataset.scanState='idle';
+ delete panel.dataset.verdict;
  panel.style.removeProperty('--demo-held-height');
  stage.hidden=true;idleShield.hidden=false;linkResult.hidden=true;setExpanded(false);
 }
@@ -56,12 +58,15 @@ function kind(next){
  mode=next;
  all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
  sample.value=samples[mode];
+ const phoneSample=get('[data-phone-sample]');
+ if(phoneSample)phoneSample.textContent=sample.value;
  runVersion++;scan.disabled=false;scan.textContent='Scan';
  resetScanLayout();
  result.textContent=mode+' demo ready';
  status.textContent='Simulation only. Nothing is sent or run.';
 }
 function open(next,focus=true){
+ if(more?.open)more.open=false;
  view=next;
  all('.demo-nav-btn').forEach(x=>x.setAttribute('aria-current',String(x.dataset.demoView===view)));
  all('.demo-tools button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.demoView===view)));
@@ -79,6 +84,13 @@ function open(next,focus=true){
  if(focus)title.focus();
 }
 result.setAttribute('tabindex','-1');
+if(more){
+ const closeMore=()=>{more.open=false;moreSummary.focus();};
+ more.addEventListener('keydown',e=>{if(e.key==='Escape'&&more.open){e.preventDefault();closeMore();}});
+ document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false;});
+ const phone=matchMedia('(max-width:740px)');
+ phone.addEventListener('change',()=>{if(!phone.matches)more.open=false;});
+}
 all('[data-demo-view]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.demoView)));
 all('[data-mode]').forEach(b=>b.addEventListener('click',()=>kind(b.dataset.mode)));
 scan.addEventListener('click',async()=>{
