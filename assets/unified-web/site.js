@@ -15,7 +15,21 @@ b?.addEventListener('click',()=>{const paused=t.dataset.paused!=='true';t.datase
 (()=>{
 const panel=document.querySelector('#product-demo');
 if(!panel)return;
+// Keep the fixed report launcher from covering demo controls on small screens.
+// The same Report a concern link stays available in site navigation.
+if('IntersectionObserver' in window){
+ const viewport=new IntersectionObserver(([entry])=>panel.toggleAttribute('data-demo-in-view',entry.isIntersecting),{threshold:.12});
+ viewport.observe(panel);
+}
 const get=s=>panel.querySelector(s), all=s=>[...panel.querySelectorAll(s)];
+const more=get('[data-demo-more]'), moreToggle=get('[data-demo-more-toggle]'), moreTools=get('#demo-more-tools');
+const moreIsOpen=()=>moreToggle?.getAttribute('aria-expanded')==='true';
+function setMore(open,restoreFocus=false){
+ if(!moreToggle||!moreTools)return;
+ moreToggle.setAttribute('aria-expanded',String(open));
+ moreTools.hidden=!open;
+ if(restoreFocus)moreToggle.focus({preventScroll:true});
+}
 const home=get('[data-demo-home]'), pane=get('[data-demo-pane]'), title=get('[data-demo-title]'), description=get('[data-demo-description]'), content=get('[data-demo-content]'), feedback=get('[data-demo-feedback]'), result=get('[data-result]'), status=get('[data-status]'), sample=get('[data-sample]'), scan=get('[data-scan]');
 const linkResult=get('[data-link-result]'), linkChecks=get('[data-link-checks]'), checkScope=get('[data-check-scope]');
 const samples={Link:'https://malguard.site',File:'sample-note.txt','AI Action':'Draft a reply without sending',Agent:'Proposed file read outside the preview'};
@@ -37,6 +51,7 @@ function setExpanded(on){
 }
 function resetScanLayout(){
  panel.dataset.scanState='idle';
+ delete panel.dataset.verdict;
  panel.style.removeProperty('--demo-held-height');
  stage.hidden=true;idleShield.hidden=false;linkResult.hidden=true;setExpanded(false);
 }
@@ -50,12 +65,15 @@ function kind(next){
  mode=next;
  all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
  sample.value=samples[mode];
+ const phoneSample=get('[data-phone-sample]');
+ if(phoneSample)phoneSample.textContent=sample.value;
  runVersion++;scan.disabled=false;scan.textContent='Scan';
  resetScanLayout();
  result.textContent=mode+' demo ready';
  status.textContent='Simulation only. Nothing is sent or run.';
 }
 function open(next,focus=true){
+ if(moreIsOpen())setMore(false);
  view=next;
  all('.demo-nav-btn').forEach(x=>x.setAttribute('aria-current',String(x.dataset.demoView===view)));
  all('.demo-tools button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.demoView===view)));
@@ -73,6 +91,17 @@ function open(next,focus=true){
  if(focus)title.focus();
 }
 result.setAttribute('tabindex','-1');
+if(more&&moreToggle){
+ moreToggle.addEventListener('click',()=>setMore(!moreIsOpen()));
+ more.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&moreIsOpen()){e.preventDefault();e.stopPropagation();setMore(false,true);}
+ });
+ const closeOutside=e=>{if(moreIsOpen()&&!more.contains(e.target))setMore(false);};
+ document.addEventListener('pointerdown',closeOutside,true);
+ document.addEventListener('click',closeOutside,true);
+ const phone=matchMedia('(max-width:740px)');
+ phone.addEventListener('change',()=>{if(!phone.matches)setMore(false);});
+}
 all('[data-demo-view]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.demoView)));
 all('[data-mode]').forEach(b=>b.addEventListener('click',()=>kind(b.dataset.mode)));
 scan.addEventListener('click',async()=>{
