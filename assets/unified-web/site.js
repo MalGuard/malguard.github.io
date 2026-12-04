@@ -15,6 +15,12 @@ b?.addEventListener('click',()=>{const paused=t.dataset.paused!=='true';t.datase
 (()=>{
 const panel=document.querySelector('#product-demo');
 if(!panel)return;
+// Keep the fixed report launcher from covering demo controls on small screens.
+// The same Report a concern link stays available in site navigation.
+if('IntersectionObserver' in window){
+ const viewport=new IntersectionObserver(([entry])=>panel.toggleAttribute('data-demo-in-view',entry.isIntersecting),{threshold:.12});
+ viewport.observe(panel);
+}
 const get=s=>panel.querySelector(s), all=s=>[...panel.querySelectorAll(s)];
 const home=get('[data-demo-home]'), pane=get('[data-demo-pane]'), title=get('[data-demo-title]'), description=get('[data-demo-description]'), content=get('[data-demo-content]'), feedback=get('[data-demo-feedback]'), result=get('[data-result]'), status=get('[data-status]'), sample=get('[data-sample]'), scan=get('[data-scan]');
 const linkResult=get('[data-link-result]'), linkChecks=get('[data-link-checks]'), checkScope=get('[data-check-scope]');

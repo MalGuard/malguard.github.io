@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {chromium,launchOptions} from './browser-runtime.mjs';
+const origin=new URL(process.argv[2]||'https://127.0.0.1:8462').origin;
+const browser=await chromium.launch(launchOptions('chromium'));
+const outcomes=[];
+try{
+ const cases=[[320,740,'light',true],[390,840,'dark',false],[430,870,'light',true],[768,980,'dark',true],[1024,880,'light',true],[1440,940,'dark',true]];
+ await Promise.all(cases.map(async([width,height,theme,reduce])=>{
+  const c=await browser.newContext({viewport:{width,height},ignoreHTTPSErrors:true,reducedMotion:reduce?'reduce':'no-preference',serviceWorkers:'block'});
+  await c.addInitScript(theme=>localStorage.setItem('malguard-theme',theme),theme);
+  await c.route('**/*',r=>new URL(r.request().url()).origin===origin&&r.request().method()==='GET'?r.continue():r.abort());
+  const p=await c.newPage();p.setDefaultTimeout(10500);
+  assert.equal((await p.goto(origin+'/',{waitUntil:'domcontentloaded'})).status(),200);
+  const demo=p.locator('#product-demo'), scan=demo.locator('[data-scan]');
+  await p.waitForFunction(()=>window.MalGuardLinkPreview&&document.documentElement.dataset.experienceReady==='true');
+  await p.evaluate(()=>document.fonts.ready);
+  const geometry=()=>demo.evaluate(box=>{
+   const f=box.getBoundingClientRect(), main=box.querySelector('.dashboard-main').getBoundingClientRect();
+   const bad=[...box.querySelectorAll('button,input,[data-result],.link-scope')].filter(e=>{
+    const r=e.getBoundingClientRect();
+    if(!r.width||!r.height||e.closest('[hidden]'))return false;
+    return r.left<f.left-1||r.right>f.right+1||r.top<f.top-1||r.bottom>f.bottom+1;
+   }).map(e=>[e.textContent.trim().slice(0,20),e.getBoundingClientRect().bottom,f.bottom]);
+   const touch=[...box.querySelectorAll('.demo-nav-btn,[data-mode],[data-scan],.demo-tools button')].map(e=>[e.textContent.trim(),e.getBoundingClientRect().height]).filter(([,h])=>h>0&&h<43);
+   return {bad,touch,width:f.width,height:f.height,mainWidth:main.width,horizontal:box.scrollWidth>f.width+1,document:document.documentElement.scrollWidth>innerWidth+1};
+  });
+  const clean=(g)=>{assert.deepEqual(g.bad,[],JSON.stringify({width,theme,g}));assert.deepEqual(g.touch,[],JSON.stringify({width,theme,g}));assert.ok(!g.horizontal&&!g.document,JSON.stringify({width,theme,g}));};
+  await demo.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  if(width<=1024){
+   await demo.locator('xpath=self::*[@data-demo-in-view]').waitFor();
+   await p.locator('#mg-report-launcher').waitFor({state:'attached'});
+   await p.locator('#mg-report-launcher').waitFor({state:'hidden'});
+  }
+  const idle=await geometry();clean(idle);assert.ok(idle.width<=Math.min(width,1081));assert.ok(idle.height<550,JSON.stringify({width,theme,idle}));
+  for(const mode of ['Link','File','AI Action','Agent']){
+   await demo.locator('[data-mode="'+mode+'"]').click();await scan.click();
+   await demo.locator('[data-scan-stage]').waitFor();
+   await p.waitForFunction(()=>document.querySelector('#product-demo').dataset.scanState==='complete');
+   const closed=await geometry();clean(closed);assert.ok(closed.height>=idle.height-3);
+   const expanded=demo.locator('[data-check-expand]');
+   assert.equal(await expanded.getAttribute('aria-expanded'),'false');
+   await expanded.click();assert.equal(await expanded.getAttribute('aria-expanded'),'true');
+   clean(await geometry());
+   assert.ok(await demo.locator('[data-link-checks] > li').count()>0);
+   await expanded.click();assert.equal(await expanded.getAttribute('aria-expanded'),'false');
+  }
+  for(const panel of ['agents','intelligence','reports','settings','notifications','profile','home']){
+   await demo.locator('[data-demo-view="'+panel+'"]').last().click();clean(await geometry());
+  }
+  outcomes.push({width,theme,idle:[Math.round(idle.width),Math.round(idle.height)],modes:4,views:7});
+  if(process.env.MG_DEMO_SHOTS&&width===390)await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-mobile.png',animations:'disabled'});
+  await c.close();
+ }));
+ console.log(JSON.stringify(outcomes));
+} finally {await browser.close()}
