@@ -5,6 +5,14 @@ const messages={
 export function errorMessage(failure,locale='en',{now=Date.now(),timeZone}={}){
  const m=messages[locale]||messages.en,code=failure?.error;
  let text=m[code]||(/_consent_required$/.test(code||'')?m.consent:m.request_failed);
+ if(code==='request_budget_exceeded'){
+  const {requiredTokens,remainingTokens}=failure.budget||{};
+  const valid=Number.isSafeInteger(requiredTokens)&&Number.isSafeInteger(remainingTokens)&&requiredTokens>remainingTokens&&remainingTokens>=0;
+  const n=new Intl.NumberFormat(locale==='fa'?'fa-IR':'en');
+  return locale==='fa'
+   ?'این درخواست در سهمیهٔ باقی‌مانده جا نمی‌شود. '+(valid?'حداقل '+n.format(requiredTokens)+' توکن لازم است؛ '+n.format(remainingTokens)+' تا باقی مانده. ':'')+'درخواست را کوتاه‌تر یا به چند بخش تقسیم کنید.'
+   :'This request does not fit your remaining allowance. '+(valid?'At least '+n.format(requiredTokens)+' tokens are needed; '+n.format(remainingTokens)+' remain. ':'')+'Shorten or split the request.';
+ }
  const limited=['all_providers_cooling_down','rate_limited','provider_rate_limited','provider_quota_exhausted','provider_billing_required'].includes(code);
  if(limited){
   const stamp=typeof failure?.retryAt==='string'?Date.parse(failure.retryAt):typeof failure?.resetAt==='string'?Date.parse(failure.resetAt):Number.isInteger(failure?.retryAfterSeconds)&&failure.retryAfterSeconds>0&&failure.retryAfterSeconds<=3600?now+failure.retryAfterSeconds*1000:NaN;
