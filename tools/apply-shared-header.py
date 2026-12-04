@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 import sys
 
-STYLE = '<link rel="stylesheet" href="/assets/unified-web/shared-header.css?v=2">'
+STYLE = '<link rel="stylesheet" href="/assets/unified-web/shared-header.css?v=3">'
 MAIN_JS = '<script defer src="/assets/unified-web/shared-header.js?v=1"></script>'
 HOME_JS = '<script defer src="/assets/unified-web/site.js"></script>'
 # These hand-authored headers are site navigation, not document titles.

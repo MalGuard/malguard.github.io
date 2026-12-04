@@ -32,6 +32,7 @@ try {
      assert.equal((await page.goto(origin+path,{waitUntil:'domcontentloaded'})).status(),200);
      const bar=page.locator('header[data-shared-header]');assert.equal(await bar.count(),1);
      const type=await bar.getAttribute('data-shared-header');
+     assert.ok(await bar.locator('.primary-live,.mg-primary-links').isHidden(),'links belong in the menu');
      const button=bar.locator(type==='legacy'?'#menuBtn':'.home-menu summary');
      const menu=bar.locator(type==='legacy'?'#navLinks':'.home-menu nav');
      const search=bar.locator(type==='legacy'?'#searchButton':'[data-site-search]');
@@ -55,6 +56,9 @@ try {
      if(routes.length<=12||['/download.html','/products.html','/ai-product.html','/scan-url.html','/game-scam-guard/learn/fa.html','/index.html','/workspace/index.html'].includes(path)){
       await button.click();await menu.waitFor();
       await menu.getByRole('link',{name:/Workspace/}).waitFor();
+      for(const path of ['/tools.html','/docs.html','/trust.html','/about.html'])
+       await menu.locator('a[href="'+path+'"]').first().waitFor();
+      await menu.getByRole('link',{name:'Sign in / Create account',exact:true}).waitFor();
       await page.keyboard.press('Escape');assert.ok(await menu.isHidden());assert.ok(await button.evaluate(e=>document.activeElement===e));
       await search.click();const input=page.locator(type==='legacy'?'#siteSearchInput':'#site-query');await input.fill('GTA');
       const results=page.locator(type==='legacy'?'#siteSearchResults button':'.search-links a:not([hidden])');
