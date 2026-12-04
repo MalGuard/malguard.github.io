@@ -54,7 +54,7 @@ try{
    assert.equal(await demo.locator('.demo-side-nav').isVisible(),false);
    assert.equal(await demo.locator('.demo-tools').isVisible(),false);
    assert.equal(await more.locator('nav').isVisible(),false);
-   assert.equal(await demo.locator('button:visible').count(),5);
+   assert.equal(await demo.locator('button:visible').count(),6);
    assert.ok((await summary.boundingBox()).height>=44);
    await summary.focus();await summary.press('Enter');assert.ok(await more.locator('nav').isVisible());
    for(const tool of await more.locator('nav button').all()){
