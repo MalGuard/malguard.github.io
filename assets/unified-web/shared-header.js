@@ -48,6 +48,24 @@ document.addEventListener('DOMContentLoaded', () => {
       dialog.close();
     }
   });
+  // A local optical highlight tracks a mouse, not touch or reduced-motion.
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    let lightFrame=0, pointer=null;
+    document.addEventListener('pointermove',event => {
+      const into=event.target.closest?.('button:not(.ticker-viewport),a.btn,a.button,[role="button"],header[data-shared-header]');
+      if(!into?.closest('main,header[data-shared-header]')||into.matches('.danger,.btn-danger,[data-variant="destructive"]'))return;
+      pointer={into,x:event.clientX,y:event.clientY};
+      if(lightFrame)return;
+      lightFrame=requestAnimationFrame(()=>{
+        lightFrame=0;
+        const {into,x,y}=pointer, r=into.getBoundingClientRect();
+        if(!r.width||!r.height)return;
+        const clamp=(n)=>Math.min(100,Math.max(0,Math.round(n)))+'%';
+        into.style.setProperty('--mg-liquid-x',clamp(100*(x-r.left)/r.width));
+        into.style.setProperty('--mg-liquid-y',clamp(100*(y-r.top)/r.height));
+      });
+    },{passive:true});
+  }
   let frame = 0;
   const sync = () => {
     frame = 0;

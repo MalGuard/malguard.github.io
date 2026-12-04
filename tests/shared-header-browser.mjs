@@ -45,6 +45,8 @@ try {
        overlapsSearch:Math.min(a.right,b.right)>Math.max(a.left,b.left)+1};
      });
      const stable={position:'static',inHeader:true,nextToSearch:true,overlapsSearch:false};
+     const finish=await bar.evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundImage,filter:s.backdropFilter};});
+     assert.ok(finish.background.includes('radial-gradient')&&finish.filter.includes('blur'),'header glass is visible');
      assert.deepEqual(await themeGeometry(),stable);
      for(const el of [button,search,bar.locator('#mgThemeToggle')]){
       const box=await el.boundingBox();assert.ok(box&&box.width>=40&&box.height>=40&&box.x>=-1&&box.x+box.width<=viewport.width+1,JSON.stringify(box));
