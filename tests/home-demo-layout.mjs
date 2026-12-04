@@ -44,6 +44,10 @@ try{
    assert.ok(await demo.locator('.demo-side-nav').getByRole('button',{name,exact:true}).isVisible());
   assert.ok(await demo.evaluate(e=>getComputedStyle(e).backdropFilter.includes('blur')));
   if(width<=740) {
+   const frame=await demo.boundingBox();
+   assert.ok(frame.x>=18&&width-frame.x-frame.width>=18,JSON.stringify({width,frame}));
+   const {w,h}=await demo.locator('.demo-nav-btn').first().evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height};});
+   assert.ok(w>=44&&h>=44,JSON.stringify({width,w,h}));
    const finish=await demo.evaluate(e=>({texture:getComputedStyle(e,'::before').backgroundImage,active:getComputedStyle(e.querySelector('.demo-nav-btn[aria-current="true"]')).backgroundImage,other:getComputedStyle(e.querySelector('.demo-nav-btn[aria-current="false"]')).backgroundImage}));
    assert.ok(finish.texture.includes('radial-gradient')&&!finish.texture.includes('repeating-linear-gradient'));
    assert.ok(finish.active.includes('linear-gradient'));assert.equal(finish.other,'none');
