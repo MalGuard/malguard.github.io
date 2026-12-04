@@ -10,3 +10,173 @@
 
 .release-anchor{position:absolute;scroll-margin-top:100px}#scanner{position:relative}.release-input-row #downloadPassword{letter-spacing:.04em}#downloadForm .btn{white-space:normal;text-align:center}#downloadBytes{font-size:12px;font-variant-numeric:tabular-nums}#cancelDownload[hidden]{display:none}
 @media(max-width:400px){html[dir=rtl] .release-specs{grid-template-columns:1fr;gap:5px}html[dir=rtl] .release-specs dd{margin-bottom:12px}}
+
+/* Release presentation only. The native progress value is supplied by the
+   existing verified transfer; visual states mirror the existing renderer. */
+.download-page #scanner .download-console {
+  --dl-edge:var(--site-border,var(--line));
+  --dl-surface:var(--site-surface);
+  --dl-panel:var(--site-panel);
+  --dl-text:var(--site-text);
+  --dl-muted:var(--site-muted);
+  --dl-action:var(--site-action,#991832);
+  --dl-on-action:var(--site-action-ink,#fff);
+  display:grid;gap:.85rem;min-inline-size:0;
+  margin-block:clamp(1.05rem,3vw,1.7rem);
+  padding:clamp(.8rem,2.1vw,1.35rem);
+  border:1px solid var(--dl-edge);border-radius:1.15rem;
+  background:linear-gradient(145deg,var(--dl-panel),var(--dl-surface));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--dl-edge) 38%,transparent);
+}
+.download-page #scanner .download-console-actions {
+  display:flex;flex-wrap:wrap;align-items:center;gap:.65rem .8rem;
+}
+.download-page #scanner #downloadForm {margin:0;min-inline-size:0;max-inline-size:100%}
+.download-page #scanner #downloadButton {
+  display:inline-flex;align-items:center;justify-content:center;gap:.65rem;
+  max-inline-size:100%;min-block-size:3.35rem;padding:.7rem 1.15rem;
+  font:inherit;font-weight:700!important;line-height:1.25;color:var(--dl-on-action)!important;cursor:pointer;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--dl-action) 89%,white),var(--dl-action) 76%)!important;
+  border:1px solid color-mix(in srgb,var(--dl-action) 76%,white)!important;
+  border-radius:.9rem!important;box-shadow:0 .45rem 1.2rem color-mix(in srgb,var(--dl-action) 24%,transparent)!important;
+  transition:transform 170ms ease,box-shadow 180ms ease,opacity 170ms ease;
+}
+.download-page #scanner #downloadButton:not(:disabled):hover {
+  transform:translateY(-2px);box-shadow:0 .65rem 1.4rem color-mix(in srgb,var(--dl-action) 32%,transparent)!important;
+}
+.download-page #scanner #downloadButton:not(:disabled):active {transform:translateY(0)}
+.download-page #scanner #downloadButton:focus-visible,
+.download-page #scanner #cancelDownload:focus-visible {outline:2px solid var(--dl-action);outline-offset:3px}
+.download-page #scanner #downloadButton:disabled {opacity:.68;cursor:not-allowed;box-shadow:none!important}
+.download-page #scanner .download-console-icon {flex:none;inline-size:1.1rem;block-size:1.1rem}
+.download-page #scanner #cancelDownload:not([hidden]) {
+  display:inline-flex;align-items:center;justify-content:center;min-block-size:2.75rem;
+  padding:.55rem .85rem;color:var(--dl-text);background:var(--dl-surface);border:1px solid var(--dl-edge);
+  border-radius:.78rem;font:inherit;cursor:pointer;
+}
+.download-page #scanner #downloadProgress:not([hidden]) {
+  appearance:none;display:block;direction:ltr;inline-size:100%;block-size:.43rem;margin:0;
+  overflow:hidden;border:0;border-radius:99px;background:var(--dl-surface);accent-color:var(--dl-action);
+}
+.download-page #scanner #downloadProgress[hidden],
+.download-page #scanner #cancelDownload[hidden] {display:none!important}
+.download-page #scanner #downloadProgress::-webkit-progress-bar {background:var(--dl-surface);border-radius:99px}
+.download-page #scanner #downloadProgress::-webkit-progress-value {
+  background:linear-gradient(90deg,var(--dl-action),color-mix(in srgb,var(--dl-action) 65%,white));
+  border-radius:99px;transition:width 150ms ease-out;
+}
+.download-page #scanner #downloadProgress::-moz-progress-bar {background:var(--dl-action);border-radius:99px}
+.download-page #scanner .download-console-meta {display:grid;min-inline-size:0;gap:.2rem}
+.download-page #scanner :is(#downloadStatus,#downloadBytes,#downloadHelp) {
+  min-block-size:0;max-inline-size:100%;margin:0;color:var(--dl-muted);
+  font-size:.84rem;line-height:1.55;overflow-wrap:anywhere;
+}
+.download-page #scanner #downloadStatus {display:flex;align-items:baseline;gap:.53rem;color:var(--dl-text);font-weight:620}
+.download-page #scanner #downloadStatus::before {
+  content:"";flex:0 0 .42rem;block-size:.42rem;border-radius:100%;
+  background:var(--dl-action);opacity:.74;transform:translateY(-.06rem);
+}
+.download-page #scanner #downloadStatus[data-error="true"] {color:var(--dl-text);font-weight:720}
+.download-page #scanner #downloadStatus[data-error="true"]::before {background:#ae294d;opacity:1}
+.download-page #scanner #downloadBytes:empty {display:none}
+.download-page #scanner #downloadBytes {padding-inline-start:.95rem;font-variant-numeric:tabular-nums}
+.download-page #scanner .download-console:is([data-phase="loading"],[data-phase="receiving"],[data-phase="verifying"]) #downloadStatus::before {
+  animation:mg-download-activity 1050ms ease-in-out infinite alternate;
+}
+@keyframes mg-download-activity {from{opacity:.42;scale:.85}to{opacity:1;scale:1.14}}
+@media(max-width:520px) {
+  .download-page #scanner #downloadForm,.download-page #scanner #downloadButton {inline-size:100%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .download-page #scanner .download-console *, .download-page #scanner .download-console *::before {animation:none!important;transition:none!important}
+  .download-page #scanner #downloadButton:not(:disabled):hover {transform:none}
+  .download-page #scanner #downloadProgress::-webkit-progress-value {transition:none}
+}
+
+.download-page #scanner :is(.release-specs dt,.release-card li) {color:var(--site-muted)!important}
+
+/* Download-only finish: preserve status semantics, remove legacy cyan. */
+html[data-theme] body.download-page #navbar :is(a,button,summary) {
+  color:var(--site-text)!important;
+}
+html[data-theme] body.download-page #navbar :is(a,button,summary):where(:hover,:focus-visible) {
+  color:var(--site-action)!important;
+}
+body.download-page main :is(.release-card,.release-section) :is(a:not(.btn),summary) {
+  color:var(--site-text)!important;text-decoration-color:var(--site-action)!important;
+}
+body.download-page #scanner .download-build-details {
+  border-block-start:1px solid var(--site-border);
+  padding-block:.8rem;margin-block:.1rem .75rem;
+}
+body.download-page #scanner .download-build-details summary {
+  display:flex;align-items:center;justify-content:space-between;gap:.45rem;
+  inline-size:100%;min-block-size:2.55rem;font-size:.88rem;font-weight:650;
+  padding:.35rem .65rem;border-radius:.65rem;list-style:none;cursor:pointer;
+}
+body.download-page #scanner .download-build-details summary::-webkit-details-marker {display:none}
+body.download-page #scanner .download-build-details summary::after {
+  content:"";inline-size:.45rem;block-size:.45rem;
+  border-inline-end:1.5px solid var(--site-action);border-block-end:1.5px solid var(--site-action);
+  transform:rotate(45deg);transition:transform 230ms cubic-bezier(.2,.8,.2,1);
+}
+body.download-page #scanner .download-build-details[open] summary::after {transform:rotate(225deg)}
+body.download-page #scanner .download-build-details summary:hover {background:var(--site-panel)}
+body.download-page #scanner .download-build-details .release-specs {margin:.75rem .65rem 0}
+body.download-page #updates #buildInput {
+  min-block-size:3rem;padding:.65rem .85rem;
+  background:var(--site-surface)!important;color:var(--site-text)!important;
+  border:1px solid var(--site-border)!important;border-radius:.75rem;
+}
+body.download-page #updates :is(label,#buildCheckStatus) {color:var(--site-text)!important}
+body.download-page #updates #buildCheckForm .btn {
+  background:var(--site-panel)!important;color:var(--site-text)!important;
+  border:1px solid var(--site-border)!important;border-radius:.75rem;
+}
+body.download-page :is(#buildInput,.download-build-details summary,#buildCheckForm .btn):focus-visible {
+  outline:2px solid var(--site-action)!important;outline-offset:3px;
+}
+body.download-page #scanner #downloadButton {position:relative;overflow:hidden;isolation:isolate}
+body.download-page #scanner #downloadButton::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(108deg,transparent 30%,rgba(255,255,255,.26) 49%,transparent 68%);
+  transform:translateX(-115%);opacity:0;
+}
+body.download-page #scanner #downloadButton:not(:disabled):hover,
+body.download-page #scanner #downloadButton:not(:disabled):focus-visible {
+  transform:translateY(-3px);box-shadow:0 .8rem 1.65rem color-mix(in srgb,var(--dl-action) 38%,transparent)!important;
+}
+body.download-page #scanner #downloadButton:not(:disabled):active {transform:translateY(0) scale(.98)}
+body.download-page #scanner #downloadButton:not(:disabled):is(:hover,:focus-visible)::after {
+  animation:mg-download-sheen .62s cubic-bezier(.23,.71,.31,1) both;
+}
+body.download-page #scanner .download-console-icon {transition:transform .28s cubic-bezier(.18,.85,.32,1.35)}
+body.download-page #scanner #downloadButton:not(:disabled):is(:hover,:focus-visible) .download-console-icon {transform:translateY(2px)}
+body.download-page #scanner #downloadProgress:not([hidden]) {block-size:.58rem}
+body.download-page #scanner #downloadProgress::-webkit-progress-value {
+  background:linear-gradient(95deg,var(--dl-action),color-mix(in srgb,var(--dl-action) 61%,white),var(--dl-action));
+  transition:width .25s cubic-bezier(.25,.55,.3,1);
+}
+body.download-page #scanner .download-console:is([data-phase="receiving"],[data-phase="verifying"]) {
+  border-color:color-mix(in srgb,var(--dl-edge) 44%,var(--dl-action));
+}
+body.download-page #scanner .download-console[data-phase="verifying"] #downloadProgress::-webkit-progress-value {
+  background-size:200% 100%;animation:mg-download-verify 1.4s ease-in-out infinite alternate;
+}
+@keyframes mg-download-sheen {0%{opacity:0;transform:translateX(-115%)}20%{opacity:1}100%{opacity:0;transform:translateX(115%)}}
+@keyframes mg-download-verify {from{background-position:0 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce) {
+  body.download-page #scanner .download-build-details summary::after,
+  body.download-page #scanner #downloadButton::after,
+  body.download-page #scanner #downloadProgress::-webkit-progress-value {transition:none!important;animation:none!important}
+  body.download-page #scanner #downloadButton:not(:disabled):is(:hover,:focus-visible,:active),
+  body.download-page #scanner #downloadButton:not(:disabled):is(:hover,:focus-visible) .download-console-icon {transform:none}
+}
+
+body.download-page .release-tags span {
+ color:var(--site-text)!important;border-color:var(--site-border)!important;
+ background:var(--site-panel)!important;
+}
+body.download-page main .release-section :is(pre,details) {
+ border-color:var(--site-border)!important;
+}

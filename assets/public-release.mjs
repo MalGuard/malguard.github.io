@@ -8,6 +8,7 @@ const words = {
 let release=null, history=[], state='loading', buildState=null, busy=false, received=0, controller=null, cancelRequested=false;
 function render() {
  const locale=language();
+ element('downloadConsole').dataset.phase=state;
  element('downloadStatus').textContent=words[locale][state];
  element('downloadStatus').dataset.error=String(['denied','retry','failed','unavailable'].includes(state));
  element('downloadBytes').textContent=busy && release ? new Intl.NumberFormat(locale==='fa'?'fa-IR':'en-US').format(received)+' / '+new Intl.NumberFormat(locale==='fa'?'fa-IR':'en-US').format(release.size)+(locale==='fa'?' بایت':' bytes') : '';
