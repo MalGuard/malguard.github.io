@@ -5,12 +5,13 @@ const browser=await chromium.launch(launchOptions('chromium'));
 const outcomes=[];
 try{
  const cases=[[320,740,'light',true],[390,840,'dark',false],[430,870,'light',true],[768,1024,'dark',true],[834,1194,'light',true],[1024,768,'dark',true],[1194,834,'light',true],[1024,880,'light',true],[1440,940,'dark',true]];
- for(let offset=0;offset<cases.length;offset+=3) await Promise.all(cases.slice(offset,offset+3).map(async([width,height,theme,reduce])=>{
+ for(let offset=0;offset<cases.length;offset+=1) await Promise.all(cases.slice(offset,offset+1).map(async([width,height,theme,reduce])=>{
+  // Serial runs avoid competing for software-composited frames while controls settle in CI.
   const tablet=width>=741&&width<=1366;
   const c=await browser.newContext({viewport:{width,height},hasTouch:width<=740||tablet,ignoreHTTPSErrors:true,reducedMotion:reduce?'reduce':'no-preference',serviceWorkers:'block'});
   await c.addInitScript(theme=>localStorage.setItem('malguard-theme',theme),theme);
   await c.route('**/*',r=>new URL(r.request().url()).origin===origin&&r.request().method()==='GET'?r.continue():r.abort());
-  const p=await c.newPage();p.setDefaultTimeout(15000);
+  const p=await c.newPage();p.setDefaultTimeout(30000);
   assert.equal((await p.goto(origin+'/',{waitUntil:'domcontentloaded'})).status(),200);
   const demo=p.locator('#product-demo'), scan=demo.locator('[data-scan]');
   await p.waitForFunction(()=>window.MalGuardLinkPreview&&document.documentElement.dataset.experienceReady==='true');
@@ -102,6 +103,7 @@ try{
      await demo.screenshot({path:process.env.MG_DEMO_SHOTS+'/demo-result.png',animations:'disabled'});
    }
   }
+  console.log('Checking demo views',width,theme);
   for(const panel of ['agents','intelligence','reports','settings','notifications','profile','home']){
    if(width<=740){
     if(panel==='home')await demo.locator('.demo-phone-back').click();
