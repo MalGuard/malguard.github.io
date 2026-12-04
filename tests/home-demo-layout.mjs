@@ -56,6 +56,14 @@ try{
    assert.equal(await more.locator('nav').isVisible(),false);
    assert.equal(await demo.locator('button:visible').count(),6);
    assert.ok((await summary.boundingBox()).height>=44);
+   const moreChrome=()=>summary.evaluate(el=>{
+    const css=getComputedStyle(el);
+    return [css.backgroundColor,css.backgroundImage,css.borderTopWidth,css.boxShadow];
+   });
+   const noChrome=['rgba(0, 0, 0, 0)','none','0px','none'];
+   assert.deepEqual(await moreChrome(),noChrome);
+   await summary.focus();assert.deepEqual(await moreChrome(),noChrome);
+   assert.equal(await summary.evaluate(el=>getComputedStyle(el).textDecorationLine),'underline');
    await summary.focus();await summary.press('Enter');assert.ok(await more.locator('nav').isVisible());
    for(const tool of await more.locator('nav button').all()){
     const b=await tool.boundingBox(); assert.ok(b.height>=44&&b.width>=44);
@@ -63,6 +71,7 @@ try{
    await summary.press('Escape');assert.equal(await more.locator('nav').isVisible(),false);
    assert.ok(await summary.evaluate(el=>document.activeElement===el));
    await summary.tap();assert.equal(await summary.getAttribute('aria-expanded'),'true');
+   assert.deepEqual(await moreChrome(),noChrome);
    await summary.tap();assert.equal(await summary.getAttribute('aria-expanded'),'false');
    assert.equal(await more.locator('nav').isVisible(),false);
    await summary.tap();await demo.locator('.demo-phone-label').tap();

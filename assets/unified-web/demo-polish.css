@@ -416,8 +416,22 @@
   color:var(--ink);font:inherit;font-weight:650;font-size:.8125rem;border:1px solid transparent;
   cursor:pointer;list-style:none;background:transparent;border-radius:12px;
  }
- .home-reference #product-demo .demo-phone-more .demo-more-toggle{display:flex}
- .home-reference #product-demo .demo-phone-more .demo-more-toggle svg{width:13px;height:13px;stroke-width:1.5}
+ /* The label is intentionally not a glass button. Keep its full touch area. */
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo .demo-more-toggle,
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle{
+  display:flex;gap:6px;min-width:44px;min-height:44px;padding-inline:8px;
+  color:var(--ink)!important;background:none!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;font-weight:650;letter-spacing:.015em;
+  text-underline-offset:.25em;touch-action:manipulation;
+ }
+ html[data-theme] body.home-reference #product-demo#product-demo#product-demo .demo-more-toggle:focus-visible,
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle:focus-visible{
+  outline:none!important;text-decoration:underline;text-decoration-thickness:2px;
+ }
+ @media(hover:hover){
+  .home-reference #product-demo .demo-more-toggle:hover{text-decoration:underline}
+ }
+ .home-reference #product-demo .demo-phone-more .demo-more-toggle svg{width:12px;height:12px;stroke-width:1.65;opacity:.76}
  .home-reference #product-demo .demo-more-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
  .home-reference #product-demo .demo-phone-more nav{
   position:absolute;inset-block-start:100%;inset-inline-end:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
