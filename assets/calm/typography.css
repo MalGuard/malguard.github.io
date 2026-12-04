@@ -1,0 +1,78 @@
+/* Type and spacing for public MalGuard views; no copy or component behavior. */
+:root {
+ --site-type-ready:1;
+ --site-title-tracking:-.042em;
+ --site-heading-tracking:-.025em;
+ --site-copy-leading:1.65;
+ --site-copy-measure:68ch;
+ --site-space-1:clamp(7px,1vw,12px);
+ --site-space-2:clamp(14px,2vw,24px);
+ --site-space-3:clamp(24px,3.8vw,56px);
+ --site-space-4:clamp(44px,6.2vw,96px);
+}
+
+/* Heading rhythm across editorial pages; decorative counters and code retain
+   their existing type. Titles balance by word, not by inserting breaks. */
+html:not(#_):not(#_) body main :is(h1,h2,h3) {text-wrap:balance}
+html:not(#_):not(#_) body:not(.mg-pro) main h1 {letter-spacing:var(--site-title-tracking)!important}
+html:not(#_):not(#_) body:not(.mg-pro) main :is(h2,h3) {letter-spacing:var(--site-heading-tracking)!important}
+html:not(#_):not(#_) body main :is(.lede,.section-lead,.hero-description,.live-section-summary) {
+ line-height:var(--site-copy-leading)!important;
+ max-inline-size:var(--site-copy-measure);
+ text-wrap:pretty;
+}
+html:not(#_):not(#_) body main :is(.prose,.article,.secure-story,.secure-panel) :is(p,li) {
+ max-inline-size:var(--site-copy-measure);
+ line-height:var(--site-copy-leading)!important;
+}
+html:not(#_):not(#_) body main :is(.prose,.article,.secure-story) :is(p,ul,ol)+:is(p,ul,ol) {margin-block-start:var(--site-space-1)}
+html:not(#_):not(#_) body main :is(.prose,.article,.secure-story) :is(h2,h3)+:is(p,ul,ol) {margin-block-start:var(--site-space-1)}
+
+/* Persian must not inherit Latin tracking or Latin line density. */
+html:lang(fa):not(#_):not(#_):not(#_) body :is(main,dialog,.modal) :is(h1,h2,h3,h4,label,p,li,button),
+html[dir=rtl]:not(#_):not(#_):not(#_) body :is(main,dialog,.modal) :is(h1,h2,h3,h4,label,p,li,button) {
+ letter-spacing:normal!important;
+}
+html:lang(fa):not(#_):not(#_) body :is(main,dialog,.modal) :is(h1,h2,h3),
+html[dir=rtl]:not(#_):not(#_) body :is(main,dialog,.modal) :is(h1,h2,h3) {line-height:1.38!important}
+html:lang(fa):not(#_):not(#_) body :is(main,dialog,.modal) :is(p,li,.lede,.hero-description),
+html[dir=rtl]:not(#_):not(#_) body :is(main,dialog,.modal) :is(p,li,.lede,.hero-description) {line-height:1.9!important}
+
+/* Preserve the approved hero composition. Refine the reading rhythm and
+   tighten the oversized gaps on narrow screens. */
+html .home-reference main .home-intro h1 {line-height:1.06!important}
+html .home-reference main .home-intro h2 {margin-block-start:var(--site-space-1);line-height:1.16}
+html .home-reference main .home-intro .lede {margin-block-start:var(--site-space-2)}
+html .home-reference main .home-intro .ctas {margin-block:var(--site-space-2) var(--site-space-3)}
+html .home-reference main :is(.home-brief,.home-toolkit,.home-method) {--content-space:var(--site-space-4)}
+html .preview-site main :is(.interior-preview,.mg-workspace)>h1 {
+ font-size:clamp(34px,6vw,72px);line-height:1.09;margin-block:0 var(--site-space-2);
+}
+html .preview-site main .interior-preview .ctas {margin-block:0 var(--site-space-2)}
+html .preview-site main .source-article section + section {margin-block-start:var(--site-space-3)}
+html .preview-site main .source-article :is(h2,h3) {line-height:1.23;margin-block:1.15em .42em}
+
+/* Form typography stays readable without increasing field heights or changing
+   validation, keyboard order, inline controls, or translated strings. */
+html[data-theme] .g-app :is(.g-scan-form,.account-modal) label {
+ font-size:14px!important;font-weight:550;line-height:1.4;
+}
+html[data-theme] .g-app :is(.g-url-field input,.account-modal input) {font-size:16px!important;line-height:1.5}
+html[data-theme] .g-app .g-intro h1 {font-size:clamp(23px,3.1vw,32px);line-height:1.15}
+html[data-theme] .g-app .g-intro p {line-height:1.6}
+html[data-theme] .g-app :is(.g-intro,.scan-tabs) {margin-block-end:var(--site-space-2)}
+html[data-theme] .g-app .g-scan-form label {display:block;margin-block-end:var(--site-space-1)}
+html[data-theme] .g-app .g-url-row>.primary-button {min-height:44px}
+html[dir=rtl] .g-app :is(.g-nav,.scan-tabs) button {letter-spacing:normal!important}
+
+@media(max-width:430px) {
+ html .preview-site main .source-article :is(h2,h3) {overflow-wrap:break-word}
+ html[data-theme] .g-app .g-nav button {line-height:1.3}
+}
+
+/* A narrow nav needs two rows rather than hiding half the wordmark. */
+@media(max-width:440px) {
+ html body.preview-site #navbar.home-nav {display:grid;grid-template-columns:1fr;justify-items:stretch}
+ html body.preview-site #navbar.home-nav>.brand {justify-self:center}
+ html body.preview-site #navbar.home-nav .home-actions {justify-content:center;flex-wrap:wrap}
+}

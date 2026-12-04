@@ -20,7 +20,7 @@ try {
    const result=await page.evaluate(()=>{
     const h=document.querySelector('main h1')||document.querySelector('main h2');
     const body=document.body,doc=document.documentElement;
-    return {shared:body.classList.contains('mg-precision-shared'),
+    return {shared:body.matches('.mg-precision-shared,.preview-site'),
       bg:getComputedStyle(body).backgroundColor,
       background:getComputedStyle(body).backgroundImage,
       heading:h?getComputedStyle(h).fontFamily:'',
@@ -30,9 +30,9 @@ try {
     };
    });
    assert.equal(result.shared,true,'Design opt-in missing on '+route);
-   assert.ok(['rgb(0, 0, 0)','rgb(250, 249, 245)'].includes(result.bg),'Calm neutral palette missing on '+route+': '+result.bg);
+   assert.ok(['rgb(16, 13, 16)','rgb(250, 242, 242)'].includes(result.bg),'Shared MalGuard palette missing on '+route+': '+result.bg);
    assert.equal(result.background,'none','Calm page must not paint a busy background on '+route);
-   assert.match(result.heading,/^ui-sans-serif|Vazirmatn/i,'Heading must use the shared calm type stack on '+route);
+   assert.match(result.heading,/^(ui-sans-serif|system-ui)|Vazirmatn/i,'Heading must use the shared calm type stack on '+route);
    assert.equal(result.overflow,false,'Horizontal overflow on '+route+' @'+width);
    assert.equal(result.typed,0,'Reduced motion must show all text on '+route);
    assert.ok(await page.locator('main h1').count(),'Semantic heading missing on '+route);

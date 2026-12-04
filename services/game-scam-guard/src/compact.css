@@ -49,3 +49,21 @@ html[data-theme=light] .g-app .report-card { color: #dce7f7; }
 .g-app { font-family: var(--site-font); }
 
 :root[data-theme=dark], :root[data-theme=dark] body, :root[data-theme=dark] #root { background: var(--site-canvas); }
+
+
+/* Shared chrome. Leave verdicts, threat evidence and provider colors alone. */
+html[data-theme] .g-app {color:var(--site-text)}
+html[data-theme] .g-app :is(.g-nav,.g-scan-card,.g-panel,.modal,.g-search,.g-url-field,.outline-button,.icon-button) {
+ background:var(--site-surface);border-color:var(--site-border);color:var(--site-text);
+}
+html[data-theme] .g-app :is(.g-scan-card,.g-panel,.modal) {box-shadow:var(--site-shadow)}
+html[data-theme] .g-app :is(.g-brand,.g-brand b,.g-panel h1,.g-panel h2,.g-intro h1,.modal h2,.modal label,.g-url-field input,.g-search input) {color:var(--site-text)}
+html[data-theme] .g-app :is(.g-brand b span,.g-intro p,.g-section-title p,.g-muted,.g-mode-note,.g-footer,.modal p,.g-url-field svg,.g-url-field input::placeholder) {color:var(--site-muted)}
+html[data-theme] .g-app .scan-tabs {background:var(--site-panel);border-color:var(--site-border)}
+html[data-theme] .g-app :is(.g-nav,.scan-tabs) button {color:var(--site-text)}
+html[data-theme] .g-app :is(.g-nav,.scan-tabs) button:is(.selected,:hover) {background:var(--site-selection);color:var(--site-text)}
+html[data-theme] .g-app .account-modal input {background:var(--site-canvas)!important;color:var(--site-text)!important;border-color:var(--site-border)!important;color-scheme:inherit}
+html[data-theme] .g-app :is(:focus-visible,.g-url-field:focus-within,.g-search:focus-within) {outline-color:var(--site-accent)}
+html[data-theme] .g-app .primary-button {background:var(--site-action);color:var(--site-action-ink);border-color:var(--site-action)}
+html[data-theme] .g-app .primary-button:hover:not(:disabled) {background:var(--site-action-hover)}
+html[data-theme] .g-app .scan-tabs button.selected::after {background:var(--site-accent)}

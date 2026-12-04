@@ -19,7 +19,7 @@ html:root body.mg-pro{
 html[dir=rtl]:root body.mg-pro{font-family:"Vazirmatn",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
 /* Flat neutral page: no galaxy, stars or gradients */
 html:root:has(body.mg-pro){background:var(--s-bg,#0e0e0f)!important}
-html.theme-light:root:has(body.mg-pro),html[data-theme=light]:root:has(body.mg-pro){background:#faf9f5!important}
+html.theme-light:root:has(body.mg-pro),html[data-theme=light]:root:has(body.mg-pro){background:var(--site-canvas)!important}
 html:root body.mg-deep-space.mg-deep-space.mg-deep-space.mg-deep-space.mg-pro.mg-ai-v2,
 html.theme-light:root body.mg-deep-space.mg-deep-space.mg-deep-space.mg-deep-space.mg-pro.mg-ai-v2,
 html[data-theme=light]:root body.mg-deep-space.mg-deep-space.mg-deep-space.mg-deep-space.mg-pro.mg-ai-v2{background:var(--s-bg)!important;background-image:none!important;color:var(--s-text)!important}
@@ -240,7 +240,7 @@ html:root body.mg-pro .composer-shell.pro-compact .pro-in-composer{margin-inline
 html:root body.mg-pro{--s-side:#0a0a0b;--s-surface:#111112;--s-raised:#18181a;--s-border:rgba(255,255,255,.1);--s-user:#1c1c1f;--s-accent:#fff;--s-accent-ink:#000}
 html.theme-light:root body.mg-pro,html[data-theme=light]:root body.mg-pro{--s-bg:var(--site-canvas,#faf9f5);--s-side:#f3f1ea;--s-surface:#fff;--s-raised:#fff;--s-border:rgba(20,20,19,.12);--s-user:#efece3;--s-accent:#141413;--s-accent-ink:#faf9f5}
 html:root:has(body.mg-pro){background:var(--site-canvas,#000)!important}
-html.theme-light:root:has(body.mg-pro),html[data-theme=light]:root:has(body.mg-pro){background:#faf9f5!important}
+html.theme-light:root:has(body.mg-pro),html[data-theme=light]:root:has(body.mg-pro){background:var(--site-canvas)!important}
 /* Welcome: logo mark + large centered greeting */
 html:root body.mg-pro:not([data-mode=build]):not(:has(.conversation:not(:empty))) .intro{display:flex!important;flex-direction:column;align-items:center;text-align:center}
 html:root body.mg-pro .intro::before{content:"";display:block;width:44px;height:44px;margin:0 auto 18px;background:url(/assets/fusion/assets/malguard-logo.svg) center/contain no-repeat;opacity:.96}
@@ -364,3 +364,19 @@ html:root body dialog.mg-account-block[aria-labelledby] .mg-block-secondary{marg
 @media(max-height:520px){
  html:root body dialog:is(.ai-account,.mg-account-block)[aria-labelledby]{padding:18px 22px!important}
 }
+
+/* Shared brand colors, without overriding semantic result or quota states. */
+html:root body.mg-pro,
+html.theme-light:root body.mg-pro,
+html[data-theme=light]:root body.mg-pro {
+ --s-side:var(--site-surface);
+ --s-surface:var(--site-surface);
+ --s-raised:var(--site-panel);
+ --s-hover:var(--site-glow);
+ --s-border:color-mix(in srgb,var(--site-border) 52%,transparent);
+ --s-user:var(--site-panel);
+ --s-accent:var(--site-action);
+ --s-accent-ink:var(--site-action-ink);
+ --s-shadow:var(--site-shadow);
+}
+html:root body.mg-pro :is(.composer-shell, dialog:not(.mg-usage-dialog)) {box-shadow:var(--site-shadow)!important}

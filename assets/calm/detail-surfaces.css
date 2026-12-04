@@ -1,0 +1,90 @@
+/* Public editorial cards, local tools and forms must use the same palette.
+   Do not apply a blanket filter: artwork, verdicts and native controls keep
+   their existing meaning. */
+:root {
+ --site-small-surface:#362331;
+ --site-field-bg:#211620;
+ --site-field-edge:#8a5a70;
+}
+:root[data-theme=light] {
+ --site-small-surface:#f4e3e9;
+ --site-field-bg:#fff7fa;
+ --site-field-edge:#aa6e84;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main
+:is(article.card,article.tool,.help-card,.source-card,.timeline>.step,.release-grid>.step,.gamescam-security-notice,.android-notice,#public-download-status,.analysis-trace,.result-panel,.limits-panel,.secure-panel),
+html[data-theme]:not(#_):not(#_):not(#_) body main .step:is(.timeline>*,.steps>*),
+html[data-theme]:not(#_):not(#_):not(#_) body :is(.g-app .g-scan-card,.g-app .g-panel,.auth-required #entry-gate .entry-content) {
+ background-color:var(--site-card-bg)!important;
+ background-image:linear-gradient(145deg,var(--site-card-light),transparent 82%)!important;
+ border-color:var(--site-card-edge)!important;
+ box-shadow:var(--site-card-shadow)!important;
+ color:var(--site-text)!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main :is(.android-notice,.gamescam-security-notice) a {
+ color:var(--site-accent)!important;text-underline-offset:.18em;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body :is(.mg-theme-toggle,.web-theme-control .mg-theme-toggle) {
+ background-color:var(--site-small-surface)!important;border-color:var(--site-field-edge)!important;
+ color:var(--site-text)!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main
+:is(#urlInput,#hashFile,#buildInput,#android-version-code,#sample-select,#sample-name,#gta6-url-input,#radarSeverity,#radarSearch,#reportKind,#reportName,#reportEmail,#reportMessage,#workspace-link-input,#workspace-file),
+html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main #search,
+html[data-theme]:not(#_):not(#_):not(#_) body .g-app :is(.g-url-field,.g-search) {
+ background:var(--site-field-bg)!important;
+ color:var(--site-text)!important;
+ border-color:var(--site-field-edge)!important;
+ caret-color:var(--site-accent);
+ color-scheme:inherit;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main
+:is(#urlInput,#sample-name,#gta6-url-input,#radarSearch,#reportMessage,#workspace-link-input)::placeholder,
+html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main #search::placeholder {
+ color:var(--site-muted)!important;opacity:1;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main :is(#hashFile,#workspace-file)::file-selector-button {
+ border:1px solid var(--site-field-edge);
+ border-radius:8px;
+ background:var(--site-small-surface);
+ color:var(--site-text);
+ padding:.35em .6em;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main :is(.mg-card-hero .btn.primary,#reportSubmit,.gta6-center form button[type=submit]),
+html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main a.button {
+ background:var(--site-action)!important;
+ color:var(--site-action-ink)!important;
+ border-color:var(--site-action)!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main .mg-card-hero .btn.secondary {
+ background:#38242e!important;color:#fff4f7!important;border-color:#94687c!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main .mg-card-hero {
+ /* A fallback for unloaded artwork, not a tint over the photo. */
+ background-color:#211620!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main :is(#panel .panel-top) {
+ background:var(--site-small-surface)!important;color:var(--site-text)!important;
+}
+/* Standalone bilingual scanner guides and the note below the tools. */
+html[data-theme]:not(#_):not(#_):not(#_) body main:has(>section#evaluation)>section,
+html[data-theme]:not(#_):not(#_):not(#_) body main:has(#file-fingerprint) .notice:not([role=alert]),
+html[data-theme]:not(#_):not(#_):not(#_) body main .timeline .step {
+ background-color:var(--site-card-bg)!important;
+ background-image:linear-gradient(145deg,var(--site-card-light),transparent 82%)!important;
+ border-color:var(--site-card-edge)!important;
+ color:var(--site-text)!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body main .analysis-trace .panel-heading {
+ background-color:var(--site-small-surface)!important;
+}
+html[data-theme]:not(#_):not(#_):not(#_) body #navbar:is(.mg-context-header,.ai-product-header) {
+ background-color:color-mix(in srgb,var(--site-card-bg) 90%,transparent)!important;
+ border-color:color-mix(in srgb,var(--site-card-edge) 62%,transparent)!important;
+}
+@media (forced-colors:active) {
+ html[data-theme]:not(#_):not(#_):not(#_) body main
+ :is(article.card,article.tool,.help-card,.source-card,.timeline>.step,.release-grid>.step,.gamescam-security-notice,.android-notice,#public-download-status,.analysis-trace,.result-panel,.limits-panel,.secure-panel) {
+  background-image:none!important;box-shadow:none!important;border-color:CanvasText!important;
+ }
+}

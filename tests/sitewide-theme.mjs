@@ -19,7 +19,7 @@ for (const file of await pages('_site')) {
   const path = '/' + relative('_site',file);
   // Redirects have no interface. Code preview is a sandbox for user-authored output.
   if (path === '/code-preview/index.html' || /http-equiv=["']refresh/i.test(await readFile(file,'utf8'))) continue;
-  paths.push(path);
+  if (!process.env.PALETTE_ROUTE || path === process.env.PALETTE_ROUTE) paths.push(path);
 }
 const browser = await chromium.launch(launchOptions('chromium'));
 const failures = [];
@@ -48,9 +48,7 @@ try {
             await page.waitForFunction(([m,t])=>document.documentElement.dataset.themeMode===m &&
               document.documentElement.dataset.theme===t,[mode,theme]);
             const unified = ['/index.html','/products.html','/workspace/index.html'].includes(path);
-            const expectedCanvas = unified
-              ? (theme === 'light' ? (path === '/index.html' ? 'rgb(250, 242, 242)' : 'rgb(244, 238, 235)') : 'rgb(16, 13, 16)')
-              : (theme === 'light' ? 'rgb(250, 249, 245)' : 'rgb(0, 0, 0)');
+            const expectedCanvas = theme === 'light' ? 'rgb(250, 242, 242)' : 'rgb(16, 13, 16)';
             await page.waitForFunction(([expected,unified]) =>
               getComputedStyle(unified ? document.body : document.querySelector('#root') || document.documentElement).backgroundColor === expected,
               [expectedCanvas,unified]);

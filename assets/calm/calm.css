@@ -2,20 +2,20 @@
 /* MalGuard calm layer: one quiet system for the public site (matches /ai standard-ui).
    Presentation only. Loads last; `html:not(#_):not(#_)` lifts specificity over older layers. */
 html:not(#_):not(#_){
- --c-bg:var(--site-canvas,#000);--c-surface:var(--site-surface,#0c0c0d);--c-raised:#1b1b1d;--c-hover:rgba(255,255,255,.06);
- --c-border:rgba(255,255,255,.09);--c-border-strong:rgba(255,255,255,.16);
- --c-text:var(--site-text,#fff);--c-muted:var(--site-muted,#a0a0a5);--c-faint:#919196;--c-accent:#5b8cff;--c-ink:#0e0e0f;
- --c-shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.22);
+ --c-bg:var(--site-canvas,#000);--c-surface:var(--site-surface,#0c0c0d);--c-raised:var(--site-panel);--c-hover:var(--site-glow);
+ --c-border:color-mix(in srgb,var(--site-border) 55%,transparent);--c-border-strong:var(--site-border);
+ --c-text:var(--site-text,#fff);--c-muted:var(--site-muted,#a0a0a5);--c-faint:#919196;--c-accent:var(--site-accent);--c-ink:#0e0e0f;
+ --c-shadow:var(--site-shadow);
  --c-r-sm:8px;--c-r:12px;--c-r-lg:16px;--c-r-xl:20px;--c-ease:cubic-bezier(.2,0,0,1);--c-t:200ms;
  --c-sans:var(--site-font,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Vazirmatn",sans-serif);
  --c-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
  background:var(--c-bg)!important;color-scheme:dark;
 }
 html[data-theme=light]:not(#_):not(#_){
- --c-bg:var(--site-canvas,#faf9f5);--c-surface:var(--site-surface,#fff);--c-raised:#ffffff;--c-hover:rgba(31,30,29,.05);
- --c-border:rgba(31,30,29,.11);--c-border-strong:rgba(31,30,29,.2);
- --c-text:var(--site-text,#141413);--c-muted:var(--site-muted,#5f5c56);--c-faint:#6f6b64;--c-accent:#2f6bff;--c-ink:#faf9f5;
- --c-shadow:0 1px 2px rgba(31,30,29,.05),0 6px 20px rgba(31,30,29,.06);color-scheme:light;
+ --c-bg:var(--site-canvas,#faf9f5);--c-surface:var(--site-surface,#fff);--c-raised:var(--site-panel);--c-hover:var(--site-glow);
+ --c-border:color-mix(in srgb,var(--site-border) 46%,transparent);--c-border-strong:var(--site-border);
+ --c-text:var(--site-text,#141413);--c-muted:var(--site-muted,#5f5c56);--c-faint:#6f6b64;--c-accent:var(--site-accent);--c-ink:#faf9f5;
+ --c-shadow:var(--site-shadow);color-scheme:light;
 }
 html[dir=rtl]:not(#_):not(#_){--c-sans:var(--site-font,"Vazirmatn",system-ui,Tahoma,sans-serif)}
 
@@ -59,7 +59,7 @@ html:not(#_):not(#_) body:not(.mg-pro) .site-search{background:var(--c-surface)!
 html:not(#_):not(#_) body:not(.mg-pro) main :is(a,button):is(.button,.btn,[class*=btn-],[class*=-cta],.cta,.hero-primary,.hero-secondary){
  border-radius:var(--c-r)!important;font-weight:500!important;font-size:15px!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;background-image:none!important;
  transition:background-color var(--c-t) var(--c-ease),border-color var(--c-t) var(--c-ease),color var(--c-t) var(--c-ease),transform var(--c-t) var(--c-ease)!important}
-html:not(#_):not(#_) body:not(.mg-pro) main :is(a,button):is(.button.primary,.btn-primary,.primary-cta,.hero-primary,.button-primary){background:var(--c-text)!important;color:var(--c-ink)!important;border:1px solid var(--c-text)!important}
+html:not(#_):not(#_) body:not(.mg-pro) main :is(a,button):is(.button.primary,.btn.primary,.btn-primary,.primary-cta,.hero-primary,.button-primary){background:var(--site-action)!important;color:var(--site-action-ink)!important;border:1px solid var(--site-action)!important}
 html:not(#_):not(#_) body:not(.mg-pro) main :is(a,button):is(.button.secondary,.btn-secondary,.secondary-cta,.hero-secondary,.button-secondary,.button.ghost){background:transparent!important;color:var(--c-text)!important;border:1px solid var(--c-border-strong)!important}
 html:not(#_):not(#_) body:not(.mg-pro) main :is(a,button):is(.button,.btn,.cta):hover{transform:translateY(-1px)}
 html:not(#_):not(#_) body:not(.mg-pro) :focus-visible{outline:2px solid var(--c-accent)!important;outline-offset:2px!important;box-shadow:none!important}
@@ -120,7 +120,7 @@ html:not(#_):not(#_) body:not(.mg-pro) :is(.gta-static-description,.gta-static-n
 html:not(#_):not(#_) body.ai-product-page header#navbar.ai-product-header{border-radius:999px!important;max-width:1100px;margin-inline:auto!important;margin-top:12px!important;width:calc(100% - 24px)!important;height:56px!important;padding-inline:20px 8px!important;box-sizing:border-box;border-color:var(--c-border)!important}
 html:not(#_):not(#_) body.ai-product-page header#navbar a:not(.mg-brand,.ai-product-header-cta){color:var(--c-muted)!important;font-size:14px!important}
 html:not(#_):not(#_) body.ai-product-page header#navbar .ai-product-header-cta{background:var(--c-text)!important;color:var(--c-ink)!important;border:0!important;border-radius:999px!important;font-size:13.5px!important;font-weight:500!important}
-html:not(#_):not(#_) body:not(.mg-pro) main a.ai-product-primary{background:var(--c-text)!important;color:var(--c-ink)!important;border:1px solid var(--c-text)!important;border-radius:var(--c-r)!important;box-shadow:none!important;font-weight:500!important}
+html:not(#_):not(#_) body:not(.mg-pro) main a.ai-product-primary{background:var(--site-action)!important;color:var(--site-action-ink)!important;border:1px solid var(--site-action)!important;border-radius:var(--c-r)!important;box-shadow:none!important;font-weight:500!important}
 html:not(#_):not(#_) body:not(.mg-pro) main :is(h1,h2) ~ p:not(.eyebrow,[class*=note],[class*=caption],[class*=limit],[class*=kicker]){font-size:max(15.5px,1em)!important;line-height:1.6!important}
 html:not(#_):not(#_) body:not(.mg-pro) main hr,html:not(#_):not(#_) body:not(.mg-pro) main [class*=divider],html:not(#_):not(#_) body:not(.mg-pro) main [class*=rule]{border-color:var(--c-border)!important;background-color:var(--c-border)!important}
 /* Long-form content pages (guides): calm sections + one link color */
@@ -221,12 +221,14 @@ html:not(#_):not(#_) #platforms .gamescam-security-notice {
   border-radius: var(--c-r);
 }
 html:not(#_):not(#_) .mg-card-hero--scam .scam-hero-actions .btn.primary {
-  color: #191919!important;
-  background: #fafafa!important;
+ color:var(--site-action-ink)!important;
+ background:var(--site-action)!important;
+ border-color:var(--site-action)!important;
 }
 html:not(#_):not(#_) .mg-card-hero--scam .scam-hero-actions .btn.secondary {
-  color: #f5f5f5!important;
-  background: #18191b!important;
+ color:#fff4f7!important;
+ background:#38242e!important;
+ border-color:#94687c!important;
 }
 
 /* Standalone help and onboarding pages use the public site's theme tokens. */
@@ -245,3 +247,12 @@ html:not(#_):not(#_) .theme-document a:not(.button) { color: var(--c-text)!impor
 @media (prefers-reduced-motion: reduce) {
   html:not(#_):not(#_) body:not(.mg-pro) main :is(article.product,article.mg-home-product,.ai-platform-card,.product-art img,.product-art video,.mg-home-product-art img,.mg-home-product-art video) { transition: none!important; transform: none!important; }
 }
+
+/* Menus must be opaque in both modes; match the home surface rather than blue. */
+html[data-theme]:not(#_):not(#_) body:not(.mg-pro) #navbar #navLinks:not([hidden]) {
+ background:var(--site-surface)!important;
+ border-color:var(--site-border)!important;
+ box-shadow:var(--site-shadow)!important;
+}
+html[data-theme]:not(#_):not(#_) body:not(.mg-pro) #navbar #navLinks:not([hidden]) :is(a,button){color:var(--site-text)!important}
+html[data-theme]:not(#_):not(#_) body:not(.mg-pro) #navbar #navLinks:not([hidden]) :is(a,button):is(:hover,:focus-visible,[aria-current=page]){background:var(--site-selection)!important}
