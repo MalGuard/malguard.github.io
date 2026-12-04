@@ -1,12 +1,7 @@
 import {suggestAvailableUsername} from '../assets/unique-username.mjs';
-// Reuse the existing first-party account API. No provider keys or credentials in storage.
-const PRODUCTION_HOSTS=['malguard.site','www.malguard.site','malguard.github.io'];
-const SESSION_KEY='malguard.ai.session.v1';
-const savedSession=()=>{try{const token=localStorage.getItem(SESSION_KEY);if(token)return token;}catch{}try{return sessionStorage.getItem(SESSION_KEY);}catch{return null;}};
+import {SESSION_KEY,ACCOUNT_HOSTS as PRODUCTION_HOSTS,accountApiBase,readSavedSession as savedSession,takeSessionCheck} from './session-entry.mjs?v=20261204-quiet';
+export {accountApiBase};
 const saveSession=token=>{let persisted=false;try{if(token){localStorage.setItem(SESSION_KEY,token);persisted=true;}else localStorage.removeItem(SESSION_KEY);}catch{}try{if(token&&!persisted)sessionStorage.setItem(SESSION_KEY,token);else sessionStorage.removeItem(SESSION_KEY);}catch{}};
-export function accountApiBase(hostname=globalThis.location?.hostname||''){
- return PRODUCTION_HOSTS.includes(hostname)?'https://game-scam-guard-connected.vercel.app':'';
-}
 export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
  let sessionToken=null,profile=null,dialog,controller,pendingSignup,resendTimer,expiryTimer,blockPane=null,blockedToken=null,appealTicket=null,polling=false,pollAfter=0,noticePane=null;
  const text=(en,fa)=>locale()==='fa'?fa:en;
@@ -14,9 +9,9 @@ export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
  const refresh=()=>{button.textContent=profile?.username||text('Sign in','ورود');button.ariaLabel=profile?text('Your MalGuard account','حساب مالگارد شما'):text('Sign in or create account','ورود یا ساخت حساب');};
  const discardSignup=()=>{clearTimeout(expiryTimer);if(pendingSignup)pendingSignup.password='';pendingSignup=undefined;};
  const close=()=>{controller?.abort();controller=undefined;clearInterval(resendTimer);discardSignup();if(dialog){const old=dialog;dialog=undefined;old.close();old.remove();}button.focus();};
- async function request(endpoint,body){
+ async function request(endpoint,body,responsePromise){
   if(!['status','start','verify','password','session','availability','appeal'].includes(endpoint))throw Error('invalid_endpoint');
-  const response=await fetch(`${accountApiBase()}/api/game-scam-guard/auth/${endpoint}`,{method:body?'POST':'GET',credentials:'omit',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)});
+  const response=await (responsePromise??fetch(`${accountApiBase()}/api/game-scam-guard/auth/${endpoint}`,{method:body?'POST':'GET',credentials:'omit',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller?AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)}));
   const raw=await response.text();if(raw.length>65536)throw Error('invalid_response');let data;try{data=JSON.parse(raw);}catch{throw Error('invalid_response');}
   if(!response.ok)throw Object.assign(Error(typeof data?.error==='string'?data.error:'account_failed'),{status:response.status,accountBlock:data?.accountBlock});return data;
  }
@@ -84,9 +79,10 @@ export function createAccount({button,locale=()=> 'en',onChange=()=>{}}){
  }
  async function restore(){
   const token=savedSession();if(!token)return false;
-  try{const p=await request('session',{sessionToken:token});if(typeof p.email!=='string'||p.email.length>254||typeof p.username!=='string'||p.username.length>80||!Number.isFinite(p.expiresAt))throw Error('invalid_profile');if(p.expiresAt<=Date.now())throw Error('expired_session');
+  try{const p=await request('session',{sessionToken:token},takeSessionCheck(token,accountApiBase()));if(savedSession()!==token)return false;if(typeof p.email!=='string'||p.email.length>254||typeof p.username!=='string'||p.username.length>80||!Number.isFinite(p.expiresAt))throw Error('invalid_profile');if(p.expiresAt<=Date.now())throw Error('expired_session');
    sessionToken=typeof p.sessionToken==='string'?p.sessionToken:token;saveSession(sessionToken);profile={email:p.email,username:p.username};refresh();onChange({...profile});showNotices(p.notices);return true;
   }catch(error){
+   if(savedSession()!==token)return false;
    if(error?.status===403&&error.message==='ACCOUNT_SUSPENDED'){blockedToken=token;showBlock(error.accountBlock);return false;}
    // A temporary outage must not erase an otherwise valid session. The server
    // explicitly rejects invalid/expired bearer tokens with 401.

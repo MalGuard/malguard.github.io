@@ -380,3 +380,8 @@ html[data-theme=light]:root body.mg-pro {
  --s-shadow:var(--site-shadow);
 }
 html:root body.mg-pro :is(.composer-shell, dialog:not(.mg-usage-dialog)) {box-shadow:var(--site-shadow)!important}
+
+.entry-session-status{display:none}
+.entry-gate[data-session-entry] .entry-session-status{display:block;color:var(--mg-muted,#78696e);line-height:1.55}
+.entry-gate[data-session-entry] :is(#entry-signin,#entry-signup,.entry-description){display:none!important}
+.entry-gate #entry-retry[hidden]{display:none!important}

@@ -30,7 +30,7 @@ function modelMark(icon){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('focusable','false');use.setAttribute('href','./model-brand-icons.svg?v=20261202#'+icon);svg.append(use);badge.append(svg);return badge;
 }
-export function createUsageView({locale,getUsage,refresh,hasSession,getModel,changeModel}){
+export function createUsageView({locale,getUsage,refresh,hasSession,getModel,changeModel,availableAlternatives=()=>[]}){
  const button=document.getElementById('usage-entry'),composer=document.getElementById('composer');
  const dialog=node('dialog',undefined,'mg-usage-dialog');dialog.setAttribute('aria-labelledby','mg-usage-title');document.body.append(dialog);
  const lock=node('section',undefined,'mg-quota-lock');lock.hidden=true;composer.after(lock);
@@ -40,6 +40,7 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
  const names={day:['Daily','روزانه'],week:['Weekly','هفتگی'],month:['Monthly','ماهانه'],model:['Model','مدل']};
  const title=k=>t(...(names[k]||names.model));
  const isTokenCount=n=>Number.isSafeInteger(n)&&n>=0;
+ const modelAtLimit=m=>fresh(m)&&((isTokenCount(m.usedTokens)&&isTokenCount(m.limitTokens)&&m.usedTokens>=m.limitTokens)||(isTokenCount(m.usedMessages)&&isTokenCount(m.limitMessages)&&m.usedMessages>=m.limitMessages));
  const valid=w=>w&&isTokenCount(w.usedTokens)&&(w.limitTokens===null||isTokenCount(w.limitTokens))&&Number.isFinite(Date.parse(w.resetAt));
  function windows(u){return [['day',u?.windows?.day],['week',u?.windows?.week],['month',u]].filter(([,w])=>valid(w))}
  // remainingTokens from the API also subtracts in-flight reservations.
@@ -63,7 +64,8 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
   const count=node('p',undefined,'mg-usage-count');count.append(node('strong',num(w.usedTokens)),document.createTextNode(' '+t('used / ','مصرف‌شده / ')+(unlimited?t('Unlimited','نامحدود'):num(w.limitTokens))));tile.append(count);
   const r=node('small',t('Resets: ','بازنشانی: ')+resetDate(w.resetAt),'mg-reset-pill');tile.append(r);
   if(limited){const c=node('b',clock(w.resetAt),'mg-reset-countdown');c.dataset.resetAt=w.resetAt;tile.append(c)}
-  else if(fresh(w)&&remaining(w)>0&&isTokenCount(w.remainingTokens)&&w.remainingTokens<remaining(w))tile.append(node('small',t('Temporarily reserved for a request: ','موقتاً رزروشده برای درخواست: ')+num(remaining(w)-w.remainingTokens),'mg-reset-pill'));return tile;
+  if(fresh(w)&&w.limitTokens>0&&remaining(w)>0&&remaining(w)<=w.limitTokens/10)tile.append(node('small',t('Running low · less than or equal to 10% left','رو به اتمام · ۱۰٪ یا کمتر باقی مانده'),'mg-reset-pill'));
+  if(fresh(w)&&remaining(w)>0&&isTokenCount(w.remainingTokens)&&w.remainingTokens<remaining(w))tile.append(node('small',t('Temporarily reserved for a request: ','موقتاً رزروشده برای درخواست: ')+num(remaining(w)-w.remainingTokens),'mg-reset-pill'));return tile;
  }
  function renderDialog(){const u=getUsage();dialog.dir=locale()==='fa'?'rtl':'ltr';dialog.replaceChildren();const head=node('header',undefined,'mg-usage-head'),h=node('div');const titleEl=node('h2',t('Usage','مصرف'));titleEl.id='mg-usage-title';h.append(node('small','MALGUARD AI'),titleEl,node('p',t('Your usage, limits, and reset times.','مصرف، سقف سهمیه و زمان بازنشانی')));const close=node('button','×');close.type='button';close.setAttribute('aria-label',t('Close','بستن'));close.onclick=()=>dialog.close();head.append(h,close);dialog.append(head);
   if(!u||!windows(u).length){dialog.append(node('p',t('Usage is not available yet. No balance has been assumed.','اطلاعات مصرف فعلاً در دسترس نیست؛ مقدار فرضی نمایش داده نمی‌شود.')));const retry=node('button',t('Refresh','تازه‌سازی'));retry.onclick=()=>void refreshUsage();dialog.append(retry);return;}
@@ -92,7 +94,7 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
   const key=getModel()?.key||'';
   blocked=windows(u).filter(([,w])=>fresh(w)&&remaining(w)===0).map(([window,w])=>({window,resetAt:w.resetAt}));
   const m=key?u?.models?.[key]:null;
-  if(fresh(m)&&((isTokenCount(m.usedTokens)&&isTokenCount(m.limitTokens)&&m.usedTokens>=m.limitTokens)||(isTokenCount(m.usedMessages)&&isTokenCount(m.limitMessages)&&m.usedMessages>=m.limitMessages)))blocked.push({window:'model',resetAt:m.resetAt});
+  if(modelAtLimit(m))blocked.push({window:'model',resetAt:m.resetAt});
   const active=getModel()?.cloud===true&&blocked.length>0;
   lock.hidden=!active;composer.toggleAttribute('data-quota-locked',active);
   if(active){
@@ -103,7 +105,14 @@ export function createUsageView({locale,getUsage,refresh,hasSession,getModel,cha
     const timerLabel=node('b',clock(hit.resetAt),'mg-reset-countdown');timerLabel.dataset.resetAt=hit.resetAt;row.append(timerLabel);lock.append(row);}
    const actions=node('div',undefined,'mg-lock-actions'),open=node('button',t('View usage','مشاهدهٔ مصرف'));
    open.onclick=()=>{renderDialog();dialog.showModal();void refreshUsage()};actions.append(open);
-   if(blocked.every(b=>b.window==='model')){const change=node('button',t('Choose another model','انتخاب مدل دیگر'));change.onclick=()=>{const sel=node('select');for(const o of document.getElementById('model').options){if(!o.disabled&&!o.value.startsWith('__')&&o.value){const opt=node('option',o.textContent);opt.value=o.value;sel.append(opt)}}sel.onchange=()=>changeModel(sel.value);actions.append(sel);sel.focus()};actions.append(change);}
+   const onlyModel=blocked.every(b=>b.window==='model');
+   const alternatives=availableAlternatives(u,key).filter(candidate=>candidate.local||(onlyModel&&candidate.cloud&&!modelAtLimit(u?.models?.[candidate.key])));
+   if(alternatives.length){
+    const select=node('select');select.setAttribute('aria-label',t('Choose another model','انتخاب مدل دیگر'));
+    const prompt=node('option',t('Choose another model','انتخاب مدل دیگر'));prompt.value='';prompt.disabled=true;prompt.selected=true;select.append(prompt);
+    for(const m of alternatives){const option=node('option',m.label);option.value=m.id;select.append(option);}
+    select.onchange=()=>{if(select.value)changeModel(select.value);};actions.append(select);
+   }
    lock.append(actions);
   }
   if(dialog.open)renderDialog();

@@ -6,6 +6,7 @@
   <meta name="description" content="MalGuard AI: گفت‌وگوی فارسی و انگلیسی، ابزار کدنویسی و بررسی اختیاری فایل، هش و لینک با شواهد امنیتی. قابلیت مدل‌ها و ابزارها به سرویس‌های متصل بستگی دارد.">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="preconnect" href="https://game-scam-guard-connected.vercel.app" crossorigin>
   <link rel="canonical" href="https://malguard.site/ai/">
   <meta property="og:title" content="MalGuard AI | چت و ابزارهای امنیتی مالگارد">
   <meta property="og:description" content="چت فارسی و انگلیسی، فضای کدنویسی و ابزارهای امنیتی با اجازه کاربر و محدودیت‌های شفاف.">
@@ -16,12 +17,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; frame-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:11434 https://game-scam-guard-connected.vercel.app https://models.malguard.site https://huggingface.co https://*.hf.co https://raw.githubusercontent.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#050507">
   <title>MalGuard AI</title>
-  <link rel="preload" href="/assets/precision/stars.svg?v=20261028-4k" as="image" fetchpriority="high"><link rel="preload" href="/assets/precision/obsidian-space.webp?v=20261028-4k" as="image" fetchpriority="low">
+  <link rel="modulepreload" href="./session-entry.mjs?v=20261204-quiet">
   <link rel="icon" href="./malguard-ai-orbit.svg?v=20261028-mono" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261104-ai-png"><meta name="apple-mobile-web-app-title" content="MalGuard AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=thinking-new-20261108"><link rel="stylesheet" href="./account-state.css?v=20261201"><link rel="stylesheet" href="./usage-view.css?v=20261202-brands">
+  <link rel="stylesheet" href="./style.css?v=thinking-new-20261108-lite-v1"><link rel="stylesheet" href="./account-state.css?v=20261201"><link rel="stylesheet" href="./usage-view.css?v=20261202-brands">
   <script src="./demo.js?v=20261110"></script>
-  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only"></script>
-<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=20261105" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261111-rel1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261202-account-centered"><link rel="stylesheet" href="/assets/unified-web/account.css"></head>
+  <script type="module" src="./session-entry.mjs?v=20261204-quiet"></script>
+  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet"></script>
+<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=20261105" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261111-rel1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261202-account-centered-quiet"><link rel="stylesheet" href="/assets/unified-web/account.css"></head>
 <body class="mg-deep-space mg-ai-v2 auth-required">
   <main id="entry-gate" class="entry-gate" aria-labelledby="entry-title">
     <section class="entry-content">
@@ -34,6 +36,7 @@
         <div class="entry-capability"><span class="entry-capability-icon" aria-hidden="true">◇</span><strong>Work</strong><span>Investigate with evidence.</span></div>
         <div class="entry-capability"><span class="entry-capability-icon" aria-hidden="true">⌘</span><strong>Code</strong><span>Build, review, and preview.</span></div>
       </div>
+      <p id="entry-session-status" class="entry-session-status" role="status">Opening your chat…</p>
       <div class="entry-actions"><button id="entry-signin" type="button">Sign in</button><button id="entry-signup" type="button">Create account</button><button id="entry-retry" type="button" hidden>Retry saved session</button></div>
       <a href="/">Back to MalGuard</a>
     </section>
