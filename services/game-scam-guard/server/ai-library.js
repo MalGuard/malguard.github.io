@@ -2,10 +2,11 @@ import {createHash} from 'node:crypto';
 import {createEmailAuth} from './email-auth.js';
 const BUCKET='malguard-ai-library-v1';
 const MAX=262144;
+export const CHAT_LIMIT=100;
 const fail=(status,stage='validation',upstreamStatus)=>Object.assign(new Error('library_unavailable'),{status,stage,upstreamStatus});
 export function validateLibrary(value){
  if(!value||typeof value!=='object'||Object.keys(value).some(k=>!['chats','notes'].includes(k)))throw fail(400);
- if(!Array.isArray(value.chats)||value.chats.length>30||!Array.isArray(value.notes)||value.notes.length>20)throw fail(400);
+ if(!Array.isArray(value.chats)||value.chats.length>CHAT_LIMIT||!Array.isArray(value.notes)||value.notes.length>20)throw fail(400);
  const string=(v,max)=>typeof v==='string'&&v.length<=max;
  const chats=value.chats.map(c=>{
   if(!c||!string(c.id,40)||!/^[a-zA-Z0-9-]{1,40}$/.test(c.id)||!string(c.title,100)||!['chat','worker','build'].includes(c.mode)||!Array.isArray(c.messages)||c.messages.length>64||!Number.isSafeInteger(c.updatedAt)||typeof c.archived!=='boolean')throw fail(400);

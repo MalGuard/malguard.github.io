@@ -1,22 +1,25 @@
 import {matchesChat,normalizeChatSearch,suggestChatTitle} from './chat-topic.mjs';
 export function createChatLibrary({account,restore,snapshot}){
+ const legacyLimit=30;
+ let chatLimit=legacyLimit;
  const $=id=>document.getElementById(id),make=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
  let data={chats:[],notes:[]},generation=0,connected=false,showArchived=false,ids={chat:crypto.randomUUID(),worker:crypto.randomUUID(),build:crypto.randomUUID()},activeId=ids.chat,queue=Promise.resolve(),pending=new Map(),owner=null,loading=false,revision=0,retryAction=null,opened=new Map();
  const saveState=make('p');saveState.id='save-state';saveState.className='muted small';saveState.setAttribute('role','status');document.querySelector('.composer-area').append(saveState);
  const retry=make('button');retry.type='button';retry.className='history-retry';retry.hidden=true;retry.onclick=()=>retryAction?.();saveState.after(retry);
- const STATUS_FA={'Saving…':'در حال ذخیره…','Saved to your account':'در حساب شما ذخیره شد','Loading your chats…':'در حال بارگذاری گفتگوها…','Sign in to save and revisit your chats.':'برای ذخیره و دیدن دوبارهٔ گفتگوها وارد شوید.','Chats are saved to your account. Sign in again after reopening this page.':'گفتگوها در حساب شما ذخیره می‌شوند. پس از بازکردن دوبارهٔ صفحه دوباره وارد شوید.','Not saved. Check your connection and sign in again if needed.':'ذخیره نشد. اتصال را بررسی کنید و در صورت نیاز دوباره وارد شوید.','Account storage is unavailable. This chat is not saved.':'فضای حساب در دسترس نیست. این گفتگو ذخیره نشد.','30-chat limit reached. Export or reuse a saved chat.':'به سقف ۳۰ گفتگو رسیدید. یک گفتگوی ذخیره‌شده را خروجی بگیرید یا دوباره استفاده کنید.'};
+ const STATUS_FA={'Saving…':'در حال ذخیره…','Saved to your account':'در حساب شما ذخیره شد','Loading your chats…':'در حال بارگذاری گفتگوها…','Sign in to save and revisit your chats.':'برای ذخیره و دیدن دوبارهٔ گفتگوها وارد شوید.','Chats are saved to your account. Sign in again after reopening this page.':'گفتگوها در حساب شما ذخیره می‌شوند. پس از بازکردن دوبارهٔ صفحه دوباره وارد شوید.','Not saved. Check your connection and sign in again if needed.':'ذخیره نشد. اتصال را بررسی کنید و در صورت نیاز دوباره وارد شوید.','Account storage is unavailable. This chat is not saved.':'فضای حساب در دسترس نیست. این گفتگو ذخیره نشد.'};
  Object.assign(STATUS_FA,{
   'Chat history is ready.':'تاریخچهٔ گفتگوها آماده است.',
-  'Account storage is full. This change wasn’t saved.':'فضای تاریخچه پر است. این تغییر ذخیره نشد.',
-  'The 30-chat limit has been reached. This chat wasn’t saved.':'به سقف ۳۰ گفتگو رسیدی. این گفتگو ذخیره نشد.'
+  'Account storage is full. This change wasn’t saved.':'فضای تاریخچه پر است. این تغییر ذخیره نشد.'
  });
- let lastStatus='';const status=(text,action=null)=>{lastStatus=text;retryAction=action;const shown=fa()?(STATUS_FA[text]||text):text;$('history-status').textContent=shown;saveState.textContent=shown;saveState.classList.toggle('history-warning',/not saved|wasn’t saved/i.test(text));retry.hidden=!action;retry.textContent=tr('Retry saving','تلاش دوباره برای ذخیره');};
+ let lastStatus='';const status=(text,action=null)=>{lastStatus=text;retryAction=action;const limit=/^The (\d+)-chat limit/.exec(text);const shown=fa()?(limit?`به سقف ${Number(limit[1]).toLocaleString('fa-IR')} گفتگو رسیدی. این گفتگو ذخیره نشد.`:STATUS_FA[text]||text):text;$('history-status').textContent=shown;saveState.textContent=shown;saveState.classList.toggle('history-warning',/not saved|wasn’t saved/i.test(text));retry.hidden=!action;retry.textContent=tr('Retry saving','تلاش دوباره برای ذخیره');};
  new MutationObserver(()=>{if(lastStatus)status(lastStatus,retryAction);render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  async function request(value){
   const token=account.getToken();if(!token)throw Error('sign_in_required');
   const base=['malguard.site','malguard.github.io'].includes(location.hostname)?'https://game-scam-guard-connected.vercel.app':'';
   const response=await fetch(`${base}/api/malguard-library`,{method:value?'POST':'GET',credentials:'omit',headers:{Authorization:`Bearer ${token}`,...(value?{'Content-Type':'application/json'}:{})},body:value?JSON.stringify(value):undefined,signal:AbortSignal.timeout(20000)});
-  const raw=await response.text();if(!response.ok||raw.length>262144)throw Error(response.status===413?'capacity':'library_failed');const result=JSON.parse(raw);if(value&&result.saved!==true)throw Error('library_failed');return result;
+  const raw=await response.text();if(!response.ok||raw.length>262144)throw Error(response.status===413?'capacity':'library_failed');const result=JSON.parse(raw);if(value&&result.saved!==true)throw Error('library_failed');
+  const advertised=Number(response.headers.get('X-MalGuard-Chat-Limit'));
+  return value?result:{...result,advertisedLimit:Number.isSafeInteger(advertised)&&advertised>=legacyLimit&&advertised<=1000?advertised:legacyLimit};
  }
  const fa=()=>document.documentElement.lang==='fa';
  const tr=(en,f)=>fa()?f:en;
@@ -72,7 +75,7 @@ export function createChatLibrary({account,restore,snapshot}){
  }
  function applyCapture(chat){
   const existing=data.chats.find(c=>c.id===chat.id);
-  if(!existing&&data.chats.length>=30)return 'limit';
+  if(!existing&&data.chats.length>=chatLimit)return 'limit';
   const next={...chat,title:existing?.title||chat.title,archived:existing?.archived??false};
   if(existing&&existing.title===next.title&&JSON.stringify(existing.messages)===JSON.stringify(chat.messages))return 'same';
   const proposed={...data,chats:existing?data.chats.map(c=>c===existing?next:c):[...data.chats,next]};
@@ -86,7 +89,7 @@ export function createChatLibrary({account,restore,snapshot}){
   try{
    const result=await request();if(version!==generation)return;
    if(!Array.isArray(result.chats)||!Array.isArray(result.notes))throw Error();
-   data={chats:result.chats,notes:result.notes};connected=true;
+   data={chats:result.chats,notes:result.notes};chatLimit=result.advertisedLimit;connected=true;
    let changed=false,failure='';
    for(const [id,chat] of pending){
     const outcome=applyCapture(chat);
@@ -104,7 +107,7 @@ export function createChatLibrary({account,restore,snapshot}){
   finally{if(version===generation)loading=false;}
  }
  function captureWarning(outcome){
-  status(outcome==='limit'?'The 30-chat limit has been reached. This chat wasn’t saved.':'Account storage is full. This change wasn’t saved.');
+  status(outcome==='limit'?`The ${chatLimit}-chat limit has been reached. This chat wasn’t saved.`:'Account storage is full. This change wasn’t saved.');
  }
  const memory=make('button','Memory');memory.type='button';memory.id='manage-memory';document.querySelector('.navigation-footer').prepend(memory);
  const archived=make('button','Archived chats');archived.type='button';archived.id='archived-chats';archived.onclick=()=>{showArchived=!showArchived;archived.textContent=showArchived?'Back to recent chats':'Archived chats';render();};memory.after(archived);
@@ -118,7 +121,7 @@ export function createChatLibrary({account,restore,snapshot}){
   profile(profile){
    const next=profile?.email?.trim().toLowerCase()||null;
    if(next&&next===owner){if(!connected)void load();return;}
-   generation++;revision++;connected=false;loading=false;pending.clear();opened.clear();owner=next;
+   generation++;revision++;connected=false;loading=false;pending.clear();opened.clear();chatLimit=legacyLimit;owner=next;
    data={chats:[],notes:[]};ids={chat:crypto.randomUUID(),worker:crypto.randomUUID(),build:crypto.randomUUID()};activeId=ids.chat;
    showArchived=false;archived.textContent=tr('Archived chats','بایگانی');render();
    if(!next){status('Sign in to save and revisit your chats.');return;}

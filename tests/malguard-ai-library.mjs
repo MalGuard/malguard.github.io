@@ -12,6 +12,7 @@ app.all('/api/game-scam-guard/auth/:action',(req,res)=>{
 const gated=new Set(),releaseLoad=new Map(),failWrite=new Set();
 app.all('/api/malguard-library',async(req,res)=>{
  const token=req.headers.authorization;
+ if(req.method==='GET'&&token?.includes('a-390@'))res.set('X-MalGuard-Chat-Limit','100');
  if(!token)return res.status(401).json({});
  if(req.method==='POST'){
   if(failWrite.delete(token))return res.status(503).json({error:'library_unavailable'});
@@ -43,7 +44,8 @@ try{for(const width of [390,1280]){
  async function login(email,{wait=true}={}){if(await page.locator('#entry-signin').isVisible())await page.locator('#entry-signin').click();else{if(await page.locator('.navigation-dismiss').isVisible())await page.locator('.navigation-dismiss').click();await page.locator('#account').click();}await page.getByLabel('Email address',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill('SyntheticPassword1');await page.locator('dialog.ai-account').getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('#message').waitFor();if(wait)await page.locator('#save-state').filter({hasText:'Chat history is ready.'}).waitFor();}
  const token=`Bearer synthetic-a-${width}@example.com`;
  const old={id:'prior-chat',title:'Previous chat',updatedAt:Date.now()-86400000,archived:false,mode:'chat',messages:[{role:'user',text:'Previous message درباره كتاب'}]};
- stores.set(token,{chats:[old],notes:[]});gated.add(token);
+ const originals=width===390?[old,...Array.from({length:29},(_,i)=>({...old,id:`old-${i}`,title:`Earlier ${i+1}`,archived:true,messages:[{role:'user',text:'Separate synthetic message'}]}))]:[old];
+ stores.set(token,{chats:originals,notes:[]});gated.add(token);
  await login(`a-${width}@example.com`,{wait:false});await rail();await openModePicker(page);assert.equal(await page.locator('#build-tab').isVisible(),true);await page.keyboard.press('Escape');await page.keyboard.press('Escape');if(width>760&&await page.locator('#mode-picker').getAttribute('open')!==null)await openModePicker(page);
  await grantModelConsent(page);
  let releaseTurn;const heldTurn=new Promise(resolve=>{releaseTurn=resolve;});
@@ -65,12 +67,12 @@ try{for(const width of [390,1280]){
  }finally{releaseTurn();}
  await page.getByText('Synthetic saved answer',{exact:true}).waitFor();
  await page.waitForFunction(()=>document.querySelector('#conversation').getAttribute('aria-busy')==='false');
- assert.equal(stores.get(token).chats.length,1);assert.ok(releaseLoad.has(token));
+ assert.equal(stores.get(token).chats.length,originals.length);assert.ok(releaseLoad.has(token));
  failWrite.add(token);releaseLoad.get(token)();
  await page.locator('.history-retry').click();
  await page.locator('#save-state').filter({hasText:'Saved to your account'}).waitFor();
- assert.equal(stores.get(token).chats.length,2);
- assert.deepEqual(stores.get(token).chats.find(c=>c.id===old.id),old);
+ assert.equal(stores.get(token).chats.length,originals.length+1);
+ assert.deepEqual(stores.get(token).chats.slice(0,originals.length),originals);
  await rail();assert.equal(await page.locator('.history-row').count(),2);
  const row=page.locator('.history-row').filter({hasText:'Guide: synthetic persistence'});
  assert.equal(await row.locator('.history-title-label').count(),0);
@@ -103,10 +105,10 @@ try{for(const width of [390,1280]){
  await page.getByText('Synthetic saved answer',{exact:true}).waitFor();
  await page.waitForFunction(()=>document.querySelector('#conversation').getAttribute('aria-busy')==='false');
  await page.locator('#save-state').filter({hasText:'Saved to your account'}).waitFor();
- assert.equal(stores.get(token).chats.length,3);assert.deepEqual(stores.get(token).chats.find(c=>c.id===old.id),old);
+ assert.equal(stores.get(token).chats.length,originals.length+2);assert.deepEqual(stores.get(token).chats.slice(0,originals.length),originals);
  if(await page.locator('.navigation-dismiss').isVisible())await page.locator('.navigation-dismiss').click();
  await page.locator('#top-settings').click();
  await page.locator('#pro-tab-account').click();await page.getByRole('button',{name:'Manage account',exact:true}).click();
- await page.getByRole('button',{name:'Sign out on this page',exact:true}).click();assert.equal(await page.locator('.history-row').count(),0);await login(`b-${width}@example.com`);await rail();assert.equal(await page.locator('.history-row').count(),0);assert.deepEqual(errors,[]);await mkdir('test-results',{recursive:true});await page.screenshot({path:`test-results/ai-sidebar-${width}.png`,fullPage:true});await context.close();console.log(`PASS navigation, English default, delayed history load, failed-write retry, placeholder, topic title, full-text search, rename, old chat preservation, reload and account isolation at ${width}px`);
+ await page.getByRole('button',{name:'Sign out on this page',exact:true}).click();assert.equal(await page.locator('.history-row').count(),0);await login(`b-${width}@example.com`);await rail();assert.equal(await page.locator('.history-row').count(),0);assert.deepEqual(errors,[]);await mkdir('test-results',{recursive:true});await page.screenshot({path:`test-results/ai-sidebar-${width}.png`,fullPage:true});await context.close();console.log(`PASS navigation, English default, delayed history load, failed-write retry, placeholder, topic title, full-text search, rename, 30-chat cap upgrade with archived history, reload and account isolation at ${width}px`);
 }}finally{await browser.close();server.close();}
 
