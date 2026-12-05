@@ -1,7 +1,7 @@
 import {collectLocalContext,localIntent,locationModeKey,locationReply,locateOnce,positionHelp,readLocationMode,saveLocationMode} from './local-context.mjs?v=7';
 import {buildWeatherCard} from './weather-card.mjs?v=1';
 import {resolveWeatherCityTurn} from './weather-city.mjs?v=1';
-import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
+import {createChatLibrary} from './library.mjs?v=chat-library4';
 import {createNavigation} from './navigation.mjs?v=workspace-20261205';
 import {renderResearchEvidence,attachResearchCitations} from './research-ui.mjs?v=auto-web1';
 import {eligibleQuery,lookupForDevice,runDeviceWebTurn} from './automatic-web.mjs?v=model-web1';
@@ -73,12 +73,12 @@ function quietRestore(){
 }
 $('entry-retry').onclick=()=>void quietRestore();
 window.addEventListener('online',()=>{if(!account.getToken()&&account.hasSavedSession()&&!account.isBlocked())void quietRestore();});
-const library=createChatLibrary({account,snapshot:()=>({mode:activeMode,title:(history.find(item=>item.bubble)?.bubble||'New chat').slice(0,100),messages:history.flatMap(item=>item.bubble?[{role:'user',text:String(item.bubble).slice(0,12000)}]:item.response?.generated?.text?[{role:'assistant',text:item.response.generated.text.slice(0,12000)}]:[]).slice(-64)}),restore:chat=>{weatherContinuation=undefined;switchMode(chat.mode);history.length=0;modelHistory.length=0;for(const message of chat.messages){if(message.role==='user')history.push({bubble:message.text});else history.push({response:{generated:{text:message.text,provider:'Saved chat',model:'History'}}});modelHistory.push({role:message.role,content:message.text.slice(0,2000)});}modelHistory.splice(0,Math.max(0,modelHistory.length-8));$('message').value='';translate();}});
+const library=createChatLibrary({account,snapshot:()=>({mode:activeMode,messages:history.flatMap(item=>item.bubble?[{role:'user',text:String(item.bubble).slice(0,12000)}]:item.response?.generated?.text?[{role:'assistant',text:item.response.generated.text.slice(0,12000)}]:[]).slice(-64)}),restore:chat=>{weatherContinuation=undefined;switchMode(chat.mode);history.length=0;modelHistory.length=0;for(const message of chat.messages){if(message.role==='user')history.push({bubble:message.text});else history.push({response:{generated:{text:message.text,provider:'Saved chat',model:'History'}}});modelHistory.push({role:message.role,content:message.text.slice(0,2000)});}modelHistory.splice(0,Math.max(0,modelHistory.length-8));$('message').value='';translate();}});
 let desktopConnecting=false,desktopDownloading=false,desktopDownloadController;
 const permissionInputs={fileUpload:'file-consent',websiteFetch:'website-consent',remoteLookup:'lookup-consent',automaticWeb:'automatic-web-consent',modelShare:'model-consent'};
 const copy={
  fa:{skip:'رفتن به گفت‌وگو',private:'حریم خصوصی، پیش‌فرض',workspace:'فضای بررسی',tools:'ابزارهای امنیتی',toolsHint:'هر بررسی، با منبع و محدودیت روشن.',scope:'تحلیل ایستا؛ بدون اجرای نمونه یا دانلود بدافزار.',privacy:'سیاست حریم خصوصی',title:'از شواهد شروع کنیم.',subtitle:'فایل، هش یا لینک را بررسی کنید. نتیجهٔ هر ابزار، همراه با منبع، زمان و محدودیت‌های واقعی نمایش داده می‌شود.',modelNotice:'مدل زبانی متصل نیست. درخواست‌ها با قواعد مشخص به ابزارها هدایت می‌شوند؛ این رابط گفت‌وگوی مولد ندارد.',choose:'انتخاب ابزار',auto:'انتخاب خودکار',input:'لینک، هش یا درخواست شما',placeholder:'یک لینک عمومی یا هش SHA-256 وارد کنید…',attach:'＋ انتخاب فایل · حداکثر ۱ MiB',remove:'حذف',consent:'رضایت برای همین درخواست',fileConsent:'ارسال فایل به سرور MalGuard برای تحلیل ایستا در حافظه؛ بدون ذخیره یا ارسال به پایگاه‌های تهدید.',websiteConsent:'دریافت HTML از سایت عمومی و مسیر انتقال آن؛ آدرس برای DNS و مقصدهای مشاهده‌شده قابل مشاهده خواهد بود.',lookupConsent:'ارسال هش به MalwareBazaar، URL به URLhaus، متناسب با ابزار؛ بررسی OpenPhish در صورت فعال بودن سرور.',modelConsent:'ارسال متن همین پیام به Gemini یا Workers AI، فقط در صورت اتصال مدل. شواهد فایل و ابزار به مدل ارسال نمی‌شوند.',clear:'پاک‌کردن گفت‌وگو',send:'شروع بررسی ↗',retention:'تاریخچه فقط در حافظهٔ همین صفحه است؛ با بستن یا تازه‌کردن پاک می‌شود. نبود یافته تضمین امنیت نیست. اطلاعات محرمانه ارسال نکنید.',available:'آمادهٔ بررسی',configured:'تنظیم‌شده؛ اتصال تأیید نشده',disabled:'غیرفعال',offline:'ارتباط با بک‌اند برقرار نشد. بررسی انجام نشده است.',connected:'متصل به بک‌اند · آمادهٔ درخواست',serviceDisabled:'بک‌اند هنوز برای استفاده فعال نشده است.',working:'در حال بررسی',suspicious:'شواهد مخرب یا مشکوک شناسایی شد.',no_evidence:'شواهد مخرب در بررسی‌های انجام‌شده یافت نشد.',insufficient:'اطلاعات کافی برای نتیجه‌گیری وجود ندارد.',error:'بررسی به دلیل خطای سرویس تکمیل نشد.',evidence:'شواهد و مشاهدات',sources:'منابع',limits:'محدودیت‌ها',metadata:'جزئیات بررسی',fileTooLarge:'حجم فایل باید بین ۱ بایت و ۱ MiB باشد.',consentMissing:'پیش از ارسال، رضایت مربوط به فایل، سایت، پایگاه تهدید یا مدل را انتخاب کنید.',invalid:'درخواست پذیرفته نشد؛ ورودی و رضایت مربوط به ابزار را بررسی کنید.',rate:'تعداد درخواست‌ها به سقف مجاز رسید.',generated:'پاسخ مدل · تحلیل امنیتی نیست',modelReady:'مدل تنظیم‌شده: Gemini؛ اتصال زنده هنوز تأیید نشده است.',modelOff:'مدل زبانی: غیرفعال',streamError:'پاسخ کامل دریافت نشد؛ نتیجه‌ای برای تأیید وجود ندارد.'},
- en:{skip:'Skip to conversation',private:'Private by default',workspace:'INSPECTION WORKSPACE',tools:'Security tools',toolsHint:'Every check, with sources and clear limits.',scope:'Static analysis. No sample execution or malware downloads.',privacy:'Privacy policy',title:'Start with the evidence.',subtitle:'Inspect a file, hash or link. Each tool reports its evidence, sources, check time and real limitations.',modelNotice:'A language model is not connected. Explicit rules route requests to tools; generative chat is unavailable.',choose:'Tool',auto:'Choose automatically',input:'Your URL, hash or request',placeholder:'Enter a public URL or SHA-256 hash…',attach:'＋ Choose file · up to 1 MiB',remove:'Remove',consent:'Consent for this request',fileConsent:'Send the file to MalGuard for static analysis in memory, without storage or submission to threat databases.',websiteConsent:'Retrieve public HTML and observed redirects; DNS resolvers and destinations will see the address.',lookupConsent:'Send the hash to MalwareBazaar, URL to URLhaus as appropriate; check OpenPhish if enabled on the server.',modelConsent:'Send this message to Gemini or Workers AI only if a model is connected. File/tool evidence is never sent to the model.',clear:'Clear conversation',send:'Start inspection ↗',retention:'History stays in this page’s memory and disappears on close or refresh. No findings do not guarantee safety. Do not submit secrets.',available:'Ready to check',configured:'Configured · unverified',disabled:'Disabled',offline:'Backend unavailable. No checks were performed.',connected:'Backend connected · ready',serviceDisabled:'The backend is not enabled for use yet.',working:'Checking',suspicious:'Malicious or suspicious evidence identified.',no_evidence:'No malicious evidence found in the checks performed.',insufficient:'Insufficient information to draw a conclusion.',error:'Inspection incomplete because of a service error.',evidence:'Evidence and observations',sources:'Sources',limits:'Limitations',metadata:'Inspection details',fileTooLarge:'File size must be between 1 byte and 1 MiB.',consentMissing:'Select the relevant file, website, lookup or model consent before submitting.',invalid:'Request rejected. Check the input and consent for the selected tool.',rate:'The request limit was reached.',generated:'Model response · not a security analysis',modelReady:'Gemini configured; live connection not yet verified.',modelOff:'Language model: disabled',streamError:'The full response was not received; no result can be confirmed.'}
+ en:{skip:'Skip to conversation',private:'Private by default',workspace:'INSPECTION WORKSPACE',tools:'Security tools',toolsHint:'Every check, with sources and clear limits.',scope:'Static analysis. No sample execution or malware downloads.',privacy:'Privacy policy',title:'Start with the evidence.',subtitle:'Inspect a file, hash or link. Each tool reports its evidence, sources, check time and real limitations.',modelNotice:'A language model is not connected. Explicit rules route requests to tools; generative chat is unavailable.',choose:'Tool',auto:'Choose automatically',input:'Your URL, hash or request',placeholder:'Enter a public URL or SHA-256 hash…',attach:'＋ Choose file · up to 1 MiB',remove:'Remove',consent:'Consent for this request',fileConsent:'Send the file to MalGuard for static analysis in memory, without storage or submission to threat databases.',websiteConsent:'Retrieve public HTML and observed redirects; DNS resolvers and destinations will see the address.',lookupConsent:'Send the hash to MalwareBazaar, URL to URLhaus as appropriate; check OpenPhish if enabled on the server.',modelConsent:'Send this message to Gemini or Workers AI only if a model is connected. File/tool evidence is never sent to the model.',clear:'New chat',send:'Start inspection ↗',retention:'History stays in this page’s memory and disappears on close or refresh. No findings do not guarantee safety. Do not submit secrets.',available:'Ready to check',configured:'Configured · unverified',disabled:'Disabled',offline:'Backend unavailable. No checks were performed.',connected:'Backend connected · ready',serviceDisabled:'The backend is not enabled for use yet.',working:'Checking',suspicious:'Malicious or suspicious evidence identified.',no_evidence:'No malicious evidence found in the checks performed.',insufficient:'Insufficient information to draw a conclusion.',error:'Inspection incomplete because of a service error.',evidence:'Evidence and observations',sources:'Sources',limits:'Limitations',metadata:'Inspection details',fileTooLarge:'File size must be between 1 byte and 1 MiB.',consentMissing:'Select the relevant file, website, lookup or model consent before submitting.',invalid:'Request rejected. Check the input and consent for the selected tool.',rate:'The request limit was reached.',generated:'Model response · not a security analysis',modelReady:'Gemini configured; live connection not yet verified.',modelOff:'Language model: disabled',streamError:'The full response was not received; no result can be confirmed.'}
 };
 Object.assign(copy.fa,{modeLabel:'حالت',chatMode:'چت',workerMode:'بررسی خودکار',permissionSettings:'دسترسی‌ها و حریم خصوصی',revoke:'لغو همهٔ مجوزها',consent:'مجوزها یک‌بار ذخیره می‌شوند و هر زمان قابل لغو هستند.',title:'سلام، از کجا شروع کنیم؟',subtitle:'گفت‌وگو کنیم، جست‌وجو کنیم یا چیزی را بررسی کنیم.',placeholder:'پیام بده، سؤال بپرس یا لینک بفرست…',send:'ارسال',modelNotice:'در حالت چت با مدل گفت‌وگو می‌کنی؛ در حالت بررسی خودکار، فایل و سایت با ابزارها بررسی می‌شوند.',chatHint:'گفت‌وگوی عادی و فنی، همراه با بررسی خودکار فایل و سایت.',workerHint:'فقط بررسی فایل، هش و سایت؛ برای پرسش‌های عمومی از چت استفاده کن.'});
 Object.assign(copy.en,{modeLabel:'Mode',chatMode:'Chat',workerMode:'Automatic inspection',permissionSettings:'Permissions and privacy',revoke:'Revoke all permissions',consent:'Permissions are saved once and can be revoked at any time.',title:'Hello. Where shall we start?',subtitle:'Talk it through, explore the web or inspect a file or link.',placeholder:'Send a message, ask a question or paste a link…',send:'Send',modelNotice:'Chat supports conversation. Automatic inspection focuses on files and websites with security tools.',chatHint:'General and technical conversation, with automatic file and URL inspection.',workerHint:'File, hash and website inspection only. Use Chat for general questions.'});
@@ -224,7 +224,7 @@ async function connectDesktop(){
  finally{desktopConnecting=false;renderStatus();}
 }
 async function runDesktop(model,message){
- const turn=beginTurn('thinking');history.push({bubble:message});$('conversation').append(el('div',message,'bubble'));
+ const turn=beginTurn('thinking');recordBubble(message);$('conversation').append(el('div',message,'bubble'));
  try{
   const generated=await deviceWebReply(message,message,turn,(prompt,toolPolicy)=>desktopChat.respond({model,message:prompt,toolPolicy,locale:replyLanguage(message,locale,modelHistory),history:modelHistory.slice(-8),signal:turn.controller.signal}));
   await presentResponse({generated},turn);modelHistory.push({role:'user',content:message.slice(0,2000)},{role:'assistant',content:generated.text.slice(0,2000)});modelHistory.splice(0,Math.max(0,modelHistory.length-8));if($('message').value.trim()===message)$('message').value='';}
@@ -264,6 +264,7 @@ function showRunningActivity(turn){
  const work=[...(turn.modelStarted?['chat']:[]),...turn.tools];
  setActivity(work.length?'running':'preparing',work.length?work:'');
 }
+function recordBubble(text){history.push({bubble:text});library.openTurn();}
 function beginTurn(stage,{recordTiming=true}={}){
  busy=true;closeAttach();const turn={controller:new AbortController(),tools:new Set(),partial:false,startedAt:performance.now(),recordTiming};activeTurn=turn;
  updateElapsed(turn);turn.elapsedTimer=setInterval(()=>updateElapsed(turn),250);
@@ -274,7 +275,7 @@ function endTurn(turn){
  if(activeTurn!==turn)return;
  if(turn.recordTiming){const timing={elapsedMs:turn.elapsedMs,label:turn.controller.signal.aborted?'stoppedAfter':turn.completed?'respondedIn':'elapsedTime'};history.push({timing});renderTiming(timing);}
  $('activity').hidden=true;delete $('activity').dataset.label;
- activeTurn=undefined;busy=false;library.capture();$('conversation').setAttribute('aria-busy','false');resizeComposerInput();renderStatus();
+ activeTurn=undefined;busy=false;library.capture({allowTitle:turn.completed&&!turn.localContext});$('conversation').setAttribute('aria-busy','false');resizeComposerInput();renderStatus();
 }
 function stopTurn(){
  if(!activeTurn||activeTurn.controller.signal.aborted)return;
@@ -532,7 +533,7 @@ async function runLocal(model,message){
  if(message.length>600){showError('localTooLong');return;}
  if(!await allowDownload(model)||busy||activeMode!=='chat'||$('message').value.trim()!==message)return;
  const turn=beginTurn('thinking');
- history.push({bubble:message});$('conversation').append(el('div',message,'bubble'));
+ recordBubble(message);$('conversation').append(el('div',message,'bubble'));
  try{
   const language=replyLanguage(message,locale,modelHistory);
   const generated=await deviceWebReply(message,message,turn,(prompt,toolPolicy)=>localChat.respond({model,message:prompt,toolPolicy,locale:language,history:modelHistory},percent=>setActivity('localLoading',`${percent}%`),()=>setActivity('thinking')));
@@ -557,7 +558,7 @@ async function runBuild(message){
  if(!selected){showError('buildNoModel');return;}
  if(!native&&!$('model-consent').checked){if(!await requestModelShare()||activeMode!=='build'||$('message').value.trim()!==message||$('model').value!==selected)return;}
  const contextHistory=modelHistory.slice(-6),revision=builder.revision;
- builder.consumeShare();const turn=beginTurn('thinking');history.push({bubble:message});followReply(()=>$('conversation').append(el('div',message,'bubble')));
+ builder.consumeShare();const turn=beginTurn('thinking');recordBubble(message);followReply(()=>$('conversation').append(el('div',message,'bubble')));
  try{
  let generated;
  if(native)generated=await deviceWebReply(message,prompt,turn,(input,toolPolicy)=>desktopChat.respond({model:selected,message:input,toolPolicy,locale:replyLanguage(message,locale,contextHistory),history:contextHistory,signal:turn.controller.signal}));
@@ -656,7 +657,7 @@ async function runMedia(message){
   if(action==='analyze')image=await toMediaPayload(file);
  }catch{showError('mediaInvalid');return;}
  const turn=beginTurn(action==='analyze'?'readingFile':'thinking');
- history.push({bubble:message||file?.name||requestPrompt});
+ recordBubble(message||file?.name||requestPrompt);
  followReply(()=>$('conversation').append(el('div',message||file?.name||requestPrompt,'bubble')));
  try{
   const output=await callMedia({action,prompt:requestPrompt,...(image?{image}:{}),sessionToken:account.getToken(),
@@ -838,7 +839,7 @@ $('composer').onsubmit=async event=>{
     const identity=answerIdentityQuestion(message,modelHistory);
     if(identity){
       const turn=beginTurn('thinking');
-      history.push({bubble:message});
+      recordBubble(message);
       followReply(()=>$('conversation').append(el('div',message,'bubble')));
       try{
         const generated={text:identity.text,provider:'malguard',model:'product_identity',securityAnalysis:false};
@@ -868,7 +869,7 @@ $('composer').onsubmit=async event=>{
   }
   if(busy||activeMode!==mode||$('message').value.trim()!==message||(directMode==='work'?$('workspace-model').value:$('model').value)!==chosen)return;
   const turn=beginTurn('thinking');
-  history.push({bubble:message});followReply(()=>$('conversation').append(el('div',message,'bubble')));
+  recordBubble(message);followReply(()=>$('conversation').append(el('div',message,'bubble')));
   try{
    const generated=await cloudWebReply({mode:directMode,model:chosen,message,history:modelHistory.slice(-6),sessionToken:account.getToken(),quotaEnabled:cfQuotaEnabled,freeFallback:$('free-fallback-consent').checked,thinking:thinkingEnabled&&cfThinkingByMode[directMode]},message,turn);
     if(generated.usage){accountUsage=generated.usage;renderStatus();}
@@ -885,7 +886,7 @@ $('composer').onsubmit=async event=>{
  if(effective==='model'&&(plan?.needsWeb||['gemini_flash','groq_qwen','groq_gptoss'].includes(selected)&&planChat(message,modelHistory).needsWeb)&&!consent.remoteLookup){showError('consentMissing');$('settings-panel').open=true;$('permissions').open=true;return;}
  if(['game_scam_guard','url_sandbox'].includes(effective)&&!consent.websiteFetch||['malwarebazaar','urlhaus','ai_web'].includes(effective)&&!consent.remoteLookup){showError('consentMissing');$('settings-panel').open=true;$('permissions').open=true;return;}
  if(effective==='model'&&mode==='chat'&&service.model.state==='configured'&&!consent.modelShare){if(!await requestModelShare()||activeMode!==mode||$('message').value.trim()!==message||$('model').value!==selected)return;consent.modelShare=true;}
- const turn=beginTurn('connecting');history.push({bubble:message||file.name});followReply(()=>$('conversation').append(el('div',message||file.name,'bubble')));
+ const turn=beginTurn('connecting');recordBubble(message||file.name);followReply(()=>$('conversation').append(el('div',message||file.name,'bubble')));
  try{
   if(file){setActivity('readingFile');input={file:await fileData(file)};setActivity('connecting');}
   turn.controller.signal.throwIfAborted();

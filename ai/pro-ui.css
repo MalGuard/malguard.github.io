@@ -23,10 +23,10 @@ body.mg-pro .navigation-shortcut[aria-pressed=true]{background:var(--p-hover)!im
 body.mg-pro .navigation-shortcuts-label,body.mg-pro .navigation-label,body.mg-pro .history-group{color:var(--p-muted)!important;font-size:11.5px!important;font-weight:600;letter-spacing:.04em;text-transform:none;margin:14px 10px 4px!important}
 body.mg-pro #chat-search{width:100%;min-height:36px;border-radius:10px!important;border:1px solid var(--p-border)!important;background:var(--p-surface)!important;color:var(--p-text)!important;padding:6px 12px!important;background-image:none!important;font-size:13.5px}
 body.mg-pro .history-row{display:flex;align-items:center;border-radius:10px;position:relative}
-body.mg-pro .history-open{flex:1;text-align:start;min-height:34px;padding:6px 10px!important;border-radius:10px!important;background:transparent!important;border:0!important;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mg-pro .history-open{flex:1;text-align:start;min-height:34px;padding:6px 10px!important;border-radius:10px!important;background:transparent!important;border:0!important;font-size:13.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mg-pro .history-open[aria-current=true]{background:var(--p-hover)!important;font-weight:600}
-body.mg-pro .history-more{opacity:0;width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--p-muted)!important}
-body.mg-pro .history-row:hover .history-more,body.mg-pro .history-more[aria-expanded=true]{opacity:1}
+body.mg-pro .history-more{opacity:.8;flex:0 0 36px;width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--p-muted)!important}
+body.mg-pro .history-row:hover .history-more,body.mg-pro .history-more:focus-visible,body.mg-pro .history-more[aria-expanded=true]{opacity:1}
 body.mg-pro .history-more svg{width:16px;height:16px}
 body.mg-pro .history-menu{position:absolute;inset-inline-end:4px;top:34px;z-index:50;min-width:160px;padding:6px;border-radius:12px;background:var(--p-raised);border:1px solid var(--p-border);box-shadow:var(--p-shadow);display:grid}
 body.mg-pro .history-menu[hidden]{display:none}
@@ -409,3 +409,19 @@ body.mg-pro .ai-account.pro-acct-profile>button:not(.account-close){margin-top:1
 /* Override the generic full-size dialog button style for the small dice icon. */
 body.mg-pro .ai-account .username-heading .account-suggestion{display:inline-grid!important;place-items:center!important;min-height:36px!important;min-width:36px!important;width:36px!important;height:36px!important;padding:0!important;border-radius:10px!important;font-size:17px!important;line-height:1!important}
 @media(pointer:coarse){body.mg-pro .ai-account .username-heading .account-suggestion{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
+
+body.mg-pro .history-rename-dialog label{display:grid;gap:12px;font-weight:600}
+body.mg-pro .history-rename-dialog input{box-sizing:border-box;font:inherit;min-height:44px;padding-inline:12px}
+body.mg-pro .history-retry{border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;padding:5px 8px}
+@media (pointer:coarse){body.mg-pro .history-more{flex-basis:44px;width:44px;height:44px}}
+
+body.mg-pro .history-title-pending .history-title-label{color:var(--s-muted,var(--p-muted))}
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-mg-less-motion]) body.mg-pro:has(#conversation[aria-busy="true"]) .history-title-pending .history-open[aria-current="true"] .history-title-label{
+  animation:mg-history-title-pulse 2.2s ease-in-out 2;
+ }
+}
+@keyframes mg-history-title-pulse{
+ 0%,100%{color:var(--s-muted,var(--p-muted))}
+ 50%{color:color-mix(in srgb,var(--s-muted,var(--p-muted)),var(--s-text,var(--p-text)) 60%)}
+}

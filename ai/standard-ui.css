@@ -640,3 +640,5 @@ html:root body.mg-pro .conversation .local-context-card.weather-shell{
  .wx-foot{align-items:flex-start}
  .wx-hour-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+html:root body.mg-pro #save-state.history-warning{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important;white-space:normal!important;margin:4px 12px!important;color:var(--p-text)}
