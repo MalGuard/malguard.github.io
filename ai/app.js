@@ -1,4 +1,5 @@
-import {collectLocalContext,localIntent,locationModeKey,locationReply,locateOnce,positionHelp,readLocationMode,saveLocationMode} from './local-context.mjs?v=6';
+import {collectLocalContext,localIntent,locationModeKey,locationReply,locateOnce,positionHelp,readLocationMode,saveLocationMode} from './local-context.mjs?v=7';
+import {buildWeatherCard} from './weather-card.mjs?v=1';
 import {resolveWeatherCityTurn} from './weather-city.mjs?v=1';
 import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
 import {createNavigation} from './navigation.mjs?v=workspace-20261205';
@@ -774,6 +775,7 @@ function showUnknownWeatherCity(message,fa){
  followReply(()=>{
   $('conversation').append(el('div',message,'bubble'));
   const card=el('article',undefined,'result local-context-card');
+  card.dir=fa?'rtl':'ltr';card.lang=fa?'fa':'en';
   card.append(el('p',fa?'این شهر رو توی فهرست هواشناسی پیدا نکردم. مثلاً تهران، مشهد، شیراز یا برلین رو امتحان کن. سؤال هواشناسی قبلی هنوز فعاله.':'I couldn’t match that city in the forecast list. Try Tehran, Mashhad, Shiraz, or Berlin. Your previous weather question is still active.','answer local-context-reply'));
   $('conversation').append(card);
  });
@@ -803,17 +805,14 @@ async function runLocalContext(message,intent){
    };
   }
   const card=el('article',undefined,'result local-context-card');
+  card.dir=fa?'rtl':'ltr';card.lang=fa?'fa':'en';
   card.setAttribute('aria-label',fa?'پاسخ محلی':'Local answer');
-  card.append(el('p',locationReply({intent,result,locale:fa?'fa':'en'}),'answer local-context-reply'));
-  if(result.weather&&Number.isFinite(result.weather.temperature)){
-   const a=el('a',fa?'منبع هواشناسی: MET Norway (CC BY 4.0)':'Weather: MET Norway (CC BY 4.0)','research-link');
-   a.href='https://api.met.no/weatherapi/locationforecast/2.0/documentation';a.target='_blank';a.rel='noopener noreferrer';
-   card.append(a);
-   if(result.city){
-    const cities=el('a',fa?'نام و مرکز شهر: GeoNames (CC BY 4.0)':'City center: GeoNames (CC BY 4.0)','research-link');
-    cities.href='https://www.geonames.org/'+result.city.id+'/';cities.target='_blank';cities.rel='noopener noreferrer';card.append(cities);
-   }
-  }
+  const weatherCard=intent.weather?buildWeatherCard({intent,result,fa}):null;
+  if(weatherCard){
+   card.classList.add('weather-shell');
+   if(intent.time||intent.area)card.append(el('p',locationReply({intent:{...intent,weather:false},result,locale:fa?'fa':'en'}),'answer local-context-reply'));
+   card.append(weatherCard);
+  }else card.append(el('p',locationReply({intent,result,locale:fa?'fa':'en'}),'answer local-context-reply'));
   followReply(()=>$('conversation').append(card));
   turn.completed=true;
  }catch(error){

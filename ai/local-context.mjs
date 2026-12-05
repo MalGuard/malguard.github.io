@@ -1,4 +1,4 @@
-import {getWeatherIntent,positionHelp,renderWeather} from './local-weather.mjs?v=4';
+import {getWeatherIntent,positionHelp,renderWeather} from './local-weather.mjs?v=5';
 export {positionHelp};
 export const locationModeKey='malguard-local-context-v2';
 const modes=new Set(['ask','always','off']);

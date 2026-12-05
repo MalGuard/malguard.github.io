@@ -23,22 +23,23 @@ const base=`http://127.0.0.1:${server.address().port}`;
 let browser;
 try{
  browser=await chromium.launch(launchOptions('chromium'));
- for(const width of [390,1280]){
+ for(const width of [390,834,1280]){
   weather.length=0;
   const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
-  const uiFa=width===390;
-  await context.addInitScript(fa=>{
+  const uiFa=width<1000;
+  await context.addInitScript(({fa,theme})=>{
    localStorage.setItem('malguard.ai.welcome.v3','seen');
    localStorage.setItem('malguard.ai.session.v1','synthetic-session');
    if(fa)localStorage.setItem('malguard.ai.locale.v1','fa');
+   localStorage.setItem('malguard-theme',theme);
    window.qaGeo=0;
    Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(done,fail){
     window.qaGeo++;
     if(window.qaBlockGeo){fail({code:Number(window.qaBlockGeo)});return;}
     done({coords:{latitude:35.689214,longitude:51.389017}});
    }}});
-  },uiFa);
+  },{fa:uiFa,theme:width===834?'light':'dark'});
   const page=await context.newPage();
   const scripts=new Set();
   page.on('request',req=>{if(req.resourceType()==='script'&&new URL(req.url()).origin===base)scripts.add(req.url());});
@@ -108,9 +109,9 @@ try{
   await ask('هوا اینجا چطوره؟',true);
   await expected(/MET Norway/);
   await ask('فردا بارون میاد ؟',true);
-  await expected(/فردا:.*بارش باران.*۰۰:۳۰/u);
+  await expected(/فردا[\s\S]*باران پیش‌بینی می‌شود[\s\S]*۰۰:۳۰/u);
   await ask('پیش‌بینی هوای سه روز آینده رو بگو',true);
-  await expected(/فردا:.*۶ تا ۱۵°C/u);
+  await expected(/فردا[\s\S]*۶ تا ۱۵[\s\S]*درجهٔ سانتی‌گراد/u);
   await ask('آلودگی هوا اینجا چقدره؟',true);
   await expected(/شاخص کیفیت هوا نمی‌دهد/u);
   assert.equal(await consent.isVisible(),false);
@@ -150,11 +151,29 @@ try{
   await expected(/موقعیت دستگاه در دسترس نبود/);
   const positionCalls=await locates();
   await ask('تهران',true);
-  await expected(/محدودهٔ تهران/);
-  assert.match(await localReply.innerText(),/فردا:.*۶ تا ۱۵°C/);
+  await expected(/پیش‌بینی هوا[\s\S]*تهران/);
+  assert.match(await localReply.innerText(),/فردا[\s\S]*۶ تا ۱۵[\s\S]*درجهٔ سانتی‌گراد/u);
   assert.equal(await locates(),positionCalls);
   assert.equal(await consent.isVisible(),false);
   assert.deepEqual(weather.at(-1),{lat:35.7,lon:51.4});
+  const card=localReply.locator('.wx-card');
+  assert.equal(await card.getAttribute('dir'),'rtl');
+  assert.equal(await card.getAttribute('lang'),'fa');
+  assert.deepEqual(await card.locator('.wx-sources a bdi').allTextContents(),['MET Norway','GeoNames']);
+  assert.match(await card.locator('.wx-primary .wx-number').innerText(),/۶ تا ۱۵/u);
+  assert.match(await card.locator('.wx-signal-copy strong').innerText(),/باران پیش‌بینی می‌شود/u);
+  assert.match(await card.locator('.wx-signal-copy p').innerText(),/۰۰:۳۰/u);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.equal(await card.evaluate(node=>node.scrollWidth>node.clientWidth),false);
+  if(process.env.MG_QA_SCREENSHOTS){
+   await page.setViewportSize({width,height:1100});
+   await start();
+   await ask('هوای فردای تهران چطوره؟',true);
+   await expected(/پیش‌بینی هوا[\s\S]*تهران/);
+   assert.equal(await card.locator('svg').count(),1);
+   const path=process.env.MG_QA_SCREENSHOTS+'/MalGuard-Weather-'+width+'.png';
+   await card.screenshot({path,animations:'disabled',scale:'css'});
+  }
   await context.close();
   console.log(`PASS location consent end-to-end at ${width}px`);
  }

@@ -1,5 +1,5 @@
 import {cities} from './weather-cities-data.mjs';
-import {getWeatherIntent} from './local-weather.mjs?v=4';
+import {getWeatherIntent} from './local-weather.mjs?v=5';
 
 const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[يى]/gu,'ی').replace(/ك/gu,'ک')
  .toLowerCase().replace(/[^\p{L}\p{N}\s:]+/gu,' ').replace(/\s+/gu,' ').trim();

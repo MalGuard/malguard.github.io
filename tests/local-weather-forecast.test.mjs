@@ -81,3 +81,19 @@ test('weather distinguishes browser rejection, app opt-out, timeout and upstream
  assert.equal(service.weatherStatus,'forecast-unavailable');
  assert.match(renderWeather({weather:service.weather,status:service.weatherStatus,fa:true}),/سرویس هواشناسی/);
 });
+
+test('structured weather cards carry separate headline, metrics and evidence, without quoted html',()=>{
+ const make=(q,hours=rows,more={})=>renderWeather({weather:{hours},request:getWeatherIntent(q),cityLabel:'تهران',zone:'Asia/Tehran',zoneFromPosition:true,now,fa:true,asCard:true,...more});
+ const forecast=make('هوای فردا چطوره؟');
+ assert.equal(forecast.place,'تهران');
+ assert.equal(forecast.panels[0].label,'فردا');
+ assert.deepEqual(forecast.panels[0].primary,{key:'temperature',name:'بازهٔ دمای هوا',value:'۵ تا ۱۷',unit:'درجهٔ سانتی‌گراد'});
+ assert.equal(forecast.panels[0].metrics.find(m=>m.key==='humidity').value,'۷۵');
+ assert.match(forecast.panels[0].signals[0].detail,/۰۰:۳۰ تا ۰۱:۳۰/);
+ assert.doesNotMatch(forecast.panels[0].signals[0].detail,/احتمال/);
+ const rain=make('فردا اینجا بارون میاد؟');
+ assert.equal(rain.panels[0].primary,null);
+ assert.equal(rain.panels[0].signals[0].summary,'باران پیش‌بینی می‌شود');
+ assert.equal(make('آلودگی هوا اینجا چقدره؟'),null);
+ assert.equal(make('هوای فردا چطوره؟',[]),null);
+});
