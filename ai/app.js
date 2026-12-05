@@ -1,8 +1,8 @@
 import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
-import {createNavigation} from './navigation.mjs?v=ux-v3-20261108';
+import {createNavigation} from './navigation.mjs?v=workspace-20261205';
 import {renderResearchEvidence,attachResearchCitations} from './research-ui.mjs?v=20261108-research1';
 import {mediaFromCatalog,toMediaPayload,callMedia,MEDIA_LIMIT_BYTES} from './media-client.mjs?v=20261108-media1';
-import {installExperienceV2,syncExperienceV2} from './experience-v2.mjs?v=ux-v3-20261108';
+import {installExperienceV2,syncExperienceV2} from './experience-v2.mjs?v=workspace-20261205';
 import {errorMessage} from './error-message.mjs?v=openrouter-routing-20261104-code-budget-20261204-charged-only';
 import {publicFailure,retryDetails} from './service-errors.mjs?v=account-quota-20261030';
 import {apiUrl,readStream} from './client.mjs?v=vercel-auth-stable-20261103';
@@ -107,6 +107,8 @@ Object.assign(copy.en,{retention:'Guests: chats stay on this page. Signed-in cha
 Object.assign(copy.fa,{retention:'گفت‌وگوی مهمان فقط در همین صفحه است. گفت‌وگوی حساب فقط پس از اتصال ذخیره می‌شود. فایل‌ها و پروژه همگام نمی‌شوند؛ نتیجه تضمین امنیت نیست.'});
 Object.assign(copy.en,{navChat:'Chat',navCode:'Code',navWork:'Work',navChatHint:'Ask, write, and explore',navCodeHint:'Build, debug, and preview',navWorkHint:'Inspect files, links, and threats'});
 Object.assign(copy.fa,{navChat:'گفت‌وگو',navCode:'کد',navWork:'کار',navChatHint:'بپرس، بنویس و کشف کن',navCodeHint:'بساز، رفع اشکال کن و پیش‌نمایش بگیر',navWorkHint:'بررسی فایل، لینک و تهدیدها'});
+Object.assign(copy.en,{workSurfaceNote:'Choose an inspection tool. Findings show the evidence and its limits.',workLocalTools:'On-device tools',workLocalLink:'Link structure',workLocalFile:'File fingerprint'});
+Object.assign(copy.fa,{workSurfaceNote:'یه ابزار انتخاب کن؛ نتیجه، شواهد و محدودیت‌های بررسی رو نشون می‌ده.',workLocalTools:'ابزارهای روی دستگاه',workLocalLink:'ساختار لینک',workLocalFile:'اثر انگشت فایل'});
 Object.assign(copy.en,{thinkingToggle:'Thinking',thinkingActive:'Deep reasoning enabled (more quota)',thinkingInactive:'Enable deeper reasoning (may use more quota)',thinkingUnavailable:'Thinking requires an available reasoning model for this section'});
 Object.assign(copy.fa,{thinkingToggle:'تفکر',thinkingActive:'تفکر عمیق فعال (مصرف سهمیه بیشتر)',thinkingInactive:'فعال‌سازی تفکر عمیق (مصرف سهمیه بیشتر)',thinkingUnavailable:'برای این بخش مدل استدلالی فعال در دسترس نیست'});
 function switchMode(next,{carryDraft=false}={}){

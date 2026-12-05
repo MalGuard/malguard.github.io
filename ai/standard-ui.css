@@ -385,3 +385,59 @@ html:root body.mg-pro :is(.composer-shell, dialog:not(.mg-usage-dialog)) {box-sh
 .entry-gate[data-session-entry] .entry-session-status{display:block;color:var(--mg-muted,#78696e);line-height:1.55}
 .entry-gate[data-session-entry] :is(#entry-signin,#entry-signup,.entry-description){display:none!important}
 .entry-gate #entry-retry[hidden]{display:none!important}
+
+/* Production app: primary Chat/Code switch, Work in the sidebar, real controls untouched. */
+html:root body.mg-pro.mg-ai-v2>.site-header{
+ display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);align-items:center;gap:6px;
+}
+html:root body.mg-pro.mg-ai-v2 #navigation-toggle{grid-column:1;grid-row:1;justify-self:start}
+html:root body.mg-pro.mg-ai-v2 .experience-tabs{
+ display:flex!important;grid-column:2;grid-row:1;align-items:center;justify-self:center;gap:2px!important;padding:3px!important;
+ background:color-mix(in srgb,var(--s-surface) 86%,var(--s-bg))!important;border-radius:999px!important;
+}
+html:root body.mg-pro.mg-ai-v2 .experience-tabs .experience-tab{
+ min-width:64px;min-height:34px;padding:4px 11px!important;border-radius:999px!important;white-space:nowrap;box-shadow:none;
+}
+html:root body.mg-pro.mg-ai-v2 .experience-tab[hidden],
+html:root body.mg-pro.mg-ai-v2 :is(.experience-tab svg,.experience-current,.pro-brand){display:none!important}
+html:root body.mg-pro.mg-ai-v2 .header-actions{grid-column:3;grid-row:1;justify-self:end;min-width:0;gap:4px}
+html:root body.mg-pro.mg-ai-v2 #usage-entry:not([hidden]){
+ display:inline-flex!important;align-items:center;border:1px solid var(--s-border)!important;border-radius:999px!important;
+ padding:4px 8px!important;white-space:nowrap;color:var(--s-text)!important;
+}
+html:root body.mg-pro #navigation-mode-worker[aria-pressed=true]{background:var(--s-hover)!important;font-weight:650!important}
+html:root body.mg-pro.mg-ai-v2 .composer-shell.pro-compact{min-height:56px!important}
+html:root body.mg-pro.mg-ai-v2 .composer-shell:not(.pro-compact){min-height:103px}
+html:root body.mg-pro.mg-ai-v2 .composer-shell:not(:has(.pro-select.is-open,#attach-toggle[aria-expanded=true])){
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--s-text) 6%,transparent),var(--s-shadow)!important;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--s-text) 3%,transparent),transparent 80%),var(--s-surface)!important;
+}
+html:root body.mg-pro.mg-ai-v2 .composer-shell:focus-within{border-color:color-mix(in srgb,var(--site-accent,#9fdb46) 54%,var(--s-border))!important}
+html:root body.mg-pro #workspace-panel:not([hidden]){
+ padding:15px clamp(12px,2.4vw,20px)!important;border-radius:20px!important;
+ border:1px solid var(--s-border)!important;background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--site-accent,#9fdb46) 11%,transparent),transparent 68%),var(--s-surface)!important;
+}
+html[dir=rtl]:root body.mg-pro #workspace-panel:not([hidden]){
+ background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--site-accent,#9fdb46) 11%,transparent),transparent 68%),var(--s-surface)!important;
+}
+.work-surface-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.work-surface-head h2{color:var(--s-text);font-size:clamp(1.05rem,3vw,1.35rem);font-weight:620;letter-spacing:-.02em;margin:0}
+.work-surface-head p{font-size:.82rem;color:var(--s-muted);margin:3px 0 0}
+.work-surface-icon{display:grid;place-items:center;flex:0 0 34px;block-size:34px;border-radius:10px;border:1px solid var(--s-border);color:var(--s-text);background:var(--s-hover)}
+.work-surface-icon svg{width:19px;height:19px}
+.work-local-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;margin-block:10px;color:var(--s-muted);font-size:.78rem}
+.work-local-tools a{padding:4px 8px;border:1px solid var(--s-border);border-radius:999px;color:var(--s-text)!important;text-decoration:none}
+.work-local-tools a:is(:hover,:focus-visible){background:var(--s-hover)}
+@media(max-width:940px){
+ html:root body.mg-pro.mg-ai-v2 .header-actions :is(.pro-help-link,.pro-theme,#pro-language){display:none!important}
+}
+@media(max-width:760px){
+ html:root body.mg-pro.mg-ai-v2 .experience-tabs .experience-tab{min-width:51px;min-height:34px;padding-inline:7px!important;font-size:13px!important}
+ html:root body.mg-pro.mg-ai-v2 .composer-shell.pro-compact{min-height:62px!important;gap:5px!important}
+ html:root body.mg-pro.mg-ai-v2 .header-actions #usage-entry{font-size:12px!important;padding-inline:5px!important}
+ html:root body.mg-pro.mg-ai-v2 .header-actions{gap:2px}
+}
+@media(max-width:390px){
+ html:root body.mg-pro.mg-ai-v2 .pro-compact .pro-select-label{max-width:68px}
+ html:root body.mg-pro.mg-ai-v2 .pro-compact .composer-actions{gap:3px!important}
+}

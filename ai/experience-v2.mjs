@@ -63,13 +63,20 @@ export function syncExperienceV2(state){if(installed)installed.state={...state};
 export function installExperienceV2(){
  if(installed)return;
  installed={state:{mode:'chat',locale:'en'}};
- const openMode=mode=>{
+ const openMode=(mode,{focusMessage=true}={})=>{
   if(installed.state.busy||!MODE_LINKS[mode])return;
   $(MODE_LINKS[mode])?.click();
-  $('message')?.focus({preventScroll:true});
+  if(focusMessage)$('message')?.focus({preventScroll:true});
  };
  for(const [mode,id] of [['chat','experience-chat'],['worker','experience-worker'],['build','experience-build']]){
-  const button=$(id);if(button)button.addEventListener('click',()=>openMode(mode));
+  const button=$(id);if(button)button.addEventListener('click',()=>openMode(mode,{focusMessage:false}));
+ }
+ for(const [id,other] of [['experience-chat','experience-build'],['experience-build','experience-chat']]){
+  $(id)?.addEventListener('keydown',event=>{
+   if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+   const next=$(other);if(!next||next.disabled)return;
+   event.preventDefault();next.click();next.focus();
+  });
  }
  for(const b of document.querySelectorAll('[data-quick-index]')){
   b.addEventListener('click',()=>{
