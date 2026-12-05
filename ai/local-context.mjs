@@ -1,4 +1,5 @@
-import {getWeatherIntent,renderWeather} from './local-weather.mjs?v=2';
+import {getWeatherIntent,positionHelp,renderWeather} from './local-weather.mjs?v=3';
+export {positionHelp};
 export const locationModeKey='malguard-local-context-v2';
 const modes=new Set(['ask','always','off']);
 export function readLocationMode(storage){
@@ -44,17 +45,26 @@ export function locateOnce({geolocation,signal,onFailure}={}){
    {enableHighAccuracy:false,maximumAge:0,timeout:8500});}catch(error){fail(error);}
  });
 }
-export async function collectLocalContext({intent,mode,consent,rememberAlways,geolocation,fetchWeather,lookupZone,deviceZone,signal}){
+export async function collectLocalContext({intent,mode,consent,rememberAlways,forgetAlways,geolocation,fetchWeather,lookupZone,deviceZone,signal}){
  signal?.throwIfAborted();
  if(!intent?.time&&!intent?.area&&!intent?.weather)return null;
  const wantsWeather=intent.weather&&intent.weatherQuery?.period!=='unsupported';
- const decision=(!wantsWeather&&!intent.time&&!intent.area)||mode==='off'?'decline':mode==='always'?'once':await consent(intent);
+ const needsPosition=!!(wantsWeather||intent.time||intent.area);
+ let locationStatus=mode==='off'?'app-off':'app-declined',pending;
+ const beginPosition=()=>pending??=locateOnce({geolocation,signal,onFailure:reason=>{locationStatus=reason;}});
+ const decision=!needsPosition||mode==='off'?'decline':mode==='always'?'once':await consent(intent,beginPosition);
  signal?.throwIfAborted();
- if(decision==='always')rememberAlways?.();
  const approved=decision==='once'||decision==='always';
- let weatherStatus=wantsWeather?(mode==='off'?'app-off':approved?'position-unavailable':'app-declined'):undefined;
- let coordinates=approved?await locateOnce({geolocation,signal,onFailure:reason=>{if(wantsWeather)weatherStatus=reason;}}):null;
+ let coordinates=approved?await beginPosition():null;
  signal?.throwIfAborted();
+ if(coordinates){
+  locationStatus=undefined;
+  if(decision==='always')rememberAlways?.();
+ }else if(mode==='always'&&locationStatus==='browser-blocked'){
+  // Keep the OS/browser block, but no longer hide the app's per-message question.
+  forgetAlways?.();
+ }
+ let weatherStatus=wantsWeather?locationStatus:undefined;
  let zone=deviceZone||Intl.DateTimeFormat().resolvedOptions().timeZone;
  let zoneFromPosition=false,weather=null;
  try{
@@ -74,7 +84,7 @@ export async function collectLocalContext({intent,mode,consent,rememberAlways,ge
  }catch{/* Never substitute guessed weather. */}
  coordinates=null;
  signal?.throwIfAborted();
- return {zone,zoneFromPosition,weather,...(weatherStatus?{weatherStatus}:{})};
+ return {zone,zoneFromPosition,weather,...(weatherStatus?{weatherStatus}:{}),...(intent.area&&locationStatus?{locationStatus}:{})};
 }
 export function locationReply({intent,result,locale='en',now=new Date()}){
  const fa=locale==='fa',copy=[];
@@ -86,7 +96,7 @@ export function locationReply({intent,result,locale='en',now=new Date()}){
  }
  if(intent.area){
   copy.push(result.zoneFromPosition?(fa?`منطقهٔ زمانیِ موقعیتت: ${result.zone}. این نام، شهر یا نشانی دقیق را مشخص نمی‌کند.`:`Your location’s time zone is ${result.zone}. It does not identify an exact city or address.`)
-    :(fa?'موقعیت در دسترس نبود. می‌تونی اسم شهرت رو بنویسی.':'Location was not available. You can enter your city instead.'));
+    :positionHelp(result.locationStatus,fa));
  }
  if(intent.weather)copy.push(renderWeather({weather:result.weather,status:result.weatherStatus,request:intent.weatherQuery,zone:result.zone,zoneFromPosition:result.zoneFromPosition,now,fa}));
  return copy.join('\n\n');

@@ -1,4 +1,4 @@
-import {collectLocalContext,localIntent,locationModeKey,locationReply,readLocationMode,saveLocationMode} from './local-context.mjs?v=4';
+import {collectLocalContext,localIntent,locationModeKey,locationReply,locateOnce,positionHelp,readLocationMode,saveLocationMode} from './local-context.mjs?v=5';
 import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
 import {createNavigation} from './navigation.mjs?v=workspace-20261205';
 import {renderResearchEvidence,attachResearchCitations} from './research-ui.mjs?v=auto-web1';
@@ -731,19 +731,23 @@ $('message').addEventListener('keydown',event=>{
 function localizeLocationControls(){
  const fa=locale==='fa';
  const control=$('location-mode');
+ $('location-settings-title').textContent=fa?'موقعیت مکانی دستگاه':'Device location';
+ $('location-browser-test').textContent=fa?'درخواست یا بررسی مجوز مرورگر':'Request or check browser permission';
+ $('location-browser-help').textContent=fa?'این بررسی موقعیتت رو به سرور نمی‌فرسته. اگر مرورگر قبلاً رد کرده، مجوز موقعیت این سایت رو توی تنظیمات مرورگر تغییر بده.':'This check does not send your location to a server. If your browser previously blocked access, change this site’s location permission in the browser.';
+ renderLocationTester();
  $('location-mode-label').textContent=fa?'موقعیت برای پاسخ‌های محلی':'Location for local answers';
  $('location-mode-help').textContent=fa?'«همیشه» فقط برای پرسش‌های مرتبط در همین مرورگر است، نه در پس‌زمینه. برای هواشناسی، فقط محدودهٔ تقریبی به MET Norway فرستاده می‌شود.':'Always applies only to relevant questions in this browser, never in the background. Weather sends only an approximate area to MET Norway.';
  const labels=fa?['هر بار بپرس','همیشه اجازه بده','خاموش']:['Ask each time','Always allow','Off'];
  Array.from(control.options,(option,i)=>{option.textContent=labels[i];});
 }
-async function requestLocalPermission(intent,signal,fa){
+async function requestLocalPermission(intent,signal,fa,beginPosition){
  const dialog=$('location-consent');
  $('location-consent-title').textContent=fa?'اجازه می‌دی از موقعیتت استفاده کنم؟':'Use your location?';
  dialog.dir=fa?'rtl':'ltr';
  dialog.lang=fa?'fa':'en';
  $('location-consent-copy').textContent=fa
-  ?'«فقط همین بار» برای همین پیام است. «همیشه» فقط برای پرسش‌های مرتبط در این مرورگر است و از تنظیمات حریم خصوصی می‌توانی خاموشش کنی.'
-  :'“Allow once” applies only to this message. “Always allow” applies only to relevant questions in this browser and can be turned off in Privacy settings.';
+  ?'«فقط همین بار» برای همین پیام است. «همیشه» فقط برای پرسش‌های مرتبط در این مرورگر است و از تنظیمات ← دسترسی‌ها می‌تونی خاموشش کنی.'
+  :'“Allow once” applies only to this message. “Always allow” applies only to relevant questions in this browser and can be turned off in Settings → Permissions.';
  $('location-consent-detail').textContent=fa
   ?`${intent.weather?'این پیش‌بینی به موقعیت تقریبی نیاز دارد. ':''}موقعیت دقیق روی دستگاه می‌ماند. برای سؤال‌های هواشناسی، فقط محدوده‌ای حدود ۱۰ کیلومتر به MET Norway فرستاده می‌شود. این پاسخ‌ها در تاریخچه ذخیره نمی‌شوند.`
   :`${intent.weather?'This forecast needs an approximate location. ':''}Precise location stays on-device. For weather questions, only an approximately 10 km area is sent to MET Norway. These answers are not saved to chat history.`;
@@ -752,11 +756,16 @@ async function requestLocalPermission(intent,signal,fa){
  $('location-always').textContent=fa?'همیشه اجازه بده':'Always allow';
  signal.throwIfAborted();
  const abort=()=>{if(dialog.open)dialog.close('decline');};
+ const form=dialog.querySelector('form');
+ const accept=event=>{
+  if(!signal.aborted&&['once','always'].includes(event.submitter?.value))beginPosition();
+ };
+ form.addEventListener('submit',accept);
  signal.addEventListener('abort',abort,{once:true});
  try{
   dialog.returnValue='decline';dialog.showModal();
   return await new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
- }finally{signal.removeEventListener('abort',abort);}
+ }finally{signal.removeEventListener('abort',abort);form.removeEventListener('submit',accept);}
 }
 async function runLocalContext(message,intent){
  const turn=beginTurn('preparing',{recordTiming:false}),signal=turn.controller.signal,fa=/[\u0600-\u06ff]/u.test(message)||locale==='fa';
@@ -765,8 +774,9 @@ async function runLocalContext(message,intent){
  if($('message').value.trim()===message)$('message').value='';
  try{
   const result=await collectLocalContext({intent,mode:$('location-mode').value,geolocation:navigator.geolocation,signal,
-   consent:kind=>requestLocalPermission(kind,signal,fa),
+   consent:(kind,beginPosition)=>requestLocalPermission(kind,signal,fa,beginPosition),
    rememberAlways:()=>{if(saveLocationMode(permissionStorage,'always'))$('location-mode').value='always';},
+   forgetAlways:()=>{rememberLocationAsAsk();renderLocationTester();},
    lookupZone:async(lat,lon)=>(await import('./vendor/tz-lookup-6.1.25.mjs')).default(lat,lon),
    fetchWeather:async grid=>{
     const response=await fetch('/api/local-weather',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(grid),signal:AbortSignal.any([signal,AbortSignal.timeout(8500)])});
@@ -877,20 +887,50 @@ $('composer').onsubmit=async event=>{
  }catch(error){if(turn.controller.signal.aborted)stopped(turn);else showError({error:error.name==='TimeoutError'||error.name==='AbortError'?'provider_timeout':'network_error'});}finally{endTurn(turn);$('remove-file').click();$('isolation-consent').checked=false;}
 };
 let permissionStorage;try{permissionStorage=globalThis.localStorage;}catch{}
-const locationMode=$('location-mode');
+const locationMode=$('location-mode'),locationTester=$('location-browser-test');
+let permissionCheck,permissionResult;
 locationMode.value=readLocationMode(permissionStorage);
+function renderLocationTester(){
+ const fa=locale==='fa',status=$('location-browser-status');
+ locationTester.disabled=locationMode.value==='off'||!!permissionCheck;
+ status.hidden=!permissionResult;
+ status.textContent=permissionResult==='checking'?(fa?'در حال بررسی مجوز مرورگر…':'Checking browser permission…'):
+  permissionResult==='verified'?(fa?'مرورگر اجازه داد. در این بررسی موقعیتت ارسال یا ذخیره نشد.':'Browser access worked. This check did not send or save your location.'):
+  permissionResult?positionHelp(permissionResult,fa):'';
+}
 function cancelPendingLocation(){
  if(activeTurn?.localContext)activeTurn.controller.abort();
+ permissionCheck?.abort();
+ permissionCheck=null;permissionResult=null;
 }
 locationMode.onchange=()=>{
  cancelPendingLocation();
  saveLocationMode(permissionStorage,locationMode.value);
+ renderLocationTester();
 };
 window.addEventListener('storage',event=>{
  if(event.key!==locationModeKey&&event.key!==null)return;
  cancelPendingLocation();
  locationMode.value=readLocationMode(permissionStorage);
+ renderLocationTester();
 });
+locationTester.onclick=async()=>{
+ if(locationMode.value==='off'||permissionCheck)return;
+ const controller=new AbortController();
+ permissionCheck=controller;permissionResult='checking';
+ let reason='position-unavailable';
+ const attempt=locateOnce({geolocation:navigator.geolocation,signal:controller.signal,onFailure:value=>{reason=value;}});
+ renderLocationTester();
+ // This diagnostic deliberately consumes only a yes/no result; no location value leaves the page.
+ const successful=!!await attempt;
+ if(permissionCheck!==controller||controller.signal.aborted)return;
+ permissionCheck=null;permissionResult=successful?'verified':reason;
+ if(!successful&&reason==='browser-blocked'&&locationMode.value==='always')rememberLocationAsAsk();
+ renderLocationTester();
+};
+function rememberLocationAsAsk(){
+ saveLocationMode(permissionStorage,'ask');locationMode.value='ask';
+}
 const saved=readPermissions(permissionStorage);
 for(const [name,id]of Object.entries(permissionInputs)){$(id).checked=saved[name];$(id).onchange=()=>savePermissions(permissionStorage,Object.fromEntries(Object.entries(permissionInputs).map(([k,v])=>[k,$(v).checked])));}
 $('revoke-permissions').onclick=()=>{$('build-share-code').checked=false;$('isolation-consent').checked=false;$('free-fallback-consent').checked=false;revokePermissions(permissionStorage);locationMode.value='off';locationMode.onchange();for(const id of Object.values(permissionInputs))$(id).checked=false;};

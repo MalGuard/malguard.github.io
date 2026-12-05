@@ -106,8 +106,8 @@ function enhanceSettings(){
  close.onclick=()=>dlg.close();head.append(title,close);
  const tabs=make('div','pro-settings-tabs');tabs.setAttribute('role','tablist');
  const body=make('div','pro-settings-body');
- const IDS=['account','reports','plans','appearance','chat','general','models','data'];
- const NAMES={general:['General','عمومی'],appearance:['Appearance','ظاهر'],models:['Models','مدل‌ها'],reports:['Reports','گزارش‌ها'],account:['Profile','پروفایل'],plans:['Plans','اشتراک'],chat:['Chat preferences','تنظیمات چت'],data:['Privacy & data','حریم خصوصی']};
+ const IDS=['account','permissions','reports','plans','appearance','chat','general','models','data'];
+ const NAMES={general:['General','عمومی'],appearance:['Appearance','ظاهر'],models:['Models','مدل‌ها'],reports:['Reports','گزارش‌ها'],permissions:['Permissions','دسترسی‌ها'],account:['Profile','پروفایل'],plans:['Plans','اشتراک'],chat:['Chat preferences','تنظیمات چت'],data:['Privacy & data','حریم خصوصی']};
  const tabBtn={},paneEl={};let current='account';
  function fillReports(){
   const target=paneEl.reports;
@@ -163,8 +163,12 @@ function enhanceSettings(){
  accIn.onclick=()=>{dlg.close();$('account')?.click();};accUp.onclick=()=>{dlg.close();($('sign-up')||$('account'))?.click();};
  const extras=addProfileSettings({pane:acc,chat:paneEl.chat,plansPane:paneEl.plans,accountStatus:accStatus,inButton:accIn,upButton:accUp,langPane:a,langRow});
  const help=make('a','pro-set-btn');help.href='/ai/help/';g.append(help);
+ const locationCard=$('location-settings-card');
+ if(locationCard)move(locationCard,paneEl.permissions);
+ const manageLocation=make('button','pro-set-btn');manageLocation.type='button';
+ manageLocation.onclick=()=>{showTab('permissions');tabBtn.permissions.focus();};
  const d=paneEl.data;const perm=$('permissions');
- if(perm){const intro=make('p','pro-set-hint');intro.id='pro-perm-intro';d.append(intro);perm.querySelectorAll('label').forEach(asSwitch);move(perm.querySelector('fieldset'),d);move($('revoke-permissions'),d);perm.hidden=true;}
+ if(perm){const intro=make('p','pro-set-hint');intro.id='pro-perm-intro';d.append(intro,manageLocation);perm.querySelectorAll('label').forEach(asSwitch);move(perm.querySelector('fieldset'),d);move($('revoke-permissions'),d);perm.hidden=true;}
  move(content.querySelector('.footer-note'),d);move(content.querySelector('.privacy-link'),d);
  content.querySelector('.settings-general')?.setAttribute('hidden','');
  $('revoke-permissions')?.classList.add('pro-set-btn','danger');
@@ -175,6 +179,7 @@ function enhanceSettings(){
   dlg.querySelectorAll('[data-setting-en]').forEach(n=>{n.textContent=t(n.dataset.settingEn,n.dataset.settingFa);});
   const trigger=$('top-settings');trigger.title=t('Settings','تنظیمات');trigger.setAttribute('aria-label',trigger.title);trigger.querySelector('span').textContent=trigger.title;close.setAttribute('aria-label',t('Close settings','بستن تنظیمات'));
   IDS.forEach(id=>tabBtn[id].textContent=t(...NAMES[id]));
+  manageLocation.textContent=t('Open location permissions','دسترسی موقعیت مکانی');
   if(current==='reports')fillReports();
   themeMeta.querySelector('.pro-set-label').textContent=t('Theme','تم');
   themeMeta.querySelector('.pro-set-hint').textContent=t('Choose day, night, or automatic.','روز، شب یا خودکار را انتخاب کن.');

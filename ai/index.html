@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="./style.css?v=thinking-new-20261108-lite-v1"><link rel="stylesheet" href="./account-state.css?v=20261201"><link rel="stylesheet" href="./usage-view.css?v=20261202-brands">
   <script src="./demo.js?v=20261110"></script>
   <script type="module" src="./session-entry.mjs?v=20261204-quiet"></script>
-  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet-workspace-20261205-model-web1-local-context4-auto-tier1-feedback1"></script>
-<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=local-context2" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=auto-web1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261205-profile-keyboard-auto-web1-feedback1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261205-profile-keyboard-auto-web1-local-context2-feedback1"><link rel="stylesheet" href="/assets/unified-web/account.css"><link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"><link rel="stylesheet" href="/assets/editorial/sitewide.css?v=phosphor-release"></head>
+  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet-workspace-20261205-model-web1-local-context5-auto-tier1-permissions1"></script>
+<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=local-context2" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=auto-web1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261205-profile-keyboard-auto-web1-permissions1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261205-profile-keyboard-auto-web1-local-context2-permissions1"><link rel="stylesheet" href="/assets/unified-web/account.css"><link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"><link rel="stylesheet" href="/assets/editorial/sitewide.css?v=phosphor-release"></head>
 <body class="mg-deep-space mg-ai-v2 auth-required">
   <main id="entry-gate" class="entry-gate" aria-labelledby="entry-title">
     <section class="entry-content">
@@ -74,10 +74,15 @@
               <label><input type="checkbox" id="website-consent"><span data-i18n="websiteConsent">Retrieve public HTML and observed redirects; DNS resolvers and destinations will see the address.</span></label>
               <label><input type="checkbox" id="lookup-consent"><span data-i18n="lookupConsent">Send the hash to MalwareBazaar, URL to URLhaus as appropriate; check OpenPhish if enabled on the server.</span></label>
               <label><input type="checkbox" id="automatic-web-consent"><span data-i18n="automaticWebPermission">Allow automatic web search when a question needs current information. Only a short search query goes to the search provider.</span></label>
-              <div class="location-setting"><label for="location-mode" id="location-mode-label">Location for local answers</label>
+              <section class="location-setting" id="location-settings-card" aria-labelledby="location-settings-title">
+                <h3 id="location-settings-title">Device location</h3>
+                <label for="location-mode" id="location-mode-label">Location for local answers</label>
                 <select id="location-mode" aria-describedby="location-mode-help"><option value="ask">Ask each time</option><option value="always">Always allow</option><option value="off">Off</option></select>
                 <p id="location-mode-help">Always applies only to relevant questions in this browser. Weather sends only an approximate area to MET Norway.</p>
-              </div>
+                <button id="location-browser-test" class="pro-set-btn" type="button" aria-describedby="location-browser-help">Request or check browser permission</button>
+                <p id="location-browser-help">This check does not send your position to any server. If your browser blocked location, change this site's permission in the browser.</p>
+                <p id="location-browser-status" class="location-browser-status" role="status" aria-live="polite" hidden></p>
+              </section>
               <label><input type="checkbox" id="model-consent"><span data-i18n="modelConsent">Send conversation text to the selected model provider. Files and tool evidence are never sent to the model.</span></label>
               <label><input type="checkbox" id="free-fallback-consent"><span data-i18n="freeFallbackConsent">On provider failure, send this conversation to a free OpenRouter model, or to Groq/Gemini only when MalGuard has separately verified those accounts are free-tier. Independent limits apply; no paid-model fallback.</span></label>
             </fieldset>

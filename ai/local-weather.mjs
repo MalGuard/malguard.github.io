@@ -65,6 +65,17 @@ function addDays(key,n){return new Date(Date.parse(key+'T00:00:00Z')+n*86400000)
 const validNumber=Number.isFinite;
 const condition=(s,fa)=>conditions[s]?.[fa?0:1];
 const limit=7;
+export function positionHelp(status,fa){
+  const copy={
+   'app-off': ['موقعیت در تنظیمات مالگارد خاموشه. از «تنظیمات ← دسترسی‌ها» می‌تونی فعالش کنی.', 'Location is off in MalGuard. You can enable it in Settings → Permissions.'],
+   'app-declined': ['برای این پیام اجازهٔ موقعیت ندادی.', 'You did not allow location for this message.'],
+   'browser-blocked': ['مرورگر اجازهٔ موقعیت رو به مالگارد نداد. اگر می‌خوای از موقعیت دستگاه استفاده کنی، مجوز موقعیت این سایت رو در تنظیمات مرورگر روی «پرسیدن» یا «اجازه» بذار.', 'Your browser blocked location for MalGuard. Set this site’s location permission to Ask or Allow in your browser.'],
+   'position-timeout': ['دستگاه به‌موقع موقعیت رو پیدا نکرد.', 'The device didn’t find a location in time.'],
+   'position-unavailable': ['موقعیت دستگاه در دسترس نبود.', 'Device location was unavailable.'],
+   'forecast-unavailable': ['موقعیت دریافت شد، ولی سرویس هواشناسی برای این محدوده جواب نداد. می‌تونی دوباره امتحان کنی.', 'Location was available, but the weather service did not return a forecast. You can try again.']
+  }[status]??['منطقهٔ زمانی از موقعیت در دسترس نبود.','A time zone could not be established from the location.'];
+ return copy[fa?0:1];
+}
 export function renderWeather({weather,status,request={},zone,zoneFromPosition,now,fa}){
  const num=new Intl.NumberFormat(fa?'fa-IR':'en-GB',{maximumFractionDigits:1}).format;
  const timeFormatter=new Intl.DateTimeFormat(fa?'fa-IR':'en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -73,15 +84,7 @@ export function renderWeather({weather,status,request={},zone,zoneFromPosition,n
  if(request.field==='airQuality')return text('سرویس فعلی هواشناسی شاخص کیفیت هوا نمی‌دهد. برای این سؤال موقعیتت رو نمی‌گیرم.','The forecast provider does not supply air quality, so this question does not request your location.');
  if(request.period==='unsupported')return text('پیش‌بینی محلی را تا ۷ روز پیش‌رو نشان می‌دم. بازهٔ کوتاه‌تری بپرس.','Local forecasts cover up to seven upcoming days. Ask for a shorter period.');
  if(!weather){
-  const copy={
-   'app-off': ['موقعیت در تنظیمات مالگارد خاموشه. از «تنظیمات ← داده‌ها و حریم خصوصی» می‌تونی فعالش کنی.', 'Location is off in MalGuard. You can enable it in Settings → Data and privacy.'],
-   'app-declined': ['برای این پیام اجازهٔ موقعیت ندادی.', 'You did not allow location for this message.'],
-   'browser-blocked': ['مرورگر اجازهٔ موقعیت رو به مالگارد نداد. اگر می‌خوای از موقعیت دستگاه استفاده کنی، مجوز موقعیت این سایت رو در مرورگر بررسی کن.', 'Your browser blocked location for MalGuard. Check the site’s location permission to use your device location.'],
-   'position-timeout': ['دستگاه به‌موقع موقعیت رو پیدا نکرد.', 'The device didn’t find a location in time.'],
-   'position-unavailable': ['موقعیت دستگاه در دسترس نبود.', 'Device location was unavailable.'],
-   'forecast-unavailable': ['موقعیت دریافت شد، ولی سرویس هواشناسی برای این محدوده جواب نداد. می‌تونی دوباره امتحان کنی.', 'Location was available, but the weather service did not return a forecast. You can try again.']
-  }[status]??['هواشناسی موقعیتت در دسترس نبود.','No local forecast is available.'];
-  return text(...copy)+' '+text('اگر نمی‌خوای موقعیت بدی، اسم شهر رو بنویس؛ دما رو حدس نمی‌زنم.','If you prefer not to share location, enter a city. I won’t guess the weather.');
+  return positionHelp(status,fa)+' '+text('اگر نمی‌خوای موقعیت بدی، اسم شهر رو بنویس؛ دما رو حدس نمی‌زنم.','If you prefer not to share location, enter a city. I won’t guess the weather.');
  }
  const dates=new Intl.DateTimeFormat('en-CA',{timeZone:zone,calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});
  const nowTs=+now,reference=dayKey(nowTs,dates),futureMin=nowTs-30*60000;

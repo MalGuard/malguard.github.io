@@ -25,7 +25,7 @@ test('a clock lookup uses the coordinates only on-device and discloses the devic
  const result=await run();
  assert.equal(result.zone,'Asia/Tehran');assert.equal(result.zoneFromPosition,true);
  const no=await run({consent:async()=>'decline',geolocation:{getCurrentPosition:()=>assert.fail('denied lookup')}});
- assert.deepEqual(no,{zone:'UTC',zoneFromPosition:false,weather:null});
+ assert.deepEqual(no,{zone:'UTC',zoneFromPosition:false,weather:null,locationStatus:'app-declined'});
  const msg=locationReply({intent:{time:true,area:false,weather:false},result,locale:'fa',now:new Date('2026-12-05T12:00Z')});
  assert.match(msg,/۱۵:۳۰/);assert.doesNotMatch(msg,/35\.68|51\.38/u);
 });
@@ -124,4 +124,24 @@ test('browser geolocation is allowed only in MalGuard AI and not used by its the
  }
  const theme=readFileSync(new URL('../assets/precision/mg-theme.js',import.meta.url),'utf8');
  assert.match(theme,/function requestLocation\(\)\{\s*if\([^\n]*location\.pathname/u);
+});
+
+test('always is not remembered if the browser blocks it; an obsolete always grant resets to Ask',async()=>{
+ const geo={getCurrentPosition(_,fail){fail({code:1});}};
+ let saved=0,forgotten=0,requests=0;
+ const props={geolocation:geo,rememberAlways:()=>saved++,forgetAlways:()=>forgotten++,fetchWeather:()=>assert.fail('never send location when blocked')};
+ const first=await run({...props,consent:async(_,begin)=>{requests++;await begin();return 'always';}});
+ assert.equal(first.locationStatus,'browser-blocked');
+ assert.equal(saved,0);assert.equal(requests,1);
+ const second=await run({...props,mode:'always',consent:()=>assert.fail('already allowed in app')});
+ assert.equal(second.locationStatus,'browser-blocked');assert.equal(forgotten,1);
+ assert.match(locationReply({intent:{area:true},result:second,locale:'fa'}),/مرورگر اجازه/);
+ const retry=await run({...props,consent:async()=>{requests++;return 'decline';}});
+ assert.equal(retry.locationStatus,'app-declined');assert.equal(requests,2);
+});
+test('taking coordinates inside the approval action still calls the browser only once',async()=>{
+ let invocations=0,remembered=false;
+ const answer=await run({geolocation:{getCurrentPosition(ok){invocations++;ok({coords:sample});}},rememberAlways:()=>{remembered=true;},
+  consent:async(_,begin)=>{await begin();assert.equal(remembered,false);return 'always';}});
+ assert.equal(answer.zone,'Asia/Tehran');assert.equal(invocations,1);assert.equal(remembered,true);
 });

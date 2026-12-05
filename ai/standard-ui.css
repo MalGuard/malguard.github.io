@@ -565,3 +565,7 @@ html:root body.mg-pro .web-result-notice{font-size:.79rem;color:var(--ai-seconda
 .model-download-tip{margin-block:12px;font-size:.88rem;line-height:1.55}
 .model-download-tip p{margin:0}
 .model-download-tip a{width:fit-content;text-decoration:underline;text-underline-offset:.2em}
+
+.location-setting h3{margin:0 0 4px;line-height:1.35;color:var(--ai-text)}
+.location-setting .pro-set-btn{justify-self:start;margin-block-start:5px}
+.location-setting .location-browser-status:not([hidden]){padding:10px;border:1px solid var(--p-border,var(--border));border-radius:10px;color:var(--ai-text)}

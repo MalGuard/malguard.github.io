@@ -33,8 +33,9 @@ try{
    localStorage.setItem('malguard.ai.session.v1','synthetic-session');
    if(fa)localStorage.setItem('malguard.ai.locale.v1','fa');
    window.qaGeo=0;
-   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(done){
+   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(done,fail){
     window.qaGeo++;
+    if(window.qaBlockGeo){fail({code:1});return;}
     done({coords:{latitude:35.689214,longitude:51.389017}});
    }}});
   },uiFa);
@@ -115,7 +116,7 @@ try{
   assert.equal(await consent.isVisible(),false);
   assert.equal(await locates(),4);
   await page.locator('#top-settings').click();
-  await page.locator('#pro-tab-data').click();
+  await page.locator('#pro-tab-permissions').click();
   await page.locator('#location-mode').selectOption('off');
   await closeSettings(page);
   await ask('الان ساعت چنده؟',true);
@@ -123,6 +124,26 @@ try{
   assert.equal(await key(),'off');
   assert.equal(await locates(),4);
   assert.equal(weather.length,4);
+  await page.locator('#top-settings').click();
+  await page.locator('#pro-tab-permissions').click();
+  assert.equal(await page.locator('#location-browser-test').isDisabled(),true);
+  await page.locator('#location-mode').selectOption('always');
+  await page.evaluate(()=>{window.qaBlockGeo=true;});
+  await page.locator('#location-browser-test').click();
+  assert.match(await page.locator('#location-browser-status').innerText(),uiFa?/مرورگر اجازه/:/browser blocked/i);
+  assert.equal(await key(),'ask');
+  await page.evaluate(()=>{window.qaBlockGeo=false;});
+  await page.locator('#location-browser-test').click();
+  assert.match(await page.locator('#location-browser-status').innerText(),uiFa?/مرورگر اجازه داد/:/Browser access worked/i);
+  assert.equal(weather.length,4);
+  await closeSettings(page);
+  await ask('من کجام؟');
+  await consent.locator('#location-decline').click();
+  await expected(/اجازهٔ موقعیت ندادی/);
+  await ask('من کجام؟');
+  await consent.locator('#location-allow').click();
+  await expected(/Asia\/Tehran/);
+  assert.equal(await key(),'ask');
   await context.close();
   console.log(`PASS location consent end-to-end at ${width}px`);
  }
