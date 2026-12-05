@@ -35,7 +35,7 @@ try{
    window.qaGeo=0;
    Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(done,fail){
     window.qaGeo++;
-    if(window.qaBlockGeo){fail({code:1});return;}
+    if(window.qaBlockGeo){fail({code:Number(window.qaBlockGeo)});return;}
     done({coords:{latitude:35.689214,longitude:51.389017}});
    }}});
   },uiFa);
@@ -144,6 +144,17 @@ try{
   await consent.locator('#location-allow').click();
   await expected(/Asia\/Tehran/);
   assert.equal(await key(),'ask');
+  await page.evaluate(()=>{window.qaBlockGeo=2;});
+  await ask('هوای فردا چطوره');
+  await consent.locator('#location-allow').click();
+  await expected(/موقعیت دستگاه در دسترس نبود/);
+  const positionCalls=await locates();
+  await ask('تهران',true);
+  await expected(/محدودهٔ تهران/);
+  assert.match(await localReply.innerText(),/فردا:.*۶ تا ۱۵°C/);
+  assert.equal(await locates(),positionCalls);
+  assert.equal(await consent.isVisible(),false);
+  assert.deepEqual(weather.at(-1),{lat:35.7,lon:51.4});
   await context.close();
   console.log(`PASS location consent end-to-end at ${width}px`);
  }

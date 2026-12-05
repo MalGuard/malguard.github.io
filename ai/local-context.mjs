@@ -1,4 +1,4 @@
-import {getWeatherIntent,positionHelp,renderWeather} from './local-weather.mjs?v=3';
+import {getWeatherIntent,positionHelp,renderWeather} from './local-weather.mjs?v=4';
 export {positionHelp};
 export const locationModeKey='malguard-local-context-v2';
 const modes=new Set(['ask','always','off']);
@@ -48,6 +48,15 @@ export function locateOnce({geolocation,signal,onFailure}={}){
 export async function collectLocalContext({intent,mode,consent,rememberAlways,forgetAlways,geolocation,fetchWeather,lookupZone,deviceZone,signal}){
  signal?.throwIfAborted();
  if(!intent?.time&&!intent?.area&&!intent?.weather)return null;
+ if(intent.weather&&intent.city){
+  const city=intent.city;
+  if(intent.weatherQuery?.period==='unsupported')return {city,zone:city.zone,zoneFromPosition:true,weather:null};
+  // This is a public city center chosen in the question, not device coordinates.
+  let weather=null;
+  try{weather=await fetchWeather({lat:city.lat,lon:city.lon},signal);}catch{/* No fabricated fallback. */}
+  signal?.throwIfAborted();
+  return {city,zone:city.zone,zoneFromPosition:true,weather};
+ }
  const wantsWeather=intent.weather&&intent.weatherQuery?.period!=='unsupported';
  const needsPosition=!!(wantsWeather||intent.time||intent.area);
  let locationStatus=mode==='off'?'app-off':'app-declined',pending;
@@ -98,6 +107,6 @@ export function locationReply({intent,result,locale='en',now=new Date()}){
   copy.push(result.zoneFromPosition?(fa?`منطقهٔ زمانیِ موقعیتت: ${result.zone}. این نام، شهر یا نشانی دقیق را مشخص نمی‌کند.`:`Your location’s time zone is ${result.zone}. It does not identify an exact city or address.`)
     :positionHelp(result.locationStatus,fa));
  }
- if(intent.weather)copy.push(renderWeather({weather:result.weather,status:result.weatherStatus,request:intent.weatherQuery,zone:result.zone,zoneFromPosition:result.zoneFromPosition,now,fa}));
+ if(intent.weather)copy.push(renderWeather({weather:result.weather,cityLabel:result.city?.[fa?'fa':'en'],status:result.weatherStatus,request:intent.weatherQuery,zone:result.zone,zoneFromPosition:result.zoneFromPosition,now,fa}));
  return copy.join('\n\n');
 }

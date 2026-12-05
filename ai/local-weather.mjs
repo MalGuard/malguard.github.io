@@ -76,7 +76,7 @@ export function positionHelp(status,fa){
   }[status]??['منطقهٔ زمانی از موقعیت در دسترس نبود.','A time zone could not be established from the location.'];
  return copy[fa?0:1];
 }
-export function renderWeather({weather,status,request={},zone,zoneFromPosition,now,fa}){
+export function renderWeather({weather,status,cityLabel,request={},zone,zoneFromPosition,now,fa}){
  const num=new Intl.NumberFormat(fa?'fa-IR':'en-GB',{maximumFractionDigits:1}).format;
  const timeFormatter=new Intl.DateTimeFormat(fa?'fa-IR':'en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const format=timeFormatter.format;
@@ -84,6 +84,7 @@ export function renderWeather({weather,status,request={},zone,zoneFromPosition,n
  if(request.field==='airQuality')return text('سرویس فعلی هواشناسی شاخص کیفیت هوا نمی‌دهد. برای این سؤال موقعیتت رو نمی‌گیرم.','The forecast provider does not supply air quality, so this question does not request your location.');
  if(request.period==='unsupported')return text('پیش‌بینی محلی را تا ۷ روز پیش‌رو نشان می‌دم. بازهٔ کوتاه‌تری بپرس.','Local forecasts cover up to seven upcoming days. Ask for a shorter period.');
  if(!weather){
+  if(cityLabel)return text(`سرویس هواشناسی برای ${cityLabel} جواب نداد. می‌تونی دوباره امتحان کنی؛ پیش‌بینی رو حدس نمی‌زنم.`,`No forecast came back for ${cityLabel}. You can retry; I won’t guess.`);
   return positionHelp(status,fa)+' '+text('اگر نمی‌خوای موقعیت بدی، اسم شهر رو بنویس؛ دما رو حدس نمی‌زنم.','If you prefer not to share location, enter a city. I won’t guess the weather.');
  }
  const dates=new Intl.DateTimeFormat('en-CA',{timeZone:zone,calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -92,6 +93,8 @@ export function renderWeather({weather,status,request={},zone,zoneFromPosition,n
   .filter(p=>p&&validNumber(p.temperature)&&validNumber(Date.parse(p.validAt)))
   .map(p=>{const ts=Date.parse(p.validAt);return {...p,ts,localDay:dayKey(ts,dates)};}).sort((a,b)=>a.ts-b.ts);
  const mode=request.period??'now',field=request.field??'all',fields=request.fields??[field];
+ const areaFa=cityLabel?`محدودهٔ ${cityLabel}`:'محدودهٔ تقریبی';
+ const areaEn=cityLabel?`the ${cityLabel} area`:'your approximate area';
  const rangeLabel=zoneFromPosition?text('به وقت محلی','local time'):text('به وقت دستگاه','device time');
  const missing=text('دادهٔ کافی برای این بازه در دسترس نیست.','Not enough forecast data is available for this period.');
  const temp=(rows)=>{const a=rows.map(p=>p.temperature),lo=Math.min(...a),hi=Math.max(...a);return lo===hi?num(lo):text(`${num(lo)} تا ${num(hi)}`,`${num(lo)} to ${num(hi)}`);};
@@ -142,13 +145,13 @@ export function renderWeather({weather,status,request={},zone,zoneFromPosition,n
   const rows=points.filter(p=>p.ts>=futureMin&&p.localDay===key&&Math.abs(minute(p.ts)-requested)<=180)
    .sort((a,b)=>Math.abs(minute(a.ts)-requested)-Math.abs(minute(b.ts)-requested));
   const p=rows[0];
-  return p?text(`پیش‌بینیِ نزدیک به ساعت درخواستی، ${format(p.ts)} (${rangeLabel}) برای محدودهٔ تقریبی: ${describe([p])}`,`Nearest forecast to the requested time: ${format(p.ts)} (${rangeLabel}) for your approximate area: ${describe([p])}`):missing;
+  return p?text(`پیش‌بینیِ نزدیک به ساعت درخواستی، ${format(p.ts)} (${rangeLabel}) برای ${areaFa}: ${describe([p])}`,`Nearest forecast to the requested time: ${format(p.ts)} (${rangeLabel}) for ${areaEn}: ${describe([p])}`):missing;
  }
  if(mode==='now'){
   const point=points.filter(p=>Math.abs(p.ts-nowTs)<=10800000).sort((a,b)=>Math.abs(a.ts-nowTs)-Math.abs(b.ts-nowTs))[0];
-  return point?text(`پیش‌بینیِ ساعت ${format(point.ts)} (${rangeLabel}) برای محدودهٔ تقریبی: ${describe([point])}`,`Forecast at ${format(point.ts)} (${rangeLabel}) for your approximate area: ${describe([point])}`):missing;
+  return point?text(`پیش‌بینیِ ساعت ${format(point.ts)} (${rangeLabel}) برای ${areaFa}: ${describe([point])}`,`Forecast at ${format(point.ts)} (${rangeLabel}) for ${areaEn}: ${describe([point])}`):missing;
  }
- const intro=text(`پیش‌بینی برای محدودهٔ تقریبی، ${rangeLabel}:`,`Forecast for your approximate area, ${rangeLabel}:`);
+ const intro=text(`پیش‌بینی برای ${areaFa}، ${rangeLabel}:`,`Forecast for ${areaEn}, ${rangeLabel}:`);
  if(mode==='hours'){
   const count=Math.max(1,Math.min(request.count??6,24)),until=nowTs+count*3600000;
   const rows=points.filter(p=>p.ts>=futureMin&&p.ts<=until);

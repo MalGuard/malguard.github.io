@@ -1,4 +1,5 @@
-import {collectLocalContext,localIntent,locationModeKey,locationReply,locateOnce,positionHelp,readLocationMode,saveLocationMode} from './local-context.mjs?v=5';
+import {collectLocalContext,localIntent,locationModeKey,locationReply,locateOnce,positionHelp,readLocationMode,saveLocationMode} from './local-context.mjs?v=6';
+import {resolveWeatherCityTurn} from './weather-city.mjs?v=1';
 import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
 import {createNavigation} from './navigation.mjs?v=workspace-20261205';
 import {renderResearchEvidence,attachResearchCitations} from './research-ui.mjs?v=auto-web1';
@@ -27,7 +28,8 @@ const names={gta_guard:'GTA Guard',game_scam_guard:'Game Scam Guard',ai_web:'AI 
 let locale='en',service,busy=false,serviceLoading=true;
 try{if(localStorage.getItem('malguard.ai.locale.v1')==='fa')locale='fa';}catch{}
 
-let activeTurn;
+let activeTurn,weatherContinuation;
+const CITY_PROMPT_TTL=5*60*1000;
 let localReady=false,localCapabilityReason='checking',modelsInitialized=false;
 let lastSelectedModel='';
 let cloudDefaultApplied=false,modelChosen=false,cfModels=[],accountUsage=null,cfQuotaEnabled=false,cfThinkingByMode={chat:false,work:false,code:false},thinkingEnabled=false;
@@ -45,7 +47,7 @@ let activeMode='chat',history=conversations.chat.history,modelHistory=conversati
 const desktopChat=createDesktopChat();
 const desktopDevice=detectDevice({userAgent:navigator.userAgent,platform:navigator.userAgentData?.platform||navigator.platform,maxTouchPoints:navigator.maxTouchPoints,mobileHint:navigator.userAgentData?.mobile});
 const builder=createBuilder({locale:()=>locale});
-const account=createAccount({button:$('account'),locale:()=>locale,onChange:profile=>{if(!profile)stopTurn();accountUsage=null;navigation.profile(profile);library.profile(profile);document.body.classList.toggle('auth-required',!profile);$('entry-gate').hidden=!!profile;$('entry-retry').hidden=!!profile||!account.hasSavedSession();if(profile){void loadAccountUsage();$('message').focus();return;}for(const state of Object.values(conversations)){state.history.length=0;state.modelHistory.length=0;state.draft='';}builder.reset();projectOpen=false;$('message').value='';$('conversation').replaceChildren();$('remove-file').click();$('revoke-permissions').click();renderStatus();}});
+const account=createAccount({button:$('account'),locale:()=>locale,onChange:profile=>{if(!profile){stopTurn();weatherContinuation=undefined;}accountUsage=null;navigation.profile(profile);library.profile(profile);document.body.classList.toggle('auth-required',!profile);$('entry-gate').hidden=!!profile;$('entry-retry').hidden=!!profile||!account.hasSavedSession();if(profile){void loadAccountUsage();$('message').focus();return;}for(const state of Object.values(conversations)){state.history.length=0;state.modelHistory.length=0;state.draft='';}builder.reset();projectOpen=false;$('message').value='';$('conversation').replaceChildren();$('remove-file').click();$('revoke-permissions').click();renderStatus();}});
 const usageView=createUsageView({locale:()=>locale,getUsage:()=>accountUsage,refresh:()=>loadAccountUsage(),hasSession:()=>!!account.getToken()&&!account.isBlocked(),getModel:()=>{const id=activeMode==='worker'?$('workspace-model').value:$('model').value,m=cfModels.find(x=>x.id===id&&x.available);return {cloud:!!m&&(activeMode!=='worker'||$('workspace-tool').value==='auto'&&!$('file').files?.length),key:thinkingEnabled?(activeMode==='build'?'workers_ai:@cf/openai/gpt-oss-120b':'workers_ai:@cf/openai/gpt-oss-20b'):m?.quotaKey||id};},availableAlternatives:(usage,activeKey)=>{const select=activeMode==='worker'?$('workspace-model'):$('model');return [...select.options].filter(o=>!o.disabled&&!o.value.startsWith('__')&&o.value&&o.value!=='auto'&&o.value!==select.value).map(o=>{const m=cfModels.find(x=>x.id===o.value&&x.available);return {id:o.value,label:o.textContent,key:m?.quotaKey||m?.id||o.value,cloud:!!m,local:localReady&&Object.hasOwn(localModels,o.value)};}).filter(m=>m.key!==activeKey&&(m.cloud||m.local));},changeModel:id=>{const el=activeMode==='worker'?$('workspace-model'):$('model');el.value=id;el.dispatchEvent(new Event('change',{bubbles:true}));}});
 const navigation=createNavigation({account,onLanguage:()=>{locale='en';translate();}});
 $('entry-signin').onclick=()=>account.open(false);$('entry-signup').onclick=()=>account.open(true);
@@ -70,7 +72,7 @@ function quietRestore(){
 }
 $('entry-retry').onclick=()=>void quietRestore();
 window.addEventListener('online',()=>{if(!account.getToken()&&account.hasSavedSession()&&!account.isBlocked())void quietRestore();});
-const library=createChatLibrary({account,snapshot:()=>({mode:activeMode,title:(history.find(item=>item.bubble)?.bubble||'New chat').slice(0,100),messages:history.flatMap(item=>item.bubble?[{role:'user',text:String(item.bubble).slice(0,12000)}]:item.response?.generated?.text?[{role:'assistant',text:item.response.generated.text.slice(0,12000)}]:[]).slice(-64)}),restore:chat=>{switchMode(chat.mode);history.length=0;modelHistory.length=0;for(const message of chat.messages){if(message.role==='user')history.push({bubble:message.text});else history.push({response:{generated:{text:message.text,provider:'Saved chat',model:'History'}}});modelHistory.push({role:message.role,content:message.text.slice(0,2000)});}modelHistory.splice(0,Math.max(0,modelHistory.length-8));$('message').value='';translate();}});
+const library=createChatLibrary({account,snapshot:()=>({mode:activeMode,title:(history.find(item=>item.bubble)?.bubble||'New chat').slice(0,100),messages:history.flatMap(item=>item.bubble?[{role:'user',text:String(item.bubble).slice(0,12000)}]:item.response?.generated?.text?[{role:'assistant',text:item.response.generated.text.slice(0,12000)}]:[]).slice(-64)}),restore:chat=>{weatherContinuation=undefined;switchMode(chat.mode);history.length=0;modelHistory.length=0;for(const message of chat.messages){if(message.role==='user')history.push({bubble:message.text});else history.push({response:{generated:{text:message.text,provider:'Saved chat',model:'History'}}});modelHistory.push({role:message.role,content:message.text.slice(0,2000)});}modelHistory.splice(0,Math.max(0,modelHistory.length-8));$('message').value='';translate();}});
 let desktopConnecting=false,desktopDownloading=false,desktopDownloadController;
 const permissionInputs={fileUpload:'file-consent',websiteFetch:'website-consent',remoteLookup:'lookup-consent',automaticWeb:'automatic-web-consent',modelShare:'model-consent'};
 const copy={
@@ -114,6 +116,7 @@ Object.assign(copy.fa,{workSurfaceNote:'یه ابزار انتخاب کن؛ نت
 Object.assign(copy.en,{thinkingToggle:'Thinking',thinkingActive:'Deep reasoning enabled (more quota)',thinkingInactive:'Enable deeper reasoning (may use more quota)',thinkingUnavailable:'Thinking requires an available reasoning model for this section'});
 Object.assign(copy.fa,{thinkingToggle:'تفکر',thinkingActive:'تفکر عمیق فعال (مصرف سهمیه بیشتر)',thinkingInactive:'فعال‌سازی تفکر عمیق (مصرف سهمیه بیشتر)',thinkingUnavailable:'برای این بخش مدل استدلالی فعال در دسترس نیست'});
 function switchMode(next,{carryDraft=false}={}){
+ if(next!==activeMode)weatherContinuation=undefined;
  if(busy||!['chat','worker','build'].includes(next)){$('mode').value=activeMode;return;}
  if(next===activeMode){$('mode-picker').open=false;$('mode').value=next;renderStatus();return;}
  thinkingEnabled=false; // Explicit opt-in per mode, never carry Code reasoning into Chat.
@@ -481,7 +484,7 @@ function renderResponse(response,remember=true){
 }
 async function fileData(file){const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return {name:file.name,base64:btoa(binary)};}
 $('language').onclick=()=>{if(busy)return;locale=locale==='fa'?'en':'fa';try{localStorage.setItem('malguard.ai.locale.v1',locale);}catch{}translate();};
-$('clear').onclick=()=>{if(!busy){library.capture();library.fresh();history.length=0;modelHistory.length=0;$('conversation').replaceChildren();$('message').value='';resizeComposerInput();refreshComposerInputState();$('message').focus({preventScroll:true});}};
+$('clear').onclick=()=>{if(!busy){weatherContinuation=undefined;library.capture();library.fresh();history.length=0;modelHistory.length=0;$('conversation').replaceChildren();$('message').value='';resizeComposerInput();refreshComposerInputState();$('message').focus({preventScroll:true});}};
 $('remove-file').onclick=()=>{$('file').value='';$('filename').textContent='';$('remove-file').hidden=true;refreshComposerInputState();};
 $('file').onchange=()=>{const f=$('file').files[0];if(f&&(!f.size||f.size>1048576)){$('remove-file').click();showError('fileTooLarge');return;}$('filename').textContent=f?.name||'';$('remove-file').hidden=!f;if(f){$('isolation-consent').checked=false;switchMode('worker',{carryDraft:true});if(!['gta_guard','file_sandbox'].includes($('workspace-tool').value))$('workspace-tool').value='auto';$('tool').value=$('workspace-tool').value;renderStatus();}};
 function downloadInfo(model){
@@ -767,6 +770,15 @@ async function requestLocalPermission(intent,signal,fa,beginPosition){
   return await new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
  }finally{signal.removeEventListener('abort',abort);form.removeEventListener('submit',accept);}
 }
+function showUnknownWeatherCity(message,fa){
+ followReply(()=>{
+  $('conversation').append(el('div',message,'bubble'));
+  const card=el('article',undefined,'result local-context-card');
+  card.append(el('p',fa?'این شهر رو توی فهرست هواشناسی پیدا نکردم. مثلاً تهران، مشهد، شیراز یا برلین رو امتحان کن. سؤال هواشناسی قبلی هنوز فعاله.':'I couldn’t match that city in the forecast list. Try Tehran, Mashhad, Shiraz, or Berlin. Your previous weather question is still active.','answer local-context-reply'));
+  $('conversation').append(card);
+ });
+ $('message').value='';resizeComposerInput();refreshComposerInputState();
+}
 async function runLocalContext(message,intent){
  const turn=beginTurn('preparing',{recordTiming:false}),signal=turn.controller.signal,fa=/[\u0600-\u06ff]/u.test(message)||locale==='fa';
  turn.localContext=true;
@@ -785,6 +797,11 @@ async function runLocalContext(message,intent){
    }
   });
   signal.throwIfAborted();
+  if(intent.weather&&intent.weatherQuery?.period!=='unsupported'){
+   if(intent.city||!result.weather)weatherContinuation={
+    weatherQuery:intent.weatherQuery,city:intent.city,needsCity:!intent.city,expires:Date.now()+CITY_PROMPT_TTL
+   };
+  }
   const card=el('article',undefined,'result local-context-card');
   card.setAttribute('aria-label',fa?'پاسخ محلی':'Local answer');
   card.append(el('p',locationReply({intent,result,locale:fa?'fa':'en'}),'answer local-context-reply'));
@@ -792,6 +809,10 @@ async function runLocalContext(message,intent){
    const a=el('a',fa?'منبع هواشناسی: MET Norway (CC BY 4.0)':'Weather: MET Norway (CC BY 4.0)','research-link');
    a.href='https://api.met.no/weatherapi/locationforecast/2.0/documentation';a.target='_blank';a.rel='noopener noreferrer';
    card.append(a);
+   if(result.city){
+    const cities=el('a',fa?'نام و مرکز شهر: GeoNames (CC BY 4.0)':'City center: GeoNames (CC BY 4.0)','research-link');
+    cities.href='https://www.geonames.org/'+result.city.id+'/';cities.target='_blank';cities.rel='noopener noreferrer';card.append(cities);
+   }
   }
   followReply(()=>$('conversation').append(card));
   turn.completed=true;
@@ -802,8 +823,14 @@ async function runLocalContext(message,intent){
 $('composer').onsubmit=async event=>{
  event.preventDefault();if(account.isBlocked())return;if(busy){stopTurn();return;}
  const message=$('message').value.trim(),mode=activeMode,file=mode==='worker'?$('file').files[0]:undefined,tool=mode==='worker'?$('workspace-tool').value:'auto';
- const local=mode==='chat'&&mediaAction==='off'?localIntent(message):null;
- if(local){await runLocalContext(message,local);return;}
+ if(mode==='chat'&&mediaAction==='off'){
+  const recentWeather=weatherContinuation&&Date.now()<weatherContinuation.expires?weatherContinuation:undefined;
+  const named=resolveWeatherCityTurn(message,recentWeather);
+  if(named?.cityMissing){showUnknownWeatherCity(message,locale==='fa'||/[\u0600-\u06ff]/u.test(message));return;}
+  weatherContinuation=undefined;
+  const local=named?{weather:true,...named}:localIntent(message);
+  if(local){await runLocalContext(message,local);return;}
+ }else weatherContinuation=undefined;
  if(usageView.locked())return;
  if(mediaAction!=='off'&&mode==='chat'){await runMedia(message);return;}
  if(!message&&!file)return;
