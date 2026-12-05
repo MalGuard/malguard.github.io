@@ -1,4 +1,4 @@
-import {renderWeather} from './local-weather.mjs?v=5';
+import {renderWeather} from './local-weather.mjs?v=6';
 
 const make=(tag,cls,value)=>{
  const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;

@@ -21,6 +21,15 @@ test('local requests are narrowly routed and greeting alone, quotes and explicit
  assert.equal(localIntent('من کجام؟')?.area,true);
  for(const q of ['سلام','Translate “what is the time?”','ساعت چند به وقت تهران','آب و هوای برلین چطوره','What is the time in Oslo?','weather in Rome','بدون موقعیت ساعت چنده','موقعیتم رو نگیر، ساعت چنده؟','What is the time? Don’t use my location.'])assert.equal(localIntent(q),null,q);
 });
+test('Persian weather-question typos are understood without broadening location access',()=>{
+ for(const q of ['هوا چطوهر','هواچطوهر؟','سلام، هوا چطورره؟','لطفاً هوا چطوهر فردا؟']){
+  assert.equal(localIntent(q)?.weather,true,q);
+ }
+ assert.equal(localIntent('هوا چطوهر فردا')?.weatherQuery.offset,1);
+ for(const q of ['هوا چطوهر رو مثال بزن','ترجمه کن: هوا چطوهر','بدون لوکیشن هوا چطوهر','هوا چطوهر در تهران','چطوهر؟','هوا چطوهر در داستان','هوا چطور کار می کنه']){
+  assert.equal(localIntent(q),null,q);
+ }
+});
 test('a clock lookup uses the coordinates only on-device and discloses the device fallback',async()=>{
  const result=await run();
  assert.equal(result.zone,'Asia/Tehran');assert.equal(result.zoneFromPosition,true);

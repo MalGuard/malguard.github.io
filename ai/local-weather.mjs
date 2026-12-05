@@ -14,8 +14,37 @@ const notWeather=/(?:مفهوم|چیست|چیه که|چگونه کار می|چط
 const knownPlace=/(?:تهران|مشهد|اصفهان|شیراز|تبریز|اهواز|کرج|رشت|قم|یزد|کرمان|ارومیه|همدان|برلین|هامبورگ|لندن|پاریس|استانبول|دبی|نیویورک|اسلو|ایران|آلمان|فرانسه|\b(?:tehran|berlin|london|paris|istanbul|dubai|oslo|iran|germany|france|new york)\b)/u;
 const namedModifier=/(?:هوای|دمای|هواشناسی)\s+(?!(?:اینجا|همین جا|این اطراف|محل|امروز|امشب|فردا|پس فردا|الان|کنونی|فعلی|من|خونه|خانه|چند|چطور|سرد|گرم|آینده|هفته|این هفته|برای|تا|در|یک|دو|سه|چهار|پنج|شش|هفت)(?:\s|$|[؟?.،]))[\p{L}]/u;
 const placePhrase=/(?:\s(?:در|توی)\s+(?!(?:اینجا|همین جا|این اطراف|محل|موقعیت|حال حاضر|روز|هفته|ساعت|بازه|طول|آینده|صد|نظر|حدود|خانه|خونه)(?:\s|$|[؟?.،]))[\p{L}]|\b(?:in|for)\s+(?!(?:my|this|the next|the coming|the current|a few|here|today|tonight|tomorrow|[1-7])\b)[A-Za-z])/u;
+// Correct a one-character typo only in the question word directly after an
+// explicit weather term. Never fuzzy-match arbitrary words or city names.
+function nearWeatherQuestion(word){
+ const target='چطوره';
+ if(word===target)return true;
+ if(word.length===target.length){
+  const differences=[];
+  for(let i=0;i<word.length;i++)if(word[i]!==target[i])differences.push(i);
+  if(differences.length===1)return true;
+  const [a,b]=differences;
+  return differences.length===2&&b===a+1&&word[a]===target[b]&&word[b]===target[a];
+ }
+ if(Math.abs(word.length-target.length)!==1)return false;
+ const [long,short]=word.length>target.length?[word,target]:[target,word];
+ for(let i=0;i<long.length;i++)if(long.slice(0,i)+long.slice(i+1)===short)return true;
+ return false;
+}
+function repairWeatherQuestion(text){
+ const prefix=/^(?:(?:سلام|درود|لطفا|لطفاً)[\s،,!]+)*(?:آب\s*و\s*)?هوای?\s*/u;
+ const lead=text.match(prefix);
+ if(!lead)return text;
+ const tail=text.slice(lead[0].length);
+ const word=/^(چ[\p{Script=Arabic}]{2,6})(?=$|[\s؟?!.,،])/u.exec(tail)?.[1];
+ if(!word||!nearWeatherQuestion(word))return text;
+ // A suffix other than a time/place marker could be quoted text, not a local request.
+ const ending=tail.slice(word.length).trim();
+ if(!/^(?:(?:اینجا|همین جا|این اطراف|الان|امروز|امشب|فردا|پس فردا)(?=$|[؟?!.,،\s])\s*){0,2}[؟?!.,،\s]*$/u.test(ending))return text;
+ return 'هوا چطوره'+(ending?' '+ending:'');
+}
 export function getWeatherIntent(value){
- const s=normalize(value);
+ const s=repairWeatherQuestion(normalize(value));
  if((!weatherWords.test(s)&&!/^هوا[؟?!.\s]*$/u.test(s))||notWeather.test(s)||knownPlace.test(s)||placePhrase.test(s)||namedModifier.test(s)||/(?:شهر دیگه|شهر دیگری|جای دیگه|جای دیگری|\b(?:another|other) (?:city|location|place)\b)/u.test(s))return null;
  const bareLocalAsk=/^(?:(?:سلام|لطفا)\s+)*(?:(?:آب\s*و\s*)?هوا(?:شناسی)?|هوا\s*(?:چطوره|چطور است|چنده)|چند درجه(?:ست| است)?|بار(?:ان|ون) می\s*(?:اد|آید)|برف می\s*(?:اد|آید)|چتر (?:ببرم|بردارم|لازمه)|رطوبت چنده|سرعت باد چنده|شاخص (?:یو وی|uv) چنده|(?:how(?:['’]s| is) the weather|weather|temperature|is it raining|will it rain))[؟?!.\s]*$/u.test(s);
  if(!local.test(s)&&!contextual.test(s)&&!bareLocalAsk)return null;

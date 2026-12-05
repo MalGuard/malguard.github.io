@@ -15,7 +15,7 @@ test('replying فقط تهران keeps the prior tomorrow forecast; a bare city 
  assert.equal(next('یک شهر نامشناس',previous)?.cityMissing,true);
 });
 test('explicit city weather works with natural phrasing, localized names, and a requested hour',()=>{
- for(const q of ['هوای تهران فردا چطوره','هوای فردای تهران چطوره؟','weather in Tehran tomorrow']){
+ for(const q of ['هوای تهران فردا چطوره','هوای فردای تهران چطوره؟','هوا تهران چطوهر فردا؟','weather in Tehran tomorrow']){
   const turn=next(q);assert.ok(turn,q);assert.equal(turn.city.id,112931);assert.equal(turn.weatherQuery.offset,1);
  }
  const hour=next('هوای تهران فردا ساعت ۹:۳۰ چطوره؟');

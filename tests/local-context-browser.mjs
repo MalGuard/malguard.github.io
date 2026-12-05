@@ -165,6 +165,16 @@ try{
   assert.match(await card.locator('.wx-signal-copy p').innerText(),/۰۰:۳۰/u);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.equal(await card.evaluate(node=>node.scrollWidth>node.clientWidth),false);
+  let modelRequests=0;
+  page.on('request',req=>{if(req.method()==='POST'&&/\/api\/(?:public-model-chat|malguard-ai\/chat)\b/.test(req.url()))modelRequests++;});
+  await ask('هوا چطوهر');
+  await consent.locator('#location-decline').click();
+  await expected(/اجازهٔ موقعیت ندادی/);
+  const geolocationCount=await locates();
+  await ask('تهران',true);
+  await expected(/پیش‌بینی هوا[\s\S]*تهران/);
+  assert.equal(await locates(),geolocationCount);
+  assert.equal(modelRequests,0);
   if(process.env.MG_QA_SCREENSHOTS){
    await page.setViewportSize({width,height:1100});
    await start();
