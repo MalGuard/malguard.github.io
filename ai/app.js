@@ -1,4 +1,4 @@
-import {collectLocalContext,localIntent,locationModeKey,locationReply,readLocationMode,saveLocationMode} from './local-context.mjs?v=2';
+import {collectLocalContext,localIntent,locationModeKey,locationReply,readLocationMode,saveLocationMode} from './local-context.mjs?v=4';
 import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
 import {createNavigation} from './navigation.mjs?v=workspace-20261205';
 import {renderResearchEvidence,attachResearchCitations} from './research-ui.mjs?v=auto-web1';
@@ -10,7 +10,7 @@ import {publicFailure,retryDetails} from './service-errors.mjs?v=account-quota-2
 import {apiUrl,readStream} from './client.mjs?v=vercel-auth-stable-20261103';
 import {readPermissions,savePermissions,revokePermissions} from './permissions.mjs?v=auto-web1';
 import {planChat,planCloudChat,cloudModelOffered} from './routing.mjs?v=smart-router-tiers-20261028';
-import {fetchCFModels,unavailableCFModels,fetchCFUsage,callCFModel,CF_DEFAULTS,isNewCloudModel} from './cloudflare-models.mjs?v=search-auto-20261108-usage-20261201-code-budget-20261204-model-web1';
+import {fetchCFModels,unavailableCFModels,fetchCFUsage,callCFModel,CF_DEFAULTS,isNewCloudModel} from './cloudflare-models.mjs?v=search-auto-20261108-usage-20261201-code-budget-20261204-model-web1-auto-tier1';
 import {localModels,localCapabilityDetails,createLocalChat} from './local-models.mjs?v=model-web1';
 import {replyLanguage} from './language.mjs';
 import {answerIdentityQuestion} from './identity.mjs?v=founder-name-20261029';
@@ -128,6 +128,8 @@ function switchMode(next,{carryDraft=false}={}){
 }
 Object.assign(copy.en,{downloadEntry:'↓ Download models · choose for your device',downloadHubInfo:'Choose where the model should run. Opening this guide does not download anything.',browserRoute:'In this browser',browserRouteInfo:'Two small models · ~985 MB or ~2.3 GB · compatible WebGPU required',desktopRoute:'On your computer with Ollama',desktopRouteInfo:'Six larger models · ~5.2–404 GB · installation guide and commands',desktopSteps:'1. Install Ollama. 2. Run the download command below in your terminal. 3. Allow this site and restart Ollama, as explained below. 4. Press Connect, close this window and choose the installed model in Chat.',desktopSetup:'Site connection settings',copyCommand:'Copy download command',commandCopied:'Download command copied'});
 Object.assign(copy.fa,{downloadEntry:'↓ دانلود مدل‌ها · انتخاب مناسب دستگاهت',downloadHubInfo:'انتخاب کن مدل کجا اجرا شود. باز کردن این راهنما چیزی دانلود نمی‌کند.',browserRoute:'داخل همین مرورگر',browserRouteInfo:'دو مدل کم‌حجم · حدود ۹۸۵ مگابایت یا ۲٫۳ گیگابایت · نیازمند WebGPU سازگار',desktopRoute:'روی کامپیوتر با Ollama',desktopRouteInfo:'شش مدل بزرگ‌تر · حدود ۵٫۲ تا ۴۰۴ گیگابایت · همراه راهنما و دستور نصب',desktopSteps:'۱. Ollama را نصب کن. ۲. دستور دانلود زیر را در ترمینال اجرا کن. ۳. طبق توضیح پایین، دسترسی سایت را تنظیم و Ollama را دوباره اجرا کن. ۴. «اتصال» را بزن، این پنجره را ببند و مدل نصب‌شده را در چت انتخاب کن.',desktopSetup:'تنظیم دسترسی سایت',copyCommand:'کپی دستور دانلود',commandCopied:'دستور دانلود کپی شد'});
+Object.assign(copy.en,{modelDownloadTipTitle:'Need a stronger answer?',modelDownloadTipText:'Auto balances speed and depth. If a reply feels too shallow, try a stronger model from the Chat or Code picker before downloading anything. Heavier local models need more memory.',modelDownloadTipLink:'How to choose a model'});
+Object.assign(copy.fa,{modelDownloadTipTitle:'جواب دقیق‌تری می‌خوای؟',modelDownloadTipText:'Auto بین سرعت و عمق پاسخ انتخاب می‌کنه. اگر جواب سطحی بود، قبل از دانلود از منوی حالت چت یا کد یک مدل قوی‌تر انتخاب کن. مدل‌های سنگین‌ترِ محلی حافظهٔ بیشتری می‌خوان.',modelDownloadTipLink:'راهنمای انتخاب مدل'});
 Object.assign(copy.en,{desktopDownloadDirect:'Download to this computer',desktopDownloadConfirmTitle:'Download a large local model?',desktopCancelDownload:'Cancel download'});
 Object.assign(copy.fa,{desktopDownloadDirect:'دانلود روی همین کامپیوتر',desktopDownloadConfirmTitle:'دانلود مدل بزرگ روی کامپیوتر؟',desktopCancelDownload:'لغو دانلود'});
 Object.assign(copy.en,{freeFallbackConsent:'If the selected provider fails, I permit sending this conversation to a free OpenRouter model, or to Groq/Gemini only if MalGuard has separately verified their free tier. Independent limits apply, my MalGuard allowance still applies, and paid fallback is disabled.'});

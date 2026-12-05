@@ -1,7 +1,7 @@
 // Vercel-only model client. Never exposes provider credentials to the browser.
 const ROOT="https://models.malguard.site";
 export const CF_DEFAULTS=Object.freeze({chat:"chat_auto",work:"work_auto",code:"code_auto"});
-const NEW_MODEL_IDS=new Set(["chat_granite","chat_think","cf_gptoss20","cf_gptoss120","cf_qwen3","cf_gemma4"]);
+const NEW_MODEL_IDS=new Set(["chat_granite","chat_think","cf_qwen_coder","cf_gptoss20","cf_gptoss120","cf_qwen3","cf_gemma4"]);
 export const isNewCloudModel=id=>NEW_MODEL_IDS.has(id);
 // Keep the known catalog visible for debugging; only server-confirmed Vercel models are enabled.
 // No client-side model name can force a provider connection or spending.
@@ -12,10 +12,8 @@ const CATALOG=Object.freeze([
  ['chat_granite','chat','Granite 4 Micro · Efficient','workers_ai_rest'],
  ['chat_think','chat','GPT-OSS 20B · Deep Chat','workers_ai_rest'],
  ['chat_flash','chat','Gemini 3.5 Flash-Lite','gemini'],
- ['chat_nemotron','chat','Nemotron 3 Super · Chat · Free','openrouter'],
  ['work_qwen','work','Qwen3 30B · Work · Free','openrouter'],
  ['work_gemma','work','Gemini 3.8 Flash · Work','gemini'],
- ['code_gemini','code','Gemini 3.8 Flash · Coding','gemini'],
  ['code_super','code','Nemotron 3 Super 120B · Free','openrouter'],
  ['code_ultra','code','Nemotron 3 Ultra 550B · Free','openrouter'],
  ['llama70b','work','Llama 3.3 70B · Legacy','workers_ai'],
@@ -25,13 +23,13 @@ const CATALOG=Object.freeze([
  ['cf_qwen3','work','Qwen3.8 27B · Multimodal Work','workers_ai_rest'],
  ['cf_granite','chat','Granite 4 Micro · Classic','workers_ai'],
  ['cf_llama3b','chat','Llama 3.2 3B · Fast','workers_ai'],
- ['cf_qwen_coder','code','Qwen2.5 Coder 32B · Classic','workers_ai'],
+ ['cf_qwen_coder','code','Qwen2.5 Coder 32B · Code','workers_ai_rest'],
  ['cf_scout','work','Llama 4 Scout · Classic','workers_ai'],
  ['cf_mistral','work','Mistral Small 3.1 24B','workers_ai'],
  ['cf_nemotron','code','Nemotron 3 Super · Classic','workers_ai'],
  ['cf_glm','chat','GLM 4.7 Flash · Classic','workers_ai'],
  ['cf_gemma4','work','Gemma 4 26B · Balanced Work','workers_ai_rest'],
- ['gemini_flash','chat','Gemini Flash · Classic','gemini'],
+ ['gemini_flash','chat','Gemini 3.8 Flash · Strong Chat','gemini'],
  ['groq_qwen','work','Qwen 3.8 27B · Groq','groq'],
  ['groq_gptoss','code','GPT-OSS 120B · Groq','groq']
 ]);
@@ -95,7 +93,7 @@ export async function callCFModel({mode,model,message,history=[],sessionToken,qu
    checkedAt:data.webSearch.checkedAt,sources};
  }
  return {text:data.text,model:data.model,selectedModel:data.modelId,provider:data.provider,fallbackUsed:!!data.fallback,thinkingUsed:data.thinking===true,thinkingModelId:typeof data.thinkingModelId==="string"?data.thinkingModelId:undefined,securityAnalysis:false,
-  ...(data.auto?.selectedModelId&&typeof data.auto.selectedModelId==="string"?{auto:{selectedModelId:data.auto.selectedModelId,selectedLabel:String(data.auto.selectedLabel||"").slice(0,100)}}:{}),
+  ...(data.auto?.selectedModelId&&typeof data.auto.selectedModelId==="string"?{auto:{selectedModelId:data.auto.selectedModelId,selectedLabel:String(data.auto.selectedLabel||"").slice(0,100),...( ["fast","strong","hard"].includes(data.auto.tier)?{tier:data.auto.tier}:{} )}}:{}),
   ...(webSearch?{webSearch}:{}),...(data.usage&&(typeof data.usage.remainingTokens==="number"||data.usage.unlimited===true)?{usage:data.usage}:{})};
 }
 

@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="./style.css?v=thinking-new-20261108-lite-v1"><link rel="stylesheet" href="./account-state.css?v=20261201"><link rel="stylesheet" href="./usage-view.css?v=20261202-brands">
   <script src="./demo.js?v=20261110"></script>
   <script type="module" src="./session-entry.mjs?v=20261204-quiet"></script>
-  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet-workspace-20261205-model-web1-local-context2"></script>
-<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=local-context2" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=auto-web1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261205-profile-keyboard-auto-web1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261205-profile-keyboard-auto-web1-local-context2"><link rel="stylesheet" href="/assets/unified-web/account.css"><link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"><link rel="stylesheet" href="/assets/editorial/sitewide.css?v=phosphor-release"></head>
+  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet-workspace-20261205-model-web1-local-context4-auto-tier1-feedback1"></script>
+<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=local-context2" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=auto-web1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261205-profile-keyboard-auto-web1-feedback1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261205-profile-keyboard-auto-web1-local-context2-feedback1"><link rel="stylesheet" href="/assets/unified-web/account.css"><link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"><link rel="stylesheet" href="/assets/editorial/sitewide.css?v=phosphor-release"></head>
 <body class="mg-deep-space mg-ai-v2 auth-required">
   <main id="entry-gate" class="entry-gate" aria-labelledby="entry-title">
     <section class="entry-content">
@@ -217,8 +217,33 @@
   <dialog id="local-download" aria-labelledby="download-title" aria-describedby="download-info">
     <form method="dialog"><h2 id="download-title" data-i18n="localDownload">Download on-device model</h2><p id="download-info"></p><div class="download-actions"><button value="cancel" autofocus data-i18n="cancel">Cancel</button><button value="download" data-i18n="download">Download</button></div></form>
   </dialog>
+  <template id="malguard-reports-template">
+    <div class="feedback-panel">
+      <header class="feedback-lead">
+        <p data-report-en="MALGUARD AI · PRODUCT UPDATES" data-report-fa="مالگارد AI · به‌روزرسانی‌های محصول"></p>
+        <h3 data-report-en="Reports &amp; responses" data-report-fa="گزارش‌ها و پاسخ‌ها"></h3>
+        <p data-report-en="See what users reported, what we changed, and how to verify it. This page never shows private reports or chat text." data-report-fa="ببین چه مشکلی گزارش شده، چه کاری انجام دادیم و چطور می‌تونی نتیجه رو بررسی کنی. گزارش شخصی یا متن چت اینجا نمایش داده نمی‌شه."></p>
+      </header>
+      <article class="feedback-card" aria-labelledby="feedback-weather">
+        <div class="feedback-card-head"><h4 id="feedback-weather" data-report-en="Local weather answered as ordinary chat" data-report-fa="جواب اشتباه به سؤال هواشناسی"></h4><span class="feedback-badge" data-report-en="Tested" data-report-fa="تست‌شده"></span></div>
+        <p data-report-en="Questions like “Will it rain tomorrow?” now go to the local forecast in the corrected build. Location is only used with permission." data-report-fa="در نسخهٔ اصلاحی، سؤال‌هایی مثل «فردا بارون میاد؟» به هواشناسی محلی می‌رن، نه مدل چت. استفاده از موقعیت هم فقط با اجازهٔ کاربره."></p>
+        <p class="feedback-sample" data-report-en="To verify: ask “Will it rain tomorrow?” in Chat." data-report-fa="برای امتحان در چت بپرس: «فردا بارون میاد؟»"></p>
+        <button id="feedback-try-weather" class="pro-set-btn feedback-help" type="button" data-report-en="Try the example" data-report-fa="امتحان کردن نمونه"></button>
+      </article>
+      <article class="feedback-card" aria-labelledby="feedback-loading">
+        <div class="feedback-card-head"><h4 id="feedback-loading" data-report-en="Chat took too long to open" data-report-fa="کند باز شدن چت"></h4><span class="feedback-badge" data-report-en="Tested" data-report-fa="تست‌شده"></span></div>
+        <p data-report-en="Startup scripts went from 35 to 8 in our browser test. The site remains on Vercel. Loading times still vary by connection." data-report-fa="در تست مرورگر، تعداد فایل‌های لازم برای شروع چت از ۳۵ به ۸ رسید. سایت روی ورسل می‌مونه و زمان باز شدن هنوز به اتصال اینترنت هم بستگی داره."></p>
+      </article>
+      <article class="feedback-card" aria-labelledby="feedback-auto">
+        <div class="feedback-card-head"><h4 id="feedback-auto" data-report-en="Auto sometimes picked a light model" data-report-fa="گاهی Auto مدل سبک انتخاب می‌کرد"></h4><span class="feedback-badge" data-report-en="Routing tested" data-report-fa="انتخاب مدل تست شده"></span></div>
+        <p data-report-en="Auto balances speed and depth. Short does not always mean easy, and the router can still misjudge a request. If an answer feels shallow, retry with a stronger model from the picker. Use Code for building or debugging." data-report-fa="Auto بین سرعت و عمق جواب انتخاب می‌کنه. کوتاه بودن سؤال همیشه یعنی آسون بودنش نیست و Auto هم ممکنه اشتباه انتخاب کنه. اگر جواب سطحی بود، از منوی مدل یک گزینهٔ قوی‌تر انتخاب کن. برای ساخت یا دیباگ، برو به حالت کد."></p>
+      </article>
+      <a class="pro-set-btn feedback-help" href="/ai/help/#choosing-model" data-report-en="See the model guide" data-report-fa="راهنمای انتخاب مدل"></a>
+    </div>
+  </template>
   <dialog id="download-hub" aria-labelledby="download-hub-title">
     <form method="dialog"><h2 id="download-hub-title" data-i18n="downloadEntry">Download models</h2><p data-i18n="downloadHubInfo">Choose where the model should run. Nothing downloads until you choose.</p>
+      <aside class="model-download-tip" aria-labelledby="model-download-tip-title"><strong id="model-download-tip-title" data-i18n="modelDownloadTipTitle">Need a stronger answer?</strong><p data-i18n="modelDownloadTipText">Auto balances speed and depth. Try a stronger model from the Chat or Code picker before downloading anything. Heavier local models need more memory.</p><a href="/ai/help/#choosing-model" data-i18n="modelDownloadTipLink">How to choose a model</a></aside>
       <button id="hub-browser" class="download-route" type="button"><strong data-i18n="browserRoute">In this browser</strong><span data-i18n="browserRouteInfo">Two small models · ~985 MB or ~2.3 GB · compatible WebGPU required</span></button>
       <button id="hub-desktop" class="download-route" type="button"><strong data-i18n="desktopRoute">On your computer with Ollama</strong><span data-i18n="desktopRouteInfo">Six larger models · ~5.2–404 GB · installation guide and commands</span></button>
       <div class="download-actions"><button value="close" data-i18n="close">Close</button></div>

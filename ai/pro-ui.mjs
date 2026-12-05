@@ -106,10 +106,29 @@ function enhanceSettings(){
  close.onclick=()=>dlg.close();head.append(title,close);
  const tabs=make('div','pro-settings-tabs');tabs.setAttribute('role','tablist');
  const body=make('div','pro-settings-body');
- const IDS=['account','plans','appearance','chat','general','models','data'];
- const NAMES={general:['General','عمومی'],appearance:['Appearance','ظاهر'],models:['Models','مدل‌ها'],account:['Profile','پروفایل'],plans:['Plans','اشتراک'],chat:['Chat preferences','تنظیمات چت'],data:['Privacy & data','حریم خصوصی']};
+ const IDS=['account','reports','plans','appearance','chat','general','models','data'];
+ const NAMES={general:['General','عمومی'],appearance:['Appearance','ظاهر'],models:['Models','مدل‌ها'],reports:['Reports','گزارش‌ها'],account:['Profile','پروفایل'],plans:['Plans','اشتراک'],chat:['Chat preferences','تنظیمات چت'],data:['Privacy & data','حریم خصوصی']};
  const tabBtn={},paneEl={};let current='account';
- const showTab=id=>{current=id;IDS.forEach(k=>{tabBtn[k].classList.toggle('is-active',k===id);tabBtn[k].setAttribute('aria-selected',String(k===id));tabBtn[k].tabIndex=k===id?0:-1;paneEl[k].hidden=k!==id;});};
+ function fillReports(){
+  const target=paneEl.reports;
+  if(!target.firstElementChild){
+   const template=$('malguard-reports-template');if(!template)return;
+   target.append(template.content.cloneNode(true));
+   $('feedback-try-weather').onclick=()=>{
+    dlg.close();
+    if($('activity')&&!$('activity').hidden)return;
+    $('chat-tab')?.click();
+    const composer=$('message');if(!composer)return;
+    if(!composer.value.trim()){
+     composer.value=fa()?'فردا بارون میاد؟':'Will it rain tomorrow?';
+     composer.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    requestAnimationFrame(()=>composer.focus({preventScroll:true}));
+   };
+  }
+  target.querySelectorAll('[data-report-fa]').forEach(n=>{n.textContent=fa()?n.dataset.reportFa:n.dataset.reportEn;});
+ }
+ const showTab=id=>{current=id;if(id==='reports')fillReports();IDS.forEach(k=>{tabBtn[k].classList.toggle('is-active',k===id);tabBtn[k].setAttribute('aria-selected',String(k===id));tabBtn[k].tabIndex=k===id?0:-1;paneEl[k].hidden=k!==id;});};
  for(const id of IDS){
   const b=make('button','pro-settings-tab');b.type='button';b.setAttribute('role','tab');b.id='pro-tab-'+id;b.setAttribute('aria-controls','pro-pane-'+id);b.onclick=()=>showTab(id);tabs.append(b);tabBtn[id]=b;
   const p=make('section','pro-settings-pane');p.id='pro-pane-'+id;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','pro-tab-'+id);body.append(p);paneEl[id]=p;
@@ -156,6 +175,7 @@ function enhanceSettings(){
   dlg.querySelectorAll('[data-setting-en]').forEach(n=>{n.textContent=t(n.dataset.settingEn,n.dataset.settingFa);});
   const trigger=$('top-settings');trigger.title=t('Settings','تنظیمات');trigger.setAttribute('aria-label',trigger.title);trigger.querySelector('span').textContent=trigger.title;close.setAttribute('aria-label',t('Close settings','بستن تنظیمات'));
   IDS.forEach(id=>tabBtn[id].textContent=t(...NAMES[id]));
+  if(current==='reports')fillReports();
   themeMeta.querySelector('.pro-set-label').textContent=t('Theme','تم');
   themeMeta.querySelector('.pro-set-hint').textContent=t('Choose day, night, or automatic.','روز، شب یا خودکار را انتخاب کن.');
   themeBtns.forEach((b,i)=>b.textContent=t(themeOpts[i][1],themeOpts[i][2]));

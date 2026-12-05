@@ -26,6 +26,7 @@ guard_doc=guard_home.read_text(encoding='utf-8')
 guard_home.write_text(guard_doc.replace('</head>','<link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"></head>',1),encoding='utf-8')
 
 shutil.copytree(root/'ai',out/'ai')
+subprocess.run(['node',str(root/'tools/bundle-ai-entry.mjs'),str(out/'ai')],cwd=root,check=True)
 shutil.copytree(root/'code-preview',out/'code-preview')
 subprocess.run([sys.executable,str(root/'tools/retire-public-admin.py'),str(out)],check=True)
 subprocess.run([sys.executable,str(root/'tools/externalize-home-styles.py'),str(out)],check=True)

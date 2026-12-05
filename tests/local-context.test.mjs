@@ -19,7 +19,7 @@ test('local requests are narrowly routed and greeting alone, quotes and explicit
  assert.equal(localIntent('آب و هوای اینجا الان')?.weather,true);
  assert.equal(localIntent('آب و هوای من الان')?.weather,true);
  assert.equal(localIntent('من کجام؟')?.area,true);
- for(const q of ['سلام','Translate “what is the time?”','ساعت چند به وقت تهران','آب و هوای برلین چطوره','What is the time in Oslo?','weather in Rome','بدون موقعیت ساعت چنده','موقعیتم رو نگیر، ساعت چنده؟','What is the time? Don’t use my location.','هوای اینجا فردا چطوره','weather here tomorrow'])assert.equal(localIntent(q),null,q);
+ for(const q of ['سلام','Translate “what is the time?”','ساعت چند به وقت تهران','آب و هوای برلین چطوره','What is the time in Oslo?','weather in Rome','بدون موقعیت ساعت چنده','موقعیتم رو نگیر، ساعت چنده؟','What is the time? Don’t use my location.'])assert.equal(localIntent(q),null,q);
 });
 test('a clock lookup uses the coordinates only on-device and discloses the device fallback',async()=>{
  const result=await run();
@@ -35,7 +35,7 @@ test('always applies to explicit weather questions without an extra prompt, and 
   events.push('request');assert.deepEqual(grid,{lat:35.7,lon:51.4});return {temperature:12,humidity:43,wind:2,validAt:'2026-12-05T12:00Z'};
  }});
  assert.deepEqual(events,['request']);
- assert.match(locationReply({intent:{weather:true},result,locale:'fa'}),/۱۲ درجه/);
+ assert.match(locationReply({intent:{weather:true},result,locale:'fa',now:new Date('2026-12-05T12:00Z')}),/۱۲°C/);
  assert.equal(coarsenCoordinates({latitude:92,longitude:1}),null);
 });
 test('one-time consent is per message; always persists only the setting and can be revoked',async()=>{
@@ -106,7 +106,11 @@ test('weather rejects exact coordinates and other browser origins; only valid co
  assert.equal((await send({lat:35.7,lon:51.4},'https://example.net')).status,403);
  assert.equal(count,0);
  const packet=await send({lat:35.7,lon:51.4});
- assert.deepEqual(packet,{status:200,payload:{temperature:12,humidity:40,wind:3,validAt:'2026-12-05T12:00:00.000Z'}});
+ assert.equal(packet.status,200);
+ assert.equal(packet.payload.temperature,12);assert.equal(packet.payload.humidity,40);assert.equal(packet.payload.wind,3);
+ assert.equal(packet.payload.validAt,'2026-12-05T12:00:00.000Z');assert.equal(packet.payload.hours.length,1);
+ assert.equal(packet.payload.hours[0].rainChance,null);
+ assert.equal(packet.payload.latitude,undefined);
  await send({lat:35.7,lon:51.4});assert.equal(count,1);
 });
 test('browser geolocation is allowed only in MalGuard AI and not used by its theme',()=>{

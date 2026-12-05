@@ -5,15 +5,16 @@ import {chromium,launchOptions} from './browser-runtime.mjs';
 import {closeSettings} from './ai-navigation-helpers.mjs';
 import {locationModeKey} from '../ai/local-context.mjs';
 
-const web=express(),root=fileURLToPath(new URL('../',import.meta.url));
+const web=express(),root=fileURLToPath(new URL(process.env.MG_QA_BUILT==='1'?'../_site/':'../',import.meta.url));
 const weather=[];
 web.get('/api/game-scam-guard/auth/status',(_,res)=>res.json({configured:true,persistentAccounts:true}));
 web.post('/api/game-scam-guard/auth/session',(_,res)=>res.json({
- email:'fixture@example.com',username:'fixture',expiresAt:Date.now()+600000
+ email:'fixture@example.com',username:'fixture',expiresAt:Date.parse('2026-12-06T00:00Z')
 }));
 web.post('/api/local-weather',express.json(),(req,res)=>{
  weather.push(req.body);
- res.json({temperature:12,humidity:43,wind:2,validAt:'2026-12-05T12:00Z'});
+ const current={temperature:12,humidity:43,wind:2,validAt:'2026-12-05T20:00Z',condition:'clear'};
+ res.json({...current,hours:[current,{temperature:6,humidity:60,wind:4,validAt:'2026-12-05T21:00Z',condition:'rain',rainMm:1.2,periodHours:1},{temperature:15,humidity:70,wind:5,validAt:'2026-12-06T09:00Z',condition:'clear'}]});
 });
 web.use(express.static(root));
 const server=web.listen(0,'127.0.0.1');
@@ -26,17 +27,22 @@ try{
   weather.length=0;
   const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
-  await context.addInitScript(()=>{
+  const uiFa=width===390;
+  await context.addInitScript(fa=>{
    localStorage.setItem('malguard.ai.welcome.v3','seen');
    localStorage.setItem('malguard.ai.session.v1','synthetic-session');
+   if(fa)localStorage.setItem('malguard.ai.locale.v1','fa');
    window.qaGeo=0;
    Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(done){
     window.qaGeo++;
     done({coords:{latitude:35.689214,longitude:51.389017}});
    }}});
-  });
+  },uiFa);
   const page=await context.newPage();
+  const scripts=new Set();
+  page.on('request',req=>{if(req.resourceType()==='script'&&new URL(req.url()).origin===base)scripts.add(req.url());});
   page.setDefaultTimeout(7500);
+  await page.clock.setFixedTime(new Date('2026-12-05T20:20Z'));
   const localReply=page.locator('.local-context-card').last();
   const consent=page.locator('#location-consent');
   const ask=async(msg,reply=false)=>{
@@ -59,7 +65,27 @@ try{
    await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
   };
   await start();
+  if(process.env.MG_QA_COUNT==='1'){
+   const data={scriptResources:scripts.size,appBundles:[...scripts].filter(u=>u.includes('/app-entry-')).length};
+   assert.equal(data.appBundles,process.env.MG_QA_BUILT==='1'?1:0);
+   assert.ok(scripts.size>0);
+   console.log(`Startup scripts at ${width}px: ${JSON.stringify(data)}`);
+  }
   assert.equal(await locates(),0);
+  await page.locator('#top-settings').click();
+  await page.getByRole('tab',{name:uiFa?'گزارش‌ها':'Reports',exact:true}).click();
+  assert.equal(await page.locator('#pro-pane-reports .feedback-card').count(),3);
+  assert.match(await page.locator('#pro-pane-reports').innerText(),uiFa?/۳۵ به ۸/:/35 to 8/);
+  assert.match(await page.locator('#pro-pane-reports').innerText(),uiFa?/قوی‌تر/:/choose|stronger model/i);
+  await page.locator('#feedback-try-weather').click();
+  await page.waitForFunction(text=>document.querySelector('#message').value===text,uiFa?'فردا بارون میاد؟':'Will it rain tomorrow?');
+  assert.equal(await locates(),0);
+  assert.equal(await consent.isVisible(),false);
+  assert.equal(weather.length,0);
+  await page.locator('#open-downloads').click();
+  assert.match(await page.locator('#model-download-tip-title').innerText(),uiFa?/جواب دقیق‌تر/:/Need a stronger answer/);
+  assert.equal(await page.locator('#download-hub a[href="/ai/help/#choosing-model"]').count(),1);
+  await page.locator('#download-hub button[value=close]').click();
   await ask('سلام میشه ببینی ساعت چنده الان');
   assert.equal(await locates(),0);
   await consent.locator('#location-allow').click();
@@ -80,8 +106,14 @@ try{
   await expected(/Asia\/Tehran/);
   await ask('هوا اینجا چطوره؟',true);
   await expected(/MET Norway/);
+  await ask('فردا بارون میاد ؟',true);
+  await expected(/فردا:.*بارش باران.*۰۰:۳۰/u);
+  await ask('پیش‌بینی هوای سه روز آینده رو بگو',true);
+  await expected(/فردا:.*۶ تا ۱۵°C/u);
+  await ask('آلودگی هوا اینجا چقدره؟',true);
+  await expected(/شاخص کیفیت هوا نمی‌دهد/u);
   assert.equal(await consent.isVisible(),false);
-  assert.equal(await locates(),2);
+  assert.equal(await locates(),4);
   await page.locator('#top-settings').click();
   await page.locator('#pro-tab-data').click();
   await page.locator('#location-mode').selectOption('off');
@@ -89,8 +121,8 @@ try{
   await ask('الان ساعت چنده؟',true);
   await expected(/دستگاه/);
   assert.equal(await key(),'off');
-  assert.equal(await locates(),2);
-  assert.equal(weather.length,2);
+  assert.equal(await locates(),4);
+  assert.equal(weather.length,4);
   await context.close();
   console.log(`PASS location consent end-to-end at ${width}px`);
  }
