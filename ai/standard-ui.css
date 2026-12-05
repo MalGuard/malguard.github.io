@@ -456,3 +456,68 @@ html[dir=rtl]:root body.mg-pro #workspace-panel:not([hidden]){
  @media(prefers-reduced-motion:reduce){html:root body.mg-pro.mg-ai-v2 .composer-shell::after{animation:none!important}}
 }
 @keyframes mg-web-rim{from{--mg-web-rim-angle:24deg}to{--mg-web-rim-angle:384deg}}
+
+/* Compact workspace header. All nonessential controls live in Settings. */
+html:root body.mg-pro.mg-ai-v2 .header-actions :is(.pro-theme,.pro-help-link,#pro-language,#account,#sign-up,#settings-panel){display:none!important}
+html:root body.mg-pro.mg-ai-v2>.site-header{padding-block-start:max(5px,env(safe-area-inset-top))!important;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))!important;box-sizing:border-box}
+html:root body.mg-pro.mg-ai-v2 .header-actions #top-settings{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px!important;border-radius:12px!important;background:var(--s-hover)!important;white-space:nowrap;touch-action:manipulation}
+#top-settings svg{inline-size:18px;block-size:18px;flex:none}
+@media(max-width:1120px){#top-settings span{display:none}}
+@media(max-width:370px){html:root body.mg-pro.mg-ai-v2 .experience-tabs .experience-tab{min-width:46px;padding-inline:5px!important}}
+/* Same grouped settings on tablet and phone, without changing the composer. */
+html:root body.mg-pro #pro-settings{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px));border-radius:24px}
+.mg-settings-layout{display:grid;grid-template-columns:158px minmax(0,1fr);min-height:0}
+#pro-settings .pro-settings-head{padding:10px 16px;border-bottom:1px solid var(--s-border)}
+#pro-settings .pro-settings-body{min-height:0;overscroll-behavior:contain}
+#pro-settings .pro-settings-tabs{display:flex;flex-direction:column;align-items:stretch;overflow:auto;padding:10px;border:0;border-inline-end:1px solid var(--s-border)}
+html:root body.mg-pro #pro-settings .pro-settings-tab{border:0!important;border-radius:10px!important;text-align:start;padding:7px 10px!important;white-space:nowrap}
+#pro-settings .pro-settings-tab.is-active{background:var(--s-hover)!important}
+.mg-settings-identity{padding:12px 14px;border:1px solid var(--s-border);border-radius:14px;background:var(--s-hover)}
+.mg-setting-heading{font-size:15px;margin:0 0 5px}
+.mg-settings-identity p{margin:0;overflow-wrap:anywhere}
+.mg-profile-form{display:grid;gap:12px}
+.mg-profile-form[hidden]{display:none}
+.mg-profile-form p{margin:0}
+.mg-profile-picture{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mg-profile-avatar{width:48px;height:48px;border-radius:50%;border:1px solid var(--s-border)}
+.mg-profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mg-settings-field{display:grid;min-width:0;gap:5px;font-size:13px;color:var(--s-text)}
+html:root body.mg-pro #pro-settings .mg-settings-field :is(input:not([type=checkbox]),textarea,select){min-width:0;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--s-border)!important;border-radius:10px;background:var(--s-surface)!important;color:var(--s-text)!important;font-size:16px}
+#pro-settings .mg-settings-count{font-size:12px;color:var(--s-muted);justify-self:end}
+#pro-settings .mg-settings-toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;min-height:42px;border:1px solid var(--s-border);border-radius:10px}
+#pro-settings .mg-settings-primary{justify-self:start}
+#pro-settings a.pro-set-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+html[data-mg-large-replies] body.mg-pro .conversation .answer{font-size:1.2rem!important;line-height:1.65!important}
+html[data-mg-less-motion] body.mg-pro :is(.conversation,#pro-settings),
+html[data-mg-less-motion] body.mg-pro :is(.conversation,#pro-settings) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:580px){
+ .mg-settings-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #pro-settings .pro-settings-tabs{flex-direction:row;border-inline-end:0;border-bottom:1px solid var(--s-border);padding:5px 8px;scrollbar-width:thin}
+ #pro-settings .pro-settings-body{padding:12px}
+ .mg-profile-fields{grid-template-columns:1fr}
+}
+.mg-settings-plan-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mg-settings-plan-list strong{text-align:center;border:1px solid var(--s-border);border-radius:11px;padding:8px;color:var(--s-text);background:var(--s-hover)}
+/* A focused touch composer follows the visible viewport only while a keyboard occludes it. */
+html:root body.mg-pro.mg-ai-v2 .composer-area[data-soft-keyboard]{
+ translate:0 calc(0px - var(--mg-composer-lift,0px));z-index:39;
+}
+html:root body.mg-pro.mg-ai-v2 .composer-area[data-soft-keyboard] #message{
+ max-height:min(144px,max(40px,calc(var(--mg-keyboard-visible-height,350px) - 154px)))!important;overflow-y:auto!important;
+}
+/* Profile: separate local preferences from the signed-in account. */
+#pro-settings .mg-settings-identity{padding:14px;background:linear-gradient(135deg,var(--s-hover),var(--s-surface));border-radius:16px}
+#pro-settings .mg-profile-picture{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px}
+#pro-settings .mg-profile-avatar{width:52px;height:52px}
+#pro-settings .mg-profile-identity-copy{display:grid;gap:4px;min-width:0}
+#pro-settings .mg-profile-display{font-size:16px;line-height:1.28;overflow-wrap:anywhere;font-weight:650}
+#pro-settings .mg-profile-eyebrow{font-size:10px;letter-spacing:.065em;color:var(--s-muted)}
+#pro-settings .mg-profile-photo-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#pro-settings .mg-profile-photo-actions[hidden]{display:none}
+#pro-settings .mg-profile-body{display:grid;gap:12px}
+#pro-settings .mg-profile-foot{display:grid;justify-items:start;gap:8px}
+#pro-settings .mg-profile-foot [role=status]:empty{display:none}
+#pro-settings .mg-profile-account-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-block-start:13px;border-top:1px solid var(--s-border)}
+#pro-settings .mg-profile-account-row p{margin:0}
+html:root body.mg-pro #pro-settings .mg-settings-primary{background:var(--site-accent,#b5f52d)!important;color:#18200d!important;border-color:transparent!important}
+@media(max-width:580px){#pro-settings .mg-profile-picture{grid-template-columns:48px minmax(0,1fr)}#pro-settings .mg-profile-photo-actions{grid-column:2}#pro-settings .mg-profile-avatar{width:48px;height:48px}}

@@ -28,7 +28,7 @@ export function createNavigation({account,onLanguage}){
  const empty=make('p','Sign in to save and revisit your chats.');empty.id='history-status';empty.className='navigation-note';
  const footer=make('div');footer.className='navigation-footer';
  const settings=$('settings-panel');settings.querySelector('summary').append(make('span','Settings'));
- settings.addEventListener('toggle',()=>{if(settings.open){document.body.classList.remove('navigation-closed');collapse.setAttribute('aria-expanded','true');}});
+
  const general=make('section');general.className='settings-general';general.append(make('h2','Settings'));
  const settingsClose=make('button','Close settings');settingsClose.type='button';settingsClose.id='settings-close';settingsClose.onclick=()=>{settings.open=false;if(innerWidth<=760)hide();else collapse.focus();};general.prepend(settingsClose);
  const settingsContent=settings.querySelector('.settings-content');settingsContent.setAttribute('role','dialog');settingsContent.setAttribute('aria-modal','true');settingsContent.setAttribute('aria-label','Settings');
@@ -39,17 +39,17 @@ export function createNavigation({account,onLanguage}){
  $('language').hidden=true;general.append($('language'));settings.querySelector('.settings-content').prepend(general);
  const plugins=make('details');plugins.className='plugins-panel';plugins.append(make('summary','Tools & connections'));
  const pluginsNotice=make('p','Check tool availability in Work. Only the live service can confirm a connection.');plugins.append(pluginsNotice);settings.querySelector('.settings-content').append(plugins);
- footer.append(settings);
+
  const help=make('a','Help & shortcuts');help.href='/ai/help/';footer.append(help);
  const home=make('a','MalGuard home');home.href='/';footer.append(home);
  rail.append(head,fresh,shortcuts,search,label,chats,empty,footer);document.body.prepend(rail);
  const signup=make('button','Sign up');signup.type='button';signup.id='sign-up';signup.onclick=()=>account.open(true);$('account').after(signup);
  document.querySelector('.mode-home')?.remove();
  document.querySelector('.mode-options').addEventListener('click',event=>{if(event.target.closest('button')&&innerWidth<=760){document.body.classList.add('navigation-closed');collapse.setAttribute('aria-expanded','false');}});
- document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(settings.open){settings.open=false;settings.querySelector('summary').focus();return;}if(innerWidth<=760&&!document.body.classList.contains('navigation-closed'))hide();});
+ document.addEventListener('keydown',event=>{if(event.key!=='Escape'||$('pro-settings')?.open)return;if(settings.open){settings.open=false;settings.querySelector('summary').focus();return;}if(innerWidth<=760&&!document.body.classList.contains('navigation-closed'))hide();});
  if(innerWidth<=760){document.body.classList.add('navigation-closed');collapse.setAttribute('aria-expanded','false');}
  return {
-  profile(p){signup.hidden=!!p;empty.textContent=p?'Your chats are saved to your account.':'Sign in to save and revisit your chats.';},
+  profile(p){$('account').dataset.profileName=p?.username||'';signup.hidden=!!p;empty.textContent=p?'Your chats are saved to your account.':'Sign in to save and revisit your chats.';},
   language(value){
     select.value=value;
     const fa=value==='fa';

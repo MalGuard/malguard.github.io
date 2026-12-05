@@ -1,3 +1,5 @@
+import {keepComposerAboveKeyboard} from './composer-keyboard.mjs';
+import {addProfileSettings} from './settings-profile.mjs';
 // MalGuard AI pro UI layer: presentation only. Native controls stay the source of truth;
 // custom widgets mirror them and dispatch the same change events, so every API call is unchanged.
 const $=id=>document.getElementById(id);
@@ -104,14 +106,15 @@ function enhanceSettings(){
  close.onclick=()=>dlg.close();head.append(title,close);
  const tabs=make('div','pro-settings-tabs');tabs.setAttribute('role','tablist');
  const body=make('div','pro-settings-body');
- const IDS=['general','appearance','models','account','data'];
- const NAMES={general:['General','عمومی'],appearance:['Appearance','ظاهر'],models:['Models','مدل‌ها'],account:['Account','حساب'],data:['Data','داده‌ها']};
- const tabBtn={},paneEl={};let current='general';
+ const IDS=['account','plans','appearance','chat','general','models','data'];
+ const NAMES={general:['General','عمومی'],appearance:['Appearance','ظاهر'],models:['Models','مدل‌ها'],account:['Profile','پروفایل'],plans:['Plans','اشتراک'],chat:['Chat preferences','تنظیمات چت'],data:['Privacy & data','حریم خصوصی']};
+ const tabBtn={},paneEl={};let current='account';
  const showTab=id=>{current=id;IDS.forEach(k=>{tabBtn[k].classList.toggle('is-active',k===id);tabBtn[k].setAttribute('aria-selected',String(k===id));tabBtn[k].tabIndex=k===id?0:-1;paneEl[k].hidden=k!==id;});};
  for(const id of IDS){
-  const b=make('button','pro-settings-tab');b.type='button';b.setAttribute('role','tab');b.id='pro-tab-'+id;b.onclick=()=>showTab(id);tabs.append(b);tabBtn[id]=b;
+  const b=make('button','pro-settings-tab');b.type='button';b.setAttribute('role','tab');b.id='pro-tab-'+id;b.setAttribute('aria-controls','pro-pane-'+id);b.onclick=()=>showTab(id);tabs.append(b);tabBtn[id]=b;
   const p=make('section','pro-settings-pane');p.id='pro-pane-'+id;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','pro-tab-'+id);body.append(p);paneEl[id]=p;
  }
+ tabs.addEventListener('keydown',e=>{const i=IDS.indexOf(current);const next=e.key==='Home'?0:e.key==='End'?IDS.length-1:['ArrowRight','ArrowDown'].includes(e.key)?(i+1)%IDS.length:['ArrowLeft','ArrowUp'].includes(e.key)?(i+IDS.length-1)%IDS.length:-1;if(next<0)return;e.preventDefault();showTab(IDS[next]);tabBtn[IDS[next]].focus();});
  const g=paneEl.general;move($('device-note'),g);move($('connection'),g);
  const modeBox=content.querySelector('.composer-controls')||$('mode')?.closest('.composer-controls');if(modeBox)g.append(modeBox);
  move($('mode-hint'),g);move($('toolbox'),g);const plugins=content.querySelector('.plugins-panel');if(plugins)g.append(plugins);
@@ -137,34 +140,38 @@ function enhanceSettings(){
  const mo=paneEl.models;move($('model-status'),mo);move($('local-status'),mo);
  const modelActions=make('div','pro-set-actions');move($('manage-models'),modelActions);move($('manage-desktop-models'),modelActions);move($('remove-models'),modelActions);mo.append(modelActions);move(content.querySelector('.notice'),mo);
  const acc=paneEl.account;const accStatus=make('p','pro-set-hint');accStatus.id='pro-account-status';
- const accActions=make('div','pro-set-actions');const accIn=make('button','pro-set-btn');accIn.type='button';const accUp=make('button','pro-set-btn');accUp.type='button';
+ const accIn=make('button','pro-set-btn');accIn.type='button';const accUp=make('button','pro-set-btn');accUp.type='button';
  accIn.onclick=()=>{dlg.close();$('account')?.click();};accUp.onclick=()=>{dlg.close();($('sign-up')||$('account'))?.click();};
- accActions.append(accIn,accUp);acc.append(accStatus,accActions);
+ const extras=addProfileSettings({pane:acc,chat:paneEl.chat,plansPane:paneEl.plans,accountStatus:accStatus,inButton:accIn,upButton:accUp,langPane:a,langRow});
+ const help=make('a','pro-set-btn');help.href='/ai/help/';g.append(help);
  const d=paneEl.data;const perm=$('permissions');
  if(perm){const intro=make('p','pro-set-hint');intro.id='pro-perm-intro';d.append(intro);perm.querySelectorAll('label').forEach(asSwitch);move(perm.querySelector('fieldset'),d);move($('revoke-permissions'),d);perm.hidden=true;}
  move(content.querySelector('.footer-note'),d);move(content.querySelector('.privacy-link'),d);
  content.querySelector('.settings-general')?.setAttribute('hidden','');
  $('revoke-permissions')?.classList.add('pro-set-btn','danger');
  for(const id of ['manage-models','manage-desktop-models','remove-models'])$(id)?.classList.add('pro-set-btn');
- dlg.append(head,tabs,body);document.body.append(dlg);
+ const layout=make('div','mg-settings-layout');layout.append(tabs,body);dlg.append(head,layout);document.body.append(dlg);
  const relabel=()=>{
-  title.textContent=t('Settings','تنظیمات');close.setAttribute('aria-label',t('Close settings','بستن تنظیمات'));
+  title.textContent=t('Settings','تنظیمات');help.textContent=t('Help & shortcuts','راهنما و میان‌برها');
+  dlg.querySelectorAll('[data-setting-en]').forEach(n=>{n.textContent=t(n.dataset.settingEn,n.dataset.settingFa);});
+  const trigger=$('top-settings');trigger.title=t('Settings','تنظیمات');trigger.setAttribute('aria-label',trigger.title);trigger.querySelector('span').textContent=trigger.title;close.setAttribute('aria-label',t('Close settings','بستن تنظیمات'));
   IDS.forEach(id=>tabBtn[id].textContent=t(...NAMES[id]));
   themeMeta.querySelector('.pro-set-label').textContent=t('Theme','تم');
-  themeMeta.querySelector('.pro-set-hint').textContent=t('Day, night, or automatic by local sunrise.','روز، شب، یا خودکار بر اساس طلوع محلی.');
+  themeMeta.querySelector('.pro-set-hint').textContent=t('Choose day, night, or automatic.','روز، شب یا خودکار را انتخاب کن.');
   themeBtns.forEach((b,i)=>b.textContent=t(themeOpts[i][1],themeOpts[i][2]));
   langMeta.querySelector('.pro-set-label').textContent=t('Language','زبان');
   langMeta.querySelector('.pro-set-hint').textContent=t('Applies to the MalGuard AI interface.','روی رابط MalGuard AI اعمال می‌شود.');
   langEn.textContent='English';langFa.textContent='فارسی';
   const signed=($('account')?.textContent||'').trim();
-  const isIn=!!signed&&!/sign in|ورود/i.test(signed);
+  const isIn=Boolean($('account')?.dataset.profileName);
   accStatus.textContent=isIn?t('Signed in as '+signed,'وارد شده‌اید: '+signed):t('You are signed out. Sign in to save chats to your account.','خارج هستید. برای ذخیرهٔ گفتگوها وارد حساب شوید.');
   accIn.textContent=isIn?t('Manage account','مدیریت حساب'):t('Sign in','ورود');
   accUp.textContent=t('Create account','ساخت حساب');accUp.hidden=!!isIn;
   const intro=$('pro-perm-intro');if(intro)intro.textContent=t('Permissions are saved on this device and can be revoked at any time.','مجوزها روی همین دستگاه ذخیره می‌شوند و هر زمان قابل لغو هستند.');
-  syncThemeSeg();syncLangSeg();
+  themeSeg.setAttribute('aria-label',t('Theme','تم'));langSeg.setAttribute('aria-label',t('Language','زبان'));syncThemeSeg();syncLangSeg();
  };
- const openPro=tab=>{relabel();showTab(tab||($('permissions')?.open?'data':'general'));if(!dlg.open)dlg.showModal();tabBtn[current]?.focus();};
+ const openPro=tab=>{relabel();extras.load();showTab(tab||'account');if(!dlg.open)dlg.showModal();tabBtn[current]?.focus();};
+ const trigger=$('top-settings');trigger.onclick=()=>openPro();
  const hideMobileNav=()=>{
   if(innerWidth>760)return;
   document.body.classList.add('navigation-closed');
@@ -175,9 +182,9 @@ function enhanceSettings(){
   if(panel.open)openPro($('permissions')?.open?'data':undefined);
   else{if(dlg.open)dlg.close();hideMobileNav();}
  });
- dlg.addEventListener('close',()=>{if(panel.open)panel.open=false;hideMobileNav();});
+ dlg.addEventListener('close',()=>{if(panel.open)panel.open=false;if(!document.querySelector('dialog[open]'))trigger.focus({preventScroll:true});});
  document.addEventListener('pointerdown',e=>{if(e.target.closest('#pro-settings'))e.stopPropagation();},true);
- if(panel.open)openPro();
+ relabel();if(panel.open)openPro();
  new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
 
@@ -258,7 +265,7 @@ function init(){
  document.querySelectorAll('.isolation-permission,.build-share,#permissions label').forEach(asSwitch);
  enhanceSettings();setTimeout(enhanceSettings,0);setTimeout(enhanceSettings,120);
  enhanceAccount();
- enhanceComposerCompact();
+ enhanceComposerCompact();keepComposerAboveKeyboard();
  // Phones: centered brand in the top bar (logo + name), with a tiny Demo chip in demo mode.
  if(header&&!header.querySelector('.pro-brand')){const brand=make('div','pro-brand');brand.setAttribute('aria-hidden','true');const img=make('img','ai-product-mark');img.src='./malguard-ai-orbit.svg?v=20261028-mono';img.alt='';img.width=22;img.height=22;const chip=make('span','pro-brand-demo','Demo');chip.hidden=!window.MG_AI_DEMO;brand.append(img,make('span','pro-brand-name','MalGuard AI'),chip);header.append(brand);}
 }
