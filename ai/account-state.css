@@ -7,15 +7,15 @@ dialog.mg-account-block[open]{display:flex;align-items:safe center;justify-conte
 .mg-block-kicker{font-size:10px;letter-spacing:.18em;color:#a6a6af;font-weight:650;margin-bottom:15px}
 .mg-block-card h1{font-size:clamp(25px,5vw,39px);line-height:1.35;letter-spacing:-.7px;font-weight:650;margin:0 0 12px;color:#fff}
 .mg-block-card p{color:#c3c3cc;line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}
-.mg-block-reason{background:#17171b;border:1px solid #ffffff19;border-inline-start:3px solid #e43952;border-radius:14px;padding:15px 19px;margin:22px 0 13px;text-align:start}
+.mg-block-reason{background:#17171b;border:1px solid #ffffff19;border-inline-start:3px solid #9fef2e;border-radius:14px;padding:15px 19px;margin:22px 0 13px;text-align:start}
 .mg-block-reason small,.mg-block-card>small{font-size:12px;color:#aaaab4}.mg-block-reason p{color:#fff;margin:6px 0 0}
 .mg-block-form{display:grid;gap:12px;margin:22px 0 10px}.mg-block-form[hidden]{display:none}
 .mg-block-form textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:110px;padding:13px;border:1px solid #42424b;border-radius:12px;background:#1a1a1e;color:#fff;font:inherit;line-height:1.7}
-.mg-block-card button{font:inherit;min-height:46px;border-radius:12px;border:0;background:#c51c37;color:white;padding:11px 16px;font-weight:650;cursor:pointer}
+.mg-block-card button{font:inherit;min-height:46px;border-radius:12px;border:0;background:#80d011;color:white;padding:11px 16px;font-weight:650;cursor:pointer}
 .mg-block-card button:disabled{opacity:.6;cursor:wait}.mg-block-card button.mg-block-secondary{background:transparent;color:#d4d4dc;border:1px solid #3c3c44;margin-top:12px;width:100%}.mg-block-status{font-size:13px}
 .mg-admin-notice{position:fixed;z-index:2147483640;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(510px,calc(100vw - 24px));display:flex;align-items:flex-start;gap:12px;padding:14px 15px;box-sizing:border-box;border:1px solid #b1b1b52e;border-radius:20px;box-shadow:0 12px 45px #0005;background:#1d1d23f5;color:#f8f8fb;backdrop-filter:blur(20px);animation:mg-notice-in .25s ease-out}
 .mg-admin-notice img{flex:none;border-radius:9px;filter:brightness(0) invert(1)}
 .mg-admin-notice-copy{flex:1;min-width:0}.mg-admin-notice strong{display:block;font-size:13px;line-height:1.5;color:#fff}.mg-admin-notice p{font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;margin:4px 0 0;color:#e0e0e5}
 .mg-admin-notice button{flex:none;min-height:36px;border-radius:9px;border:1px solid #ffffff25;background:#ffffff13;color:#fff;font:inherit;font-size:12px;padding:7px 10px;cursor:pointer}
-.mg-admin-notice button:focus-visible,.mg-block-card button:focus-visible,.mg-block-form textarea:focus-visible{outline:2px solid #ff7b91;outline-offset:3px}
+.mg-admin-notice button:focus-visible,.mg-block-card button:focus-visible,.mg-block-form textarea:focus-visible{outline:2px solid #c7fa80;outline-offset:3px}
 @keyframes mg-notice-in{from{transform:translate(-50%,-20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}@media(prefers-reduced-motion:reduce){.mg-admin-notice{animation:none}}

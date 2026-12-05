@@ -140,7 +140,7 @@ body.mg-unified{margin:0;background:var(--mg-bg)!important;color:var(--mg-text)!
 .mg-unified .mg-app-shell .tabs button.on{color:#fff!important;background:none!important}
 .mg-unified .mg-app-shell :is(.sub,.muted,.k){color:#a0aec5!important}
 .mg-unified .mg-app-shell :is(.brand b,.pill,.details summary){color:#b5dcff!important}
-.mg-unified .mg-app-shell .bad{color:#ffadba!important}.mg-unified .mg-app-shell .good{color:#b4dacb!important}
+.mg-unified .mg-app-shell .bad{color:#dcfcb0!important}.mg-unified .mg-app-shell .good{color:#b4dacb!important}
 .mg-unified.mg-app-page #navbar{display:none!important}
 .mg-unified.mg-app-page .mg-site-footer{margin-bottom:85px}
 .mg-unified.mg-app-page .mg-motion-toggle{display:none}

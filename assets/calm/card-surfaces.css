@@ -9,12 +9,12 @@
  --site-card-shadow:0 12px 32px #4e102566;
 }
 :root[data-theme=light] {
- --site-card-bg:#f8e8ee;
- --site-card-edge:#bd8098;
- --site-card-light:#fff7fa;
- --site-card-glow:#9c3256;
- --site-card-art-edge:#f1cedb;
- --site-card-shadow:0 12px 32px #6f33462a;
+ --site-card-bg:#f2f9e7;
+ --site-card-edge:#a5c37a;
+ --site-card-light:#fcfff7;
+ --site-card-glow:#71a42a;
+ --site-card-art-edge:#e3f4cb;
+ --site-card-shadow:0 12px 32px #57742e2a;
 }
 
 /* Win against the pre-palette platform and release overrides without

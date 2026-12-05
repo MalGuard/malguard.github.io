@@ -2,14 +2,14 @@
    Do not apply a blanket filter: artwork, verdicts and native controls keep
    their existing meaning. */
 :root {
- --site-small-surface:#362331;
- --site-field-bg:#211620;
- --site-field-edge:#8a5a70;
+ --site-small-surface:#2c3821;
+ --site-field-bg:#1b2215;
+ --site-field-edge:#719054;
 }
 :root[data-theme=light] {
- --site-small-surface:#f4e3e9;
- --site-field-bg:#fff7fa;
- --site-field-edge:#aa6e84;
+ --site-small-surface:#edf5e2;
+ --site-field-bg:#fcfff7;
+ --site-field-edge:#8bb068;
 }
 html[data-theme]:not(#_):not(#_):not(#_) body main
 :is(article.card,article.tool,.help-card,.source-card,.timeline>.step,.release-grid>.step,.gamescam-security-notice,.android-notice,#public-download-status,.analysis-trace,.result-panel,.limits-panel,.secure-panel),
@@ -57,11 +57,11 @@ html[data-theme]:not(#_):not(#_):not(#_) body.theme-document main a.button {
  border-color:var(--site-action)!important;
 }
 html[data-theme]:not(#_):not(#_):not(#_) body main .mg-card-hero .btn.secondary {
- background:#38242e!important;color:#fff4f7!important;border-color:#94687c!important;
+ background:#2e3a22!important;color:#fafff4!important;border-color:#7d9a62!important;
 }
 html[data-theme]:not(#_):not(#_):not(#_) body main .mg-card-hero {
  /* A fallback for unloaded artwork, not a tint over the photo. */
- background-color:#211620!important;
+ background-color:#1b2215!important;
 }
 html[data-theme]:not(#_):not(#_):not(#_) body main :is(#panel .panel-top) {
  background:var(--site-small-surface)!important;color:var(--site-text)!important;

@@ -51,7 +51,7 @@
 .matrix-rain{opacity:.7}.rain-column{animation:matrix-fall 1.8s linear infinite;animation-play-state:paused}
 .rain-1{animation-duration:1.3s;animation-delay:-.7s}.rain-2{animation-duration:2.1s;animation-delay:-1.2s}.rain-3{animation-duration:1.5s;animation-delay:-.3s}.rain-4{animation-duration:1.7s;animation-delay:-1s}
 @keyframes matrix-fall{from{transform:translateY(-190px)}to{transform:translateY(190px)}}
-[data-concept=flow]{--demo-ink:#a3b6c4}[data-concept=flow][data-verdict=reviewed]{--demo-ink:#7cdaa7}[data-concept=flow][data-verdict=flagged]{--demo-ink:#f18d96}
+[data-concept=flow]{--demo-ink:#a3b6c4}[data-concept=flow][data-verdict=reviewed]{--demo-ink:#7cdaa7}[data-concept=flow][data-verdict=flagged]{--demo-ink:#c8f787}
 [data-concept=flow] .inspection-plane{color:var(--demo-ink)}[data-concept=flow] .inspection-plane path{stroke:currentColor}
 [data-concept=flow] .code-strands text{font-size:9px;fill:var(--demo-ink)}
 .demo-controls{min-height:85px;margin-top:-16px;margin-bottom:6px}.demo-presets{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.demo-presets button[aria-pressed=true]{background:#17212b;border-color:#74899c;color:#eef4f8}

@@ -138,15 +138,15 @@
 .home-reference #product-demo{
  --demo-target:clamp(395px,37vw,482px);
  --inner-radius:clamp(16px,2.1vw,26px);
- --glass-face:linear-gradient(151deg,#fffdfaeb 0%,#fcf2f3e5 51%,#f6e5e9d9 100%);
- --demo-grid:#8f2f4d09;
+ --glass-face:linear-gradient(151deg,#fffdfaeb 0%,#f8fbf3e5 51%,#eff5e6d9 100%);
+ --demo-grid:#6b9a2409;
  -webkit-backdrop-filter:saturate(1.16) blur(11px);
  backdrop-filter:saturate(1.16) blur(11px);
  width:min(100%,1040px);
 }
 [data-tone=night] .home-reference #product-demo{
- --glass-face:linear-gradient(151deg,#2c202ce8 0%,#1d151ee8 55%,#3b1e2be0 100%);
- --demo-grid:#f185a715;
+ --glass-face:linear-gradient(151deg,#262c20e8 0%,#1d151ee8 55%,#2f3920e0 100%);
+ --demo-grid:#c8fb7b15;
 }
 .home-reference #product-demo .scanner{
  background:color-mix(in srgb,var(--surface) 83%,transparent);
@@ -196,16 +196,16 @@
  .home-reference #product-demo{
   --demo-target:clamp(420px,54vw,466px);
   --inner-radius:23px;
-  --outer-rim:linear-gradient(142deg,#fffdfa 1%,#f3dbe3 21%,#b07b8c 63%,#fff5f5 96%);
-  --glass-haze:radial-gradient(ellipse at 63% 10%,#ffe4ecce,transparent 58%),radial-gradient(ellipse at 91% 100%,#ad365831,transparent 48%);
-  --demo-grid:#8f2f4d0a;
+  --outer-rim:linear-gradient(142deg,#fffdfa 1%,#e9f1dd 21%,#94b873 63%,#fbfef6 96%);
+  --glass-haze:radial-gradient(ellipse at 63% 10%,#f4fde6ce,transparent 58%),radial-gradient(ellipse at 91% 100%,#80ba2931,transparent 48%);
+  --demo-grid:#6b9a240a;
   width:min(92%,745px);gap:10px;padding:10px;
   grid-template-columns:88px minmax(0,1fr);
  }
  [data-tone=night] .home-reference #product-demo{
-  --outer-rim:linear-gradient(145deg,#c19aa9 2%,#533543 23%,#843752 64%,#54303f 96%);
-  --glass-haze:radial-gradient(ellipse at 64% 12%,#ae436d50,transparent 56%),radial-gradient(ellipse at 94% 95%,#a7456240,transparent 49%);
-  --demo-grid:#f185a714;
+  --outer-rim:linear-gradient(145deg,#adc794 2%,#435830 23%,#678d2e 64%,#41592b 96%);
+  --glass-haze:radial-gradient(ellipse at 64% 12%,#86ba3750,transparent 56%),radial-gradient(ellipse at 94% 95%,#82b33940,transparent 49%);
+  --demo-grid:#c8fb7b14;
  }
  .home-reference #product-demo .dash-side{
   display:grid;gap:7px;align-content:start;justify-items:stretch;padding:8px 4px;
@@ -266,25 +266,25 @@
    Keep the controls full-size; texture lives behind, not on top of them. */
 @media(max-width:740px){
  .home-reference #product-demo{
-  --phone-rim:linear-gradient(146deg,#fffdfa 1%,#eacfd8 33%,#be91a0 68%,#fff5f7 100%);
-  --phone-face:linear-gradient(155deg,#fffcfa 0%,#fcf3f4 47%,#f7e9ed 100%);
-  --phone-aura:#bc456933;
-  --phone-deck:#f7edf0bf;
-  --phone-seam:#aa75894d;
+  --phone-rim:linear-gradient(146deg,#fffdfa 1%,#dfe8d1 33%,#a7c58a 68%,#fbfef6 100%);
+  --phone-face:linear-gradient(155deg,#fdfffa 0%,#f8fbf4 47%,#f1f6ea 100%);
+  --phone-aura:#8fc93833;
+  --phone-deck:#f3f6eebf;
+  --phone-seam:#8eb36c4d;
   --phone-sheen:#ffffffaa;
-  --phone-shadow:#5320332a;
+  --phone-shadow:#3e4f242a;
   border-radius:29px;
   background:var(--phone-face) padding-box,var(--phone-rim) border-box;
   box-shadow:inset 0 1px 0 var(--phone-sheen),0 25px 48px -29px var(--phone-shadow),0 8px 24px -16px var(--phone-shadow);
   padding:8px;gap:4px;
  }
  [data-tone=night] .home-reference #product-demo{
-  --phone-rim:linear-gradient(144deg,#8e6779 0%,#30232e 32%,#683d51 70%,#2d212c 100%);
-  --phone-face:linear-gradient(153deg,#28202a 0%,#1d171e 52%,#291b26 100%);
-  --phone-aura:#b9477054;
-  --phone-deck:#302331dc;
-  --phone-seam:#a667854d;
-  --phone-sheen:#f4c7d427;
+  --phone-rim:linear-gradient(144deg,#7a965f 0%,#293023 32%,#526f36 70%,#272d21 100%);
+  --phone-face:linear-gradient(153deg,#28202a 0%,#1d171e 52%,#22291b 100%);
+  --phone-aura:#8ec63a54;
+  --phone-deck:#2a3123dc;
+  --phone-seam:#85b05d4d;
+  --phone-sheen:#e1f0cb27;
   --phone-shadow:#050305b9;
  }
  .home-reference #product-demo::before{
@@ -361,7 +361,7 @@
   box-shadow:inset 0 1px 0 var(--phone-sheen),0 4px 12px -9px var(--phone-shadow)!important;
  }
  html[data-theme] body.home-reference #product-demo#product-demo#product-demo#product-demo .sample-line [data-scan]{
-  background:radial-gradient(ellipse at 36% 4%,#fff3,transparent 58%),linear-gradient(152deg,var(--wine),color-mix(in srgb,var(--wine) 74%,#35091c))!important;
+  background:radial-gradient(ellipse at 36% 4%,#fff3,transparent 58%),linear-gradient(152deg,var(--site-action),var(--site-action-hover))!important;
   color:var(--site-action-ink,#fff)!important;
   border-radius:12px!important;border:1px solid var(--phone-seam)!important;
   box-shadow:inset 0 1px 0 #fff4,0 6px 12px -10px var(--wine)!important;
@@ -500,7 +500,7 @@
  }
  .home-reference #product-demo .check-counts span::before{display:inline;width:auto;height:auto;margin:0;background:none;border-radius:0}
  .home-reference #product-demo .check-counts span[data-result="pass"]::before{content:"✓ ";color:var(--demo-pass,#187552)}
- .home-reference #product-demo .check-counts span[data-result="fail"]::before{content:"× ";color:var(--demo-fail,var(--wine))}
+ .home-reference #product-demo .check-counts span[data-result="fail"]::before{content:"× ";color:#9b2743}
  .home-reference #product-demo .checks-expand{
   width:100%;min-height:44px;padding:8px 10px;justify-content:space-between;
   background:var(--phone-deck);border:1px solid var(--phone-seam);border-radius:13px;
@@ -512,4 +512,74 @@
  }
  .home-reference #product-demo .demo-view{padding:7px 0 1px}
  .home-reference #product-demo:has(.demo-view:not([hidden])):is([data-scan-state="running"],[data-scan-state="complete"])[data-checks-expanded="false"]{min-block-size:0}
+}
+
+/* Current production demo: replace the frame material, not the controls. */
+.home-reference #product-demo{
+ --mg-crystal-face:linear-gradient(150deg,rgba(255,255,255,.62),rgba(251,254,247,.29) 45%,rgba(245,251,237,.47));
+ --mg-crystal-edge:rgba(252,254,250,.74);
+ --mg-crystal-glint:rgba(255,255,255,.72);
+ --mg-crystal-depth:rgba(39,50,23,.18);
+ --glass-face:var(--mg-crystal-face);
+ --phone-face:var(--mg-crystal-face);
+ --outer-rim:transparent;
+ --phone-rim:transparent;
+ background:var(--mg-crystal-face);
+ border-color:var(--mg-crystal-edge);
+ -webkit-backdrop-filter:blur(7px) saturate(115%);
+ backdrop-filter:blur(7px) saturate(115%);
+ box-shadow:inset 0 1px 0 var(--mg-crystal-glint),inset 0 0 0 1px #fff3,0 16px 38px -21px var(--mg-crystal-depth);
+}
+[data-tone=night] .home-reference #product-demo{
+ --mg-crystal-face:linear-gradient(146deg,rgba(246,250,239,.23),rgba(49,34,53,.28) 44%,rgba(208,218,192,.16));
+ --mg-crystal-edge:rgba(236,245,222,.51);
+ --mg-crystal-glint:rgba(250,254,243,.58);
+ --mg-crystal-depth:rgba(8,3,14,.63);
+}
+
+/* A localized specular reflection follows the scanner glass, not a second frame. */
+.home-reference #product-demo .mg-hero-edge-reflection{
+ display:none;
+}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+ .home-reference #product-demo .mg-hero-edge-reflection{
+  display:block;position:absolute;inset:0;z-index:6;border-radius:inherit;
+  pointer-events:none;overflow:hidden;
+  --mg-sheen-wine:#9adb20;--mg-sheen-pearl:#fdfffa;
+ }
+ [data-tone=night] .home-reference #product-demo .mg-hero-edge-reflection{
+  --mg-sheen-wine:#c6ff56;--mg-sheen-pearl:#fafef3;
+ }
+ .home-reference #product-demo .mg-hero-edge-reflection::before,
+ .home-reference #product-demo .mg-hero-edge-reflection::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.75px;
+  background:radial-gradient(ellipse at 86% 12%,var(--mg-sheen-pearl) 0%,var(--mg-sheen-wine) 24%,transparent 68%) no-repeat 100% 0 / 46% 92%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;opacity:.5;
+ }
+ .home-reference #product-demo .mg-hero-edge-reflection::before{
+  filter:blur(2px);padding:4px;opacity:.36;
+ }
+ @media(prefers-reduced-motion:no-preference){
+  .home-reference #product-demo[data-scan-state=running] .mg-hero-edge-reflection::before,
+  .home-reference #product-demo[data-scan-state=running] .mg-hero-edge-reflection::after{
+   animation:mg-hero-edge-arrival 1.15s ease-out;
+  }
+  .home-reference #product-demo[data-scan-state=complete] .mg-hero-edge-reflection::before,
+  .home-reference #product-demo[data-scan-state=complete] .mg-hero-edge-reflection::after{
+   animation:mg-hero-edge-result 1.15s ease-out;
+  }
+ }
+}
+@keyframes mg-hero-edge-arrival{
+ 0%{background-position:66% 0;opacity:.16}
+ 42%{opacity:.82}
+ 100%{background-position:100% 0}
+}
+@keyframes mg-hero-edge-result{
+ 0%{background-position:94% 58%;opacity:.14}
+ 33%{opacity:.8}
+ 100%{background-position:100% 0}
 }

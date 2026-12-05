@@ -155,7 +155,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I='; style-src 'self'; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I=' 'sha256-tBmgNGtq6Yvw7BAb7HeAfSZpOU9yo8U9EZHNPMbvX00='; style-src 'self' 'sha256-ol/iX9G1ZABtnbzGR95yJlItUpkO9/4OAI1uE7RfZ8E='; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         }
       ]
     },
@@ -168,7 +168,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I='; style-src 'self'; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I=' 'sha256-tBmgNGtq6Yvw7BAb7HeAfSZpOU9yo8U9EZHNPMbvX00='; style-src 'self' 'sha256-ol/iX9G1ZABtnbzGR95yJlItUpkO9/4OAI1uE7RfZ8E='; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         }
       ]
     },
@@ -191,6 +191,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/demos/build/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-EJyEwh1wvlhuP5s3QEN54E1xS17DshAOEAjhJQxDumM=' 'sha256-hP3EVA1zinexU3pVtp7TLu2NkQR4bLZjkmDxB35RMr8=' 'sha256-PM4tiPian8VJhIKFAWn+kuyklPIxGLOUcd9xI6NJAKo=' 'sha256-nPis3DGNgw9p0DhW0v3s2BYPwpO78kDuZs2NzPFbm4I=' 'sha256-tBmgNGtq6Yvw7BAb7HeAfSZpOU9yo8U9EZHNPMbvX00='; style-src 'self' 'sha256-ol/iX9G1ZABtnbzGR95yJlItUpkO9/4OAI1uE7RfZ8E='; img-src 'self' data: blob: https://www.bestpractices.dev; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://malware-ai-gray.vercel.app; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         }
       ]
     }

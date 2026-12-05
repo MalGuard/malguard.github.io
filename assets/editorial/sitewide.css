@@ -1,0 +1,87 @@
+/* Shared visual contract for the private MalGuard preview. */
+:root{
+ --mg-phosphor:#b5f52d;--mg-phosphor-ink:#17210b;
+ --mg-page:#0d100a;--mg-panel:#171c12;--mg-panel-soft:#20271b;
+ --mg-text:#f3f5ef;--mg-muted:#c0caba;--mg-stroke:#394833;--mg-link:#c6fa70;
+ --mg-danger:#ff9fb2;--mg-danger-bg:#40212a;
+}
+:root[data-theme=light]{
+ color-scheme:light;
+ --mg-page:#f7faf1;--mg-panel:#fcfdf9;--mg-panel-soft:#edf3e6;
+ --mg-text:#1d2718;--mg-muted:#4f5f46;--mg-stroke:#c1d0b7;--mg-link:#3d601d;
+ --mg-danger:#941d3c;--mg-danger-bg:#fae3e9;
+}
+:root[data-theme=dark]{color-scheme:dark}
+html:root body.mg-sitewide-page{
+ background:var(--mg-page)!important;color:var(--mg-text)!important;
+ font-family:var(--mg-ui)!important;
+ --bg:var(--mg-page);--ink:var(--mg-text);--muted:var(--mg-muted);--soft:var(--mg-muted);
+ --panel:var(--mg-panel);--surface:var(--mg-panel);--line:var(--mg-stroke);
+ --border:var(--mg-stroke);--accent:var(--mg-phosphor);--accent-ink:var(--mg-phosphor-ink);
+}
+html:root body.mg-sitewide-page::before,html:root body.mg-sitewide-page::after{display:none!important}
+:root body.mg-sitewide-page main{color:var(--mg-text)}
+:root body.mg-sitewide-page main :is(h1,h2){
+ font-family:var(--mg-editorial)!important;font-weight:550!important;letter-spacing:-.043em;
+ text-wrap:balance;color:var(--mg-text);
+}
+:root body.mg-sitewide-page main :is(h3,p,li,dt,dd,label){overflow-wrap:break-word}
+:root body.mg-sitewide-page main :is(.eyebrow,.kicker,.section-tag,.page-kicker,.mg-preview-label){color:var(--mg-link)}
+:root body.mg-sitewide-page main :is(.lede,.muted,.subtitle,.intro-copy,.lead){color:var(--mg-muted)}
+:root body.mg-sitewide-page main :is(.card,.panel,.surface,.content-card,.platform-card,.tool-card,.feature-card,.release-card,.doc-card){
+ color:var(--mg-text);background:var(--mg-panel);border-color:var(--mg-stroke);
+}
+:root body.mg-sitewide-page :is(.site-footer,.mg-site-footer,footer){color:var(--mg-muted);border-color:var(--mg-stroke)}
+html[data-theme] body :is(header#navbar[data-shared-header],header#navbar[data-shared-header] :is(button,input,a,summary,.menu-kicker)){
+ font-family:var(--mg-ui)!important;
+}
+html[data-theme] body.mg-sitewide-page header#navbar[data-shared-header]{color:var(--mg-text)!important}
+body.mg-sitewide-page :is(code,pre,kbd,samp,textarea[data-build-source-text]){font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
+:root body.mg-sitewide-page :is(button,input,textarea,select){font-family:var(--mg-ui)}
+:root body.mg-sitewide-page :is(a,button,input,textarea,select,summary):focus-visible{outline:2px solid var(--mg-link);outline-offset:3px}
+:root body :is(.field-error,.form-error,.entry-error,.notice-error,.status-error,.error-banner,[data-status=failed],[data-variant=destructive],[aria-invalid=true]){
+ --error:var(--mg-danger);--danger:var(--mg-danger);color:var(--mg-danger)!important;border-color:var(--mg-danger)!important;
+}
+:root body :is(.error-banner,.form-error,.notice-error,[data-status=failed]){background:var(--mg-danger-bg)!important}
+:root body.mg-sitewide-page .mg-preview-notice{
+ display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+ margin:18px auto;padding:10px 14px;max-width:min(100%,1000px);border:1px solid var(--mg-stroke);
+ border-radius:12px;background:var(--mg-panel-soft);color:var(--mg-text);font-size:.92rem;
+}
+.mg-preview-notice p{margin:0}.mg-preview-notice a{color:var(--mg-link);font-weight:680}
+.mg-preview-app{width:min(92%,680px);margin:clamp(35px,8vw,95px) auto}
+.mg-preview-app-glass{
+ display:grid;justify-items:start;gap:12px;padding:clamp(22px,6vw,65px);border:1px solid var(--mg-stroke);
+ border-radius:30px;background:radial-gradient(ellipse at 92% 9%,color-mix(in srgb,var(--mg-phosphor) 15%,transparent),transparent 65%),var(--mg-panel);
+}
+.mg-preview-app-glass :is(h1,p){margin:0}.mg-preview-app-glass h1{font-size:clamp(2.3rem,7vw,5.1rem);line-height:1.04}
+.mg-preview-label{font-size:.79rem;letter-spacing:.13em;font-weight:720}
+.mg-preview-subtle{color:var(--mg-muted);font-size:.92rem}
+.mg-preview-primary{display:inline-flex;gap:8px;align-items:center;min-height:44px;background:var(--mg-phosphor);color:var(--mg-phosphor-ink);padding:8px 14px;border-radius:12px;font-weight:720}
+.mg-preview-primary:hover{color:var(--mg-phosphor-ink);background:#a7e826}
+:root body.mg-sitewide-page .mg-preview-route-list{color:var(--mg-text);columns:2;column-gap:2rem}
+.mg-preview-route-list li{break-inside:avoid;padding:4px 0}
+@media(max-width:600px){:root body.mg-sitewide-page .mg-preview-route-list{columns:1}}
+
+/* Legacy pages already shipped highly specific font rules. Bind both their
+   typography token and the shared navigation so every preview uses one family. */
+:root{--site-font:var(--mg-ui)}
+html:root[data-theme][data-theme] body.mg-sitewide-page.mg-sitewide-page.mg-sitewide-page{
+ background:var(--mg-page)!important;color:var(--mg-text)!important;font-family:var(--mg-ui)!important;
+}
+html:root[data-theme][data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header],
+html:root[data-theme][data-theme] body header#navbar#navbar#navbar#navbar[data-shared-header] :is(button,input,a,summary,.menu-kicker){
+ font-family:var(--mg-ui)!important;
+}
+html:root[data-theme][data-theme] body.mg-sitewide-page.mg-sitewide-page main :is(h1,h2){
+ font-family:var(--mg-editorial)!important;
+}
+
+/* Real account and scan screens keep their local navigation and auth controls. */
+html:root body.mg-pro{
+ --s-accent:var(--site-action)!important;--s-accent-ink:var(--site-action-ink)!important;
+ --s-side:var(--site-surface);--s-surface:var(--site-surface);--s-raised:var(--site-panel);
+}
+html[lang=en] body.mg-ai-v2 :is(.site-header,.entry-content,#navigation){font-family:var(--mg-ui)!important}
+html[lang=en] body.mg-ai-v2 :is(.entry-content,.intro) h1{font-family:var(--mg-editorial)!important}
+body.mg-ai-v2 :is(.entry-error,.account-error,.error-banner){color:var(--mg-danger)!important}

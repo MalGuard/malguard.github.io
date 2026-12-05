@@ -226,9 +226,9 @@ html:not(#_):not(#_) .mg-card-hero--scam .scam-hero-actions .btn.primary {
  border-color:var(--site-action)!important;
 }
 html:not(#_):not(#_) .mg-card-hero--scam .scam-hero-actions .btn.secondary {
- color:#fff4f7!important;
- background:#38242e!important;
- border-color:#94687c!important;
+ color:#fafff4!important;
+ background:#2e3a22!important;
+ border-color:#7d9a62!important;
 }
 
 /* Standalone help and onboarding pages use the public site's theme tokens. */

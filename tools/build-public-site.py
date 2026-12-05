@@ -16,11 +16,15 @@ for record in routes:
  p=Path(record['path']);(out/p).parent.mkdir(parents=True,exist_ok=True);shutil.copy2(root/p,out/p)
 for name in ['robots.txt','sitemap.xml','llms.txt','favicon.ico','favicon-96.png','favicon-192.png','og-image-blue.png','og-image.png','favicon-blue-96.png','favicon-blue-192.png','apple-touch-icon-blue.png']:
  shutil.copy2(root/name,out/name)
-for name in ['assets','release','data','research']:
+for name in ['assets','release','data','research','demos']:
  shutil.copytree(root/name,out/name,dirs_exist_ok=True)
 (out/'.well-known').mkdir(exist_ok=True)
 shutil.copy2(root/'.well-known/security.txt',out/'.well-known/security.txt')
 shutil.copytree(root/'services/game-scam-guard/dist',out/'game-scam-guard')
+guard_home=out/'game-scam-guard/index.html'
+guard_doc=guard_home.read_text(encoding='utf-8')
+guard_home.write_text(guard_doc.replace('</head>','<link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"></head>',1),encoding='utf-8')
+
 shutil.copytree(root/'ai',out/'ai')
 shutil.copytree(root/'code-preview',out/'code-preview')
 subprocess.run([sys.executable,str(root/'tools/retire-public-admin.py'),str(out)],check=True)

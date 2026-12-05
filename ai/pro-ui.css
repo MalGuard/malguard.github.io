@@ -397,7 +397,7 @@ body.mg-pro .ai-account .pro-acct-email{padding-top:0;padding-bottom:14px;border
 html[dir=rtl] body.mg-pro .ai-account .pro-acct-email,body.mg-pro .ai-account[dir=rtl] .pro-acct-email{text-align:right}
 body.mg-pro .ai-account .pro-acct-name::before{content:attr(data-initial);position:absolute;inset-inline-start:14px;top:13px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--p-accent);color:var(--p-accent-ink);font-weight:700;font-size:17px}
 body.mg-pro .ai-account.pro-acct-profile .account-note{margin:14px 0 0;font-size:12.5px;line-height:1.7}
-body.mg-pro .ai-account.pro-acct-profile>button:not(.account-close){margin-top:14px;color:#e35d5d!important;border-color:#e35d5d55!important;background:transparent!important}
+body.mg-pro .ai-account.pro-acct-profile>button:not(.account-close){margin-top:14px;color:#adec54!important;border-color:#adec5455!important;background:transparent!important}
 @media (max-width:760px){
  body.mg-pro #account.pro-avatar{width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important;font-size:0!important;display:inline-grid!important;place-items:center;background:var(--p-accent)!important;color:var(--p-accent-ink)!important;border:2px solid color-mix(in srgb,var(--p-text) 18%,transparent)!important;box-sizing:content-box}
  body.mg-pro #account.pro-avatar::before{content:attr(data-initial);font-size:16px;font-weight:700;line-height:1}
