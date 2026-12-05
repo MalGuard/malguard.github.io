@@ -55,6 +55,7 @@ export async function fetchCFModels({fetchImpl=fetch,signal}={}){
  });
  Object.defineProperty(models,"accountQuotaEnabled",{value:data.accountQuota?.enabled===true,enumerable:false});
  Object.defineProperty(models,"searchAvailable",{value:data.search?.available===true&&data.search?.provider==="tavily",enumerable:false});
+ Object.defineProperty(models,"modelInvokedSearch",{value:models.searchAvailable&&data.search?.modelInvoked===true&&data.search?.modes?.includes("model"),enumerable:false});
  Object.defineProperty(models,"mediaCapabilities",{value:Object.freeze({analyze:data.media?.analyze===true,generate:data.media?.generate===true}),enumerable:false});
  const thinkingByMode=Object.fromEntries(["chat","work","code"].map(mode=>[mode,data.thinking?.byMode?.[mode]===true&&data.thinking?.provider==="workers_ai_rest"]));
  Object.defineProperty(models,"thinkingByMode",{value:Object.freeze(thinkingByMode),enumerable:false});
@@ -65,9 +66,9 @@ export async function callCFModel({mode,model,message,history=[],sessionToken,qu
  if(!["chat","work","code"].includes(mode)||!IDS.has(model)||MODES.get(model)!==mode||typeof message!=="string"||!message.trim()||message.length>5000)throw new Error("invalid_model_request");
  if(typeof sessionToken!=="string"||sessionToken.length<12)throw Object.assign(new Error("sign_in_required"),{code:"sign_in_required",status:401});
  if(typeof freeFallback!=="boolean"||typeof thinking!=="boolean")throw new Error("invalid_model_request");
- if(!["off","web","research"].includes(webMode)||typeof remoteLookup!=="boolean")throw new Error("invalid_model_request");
- if(webMode!=="off"&&(!remoteLookup||typeof searchQuery!=="string"||!searchQuery.trim()||searchQuery.length>500))throw new Error("web_consent_required");
- const body={mode,model,message,history:history.slice(-6).map(m=>({role:m.role,content:m.content})),consent:{modelShare:true,...(webMode!=="off"?{remoteLookup:true}:{})},...(freeFallback?{freeFallback:true}:{}),...(thinking?{thinking:true}:{}),...(webMode!=="off"?{webMode,searchQuery:searchQuery.trim()}:{})};
+ if(!["off","web","research","model"].includes(webMode)||typeof remoteLookup!=="boolean")throw new Error("invalid_model_request");
+ if(["web","research"].includes(webMode)&&(!remoteLookup||typeof searchQuery!=="string"||!searchQuery.trim()||searchQuery.length>500))throw new Error("web_consent_required");
+ const body={mode,model,message,history:history.slice(-6).map(m=>({role:m.role,content:m.content})),consent:{modelShare:true,...(webMode!=="off"&&remoteLookup?{remoteLookup:true}:{})},...(freeFallback?{freeFallback:true}:{}),...(thinking?{thinking:true}:{}),...(webMode!=="off"?{webMode,...(typeof searchQuery==="string"?{searchQuery:searchQuery.trim()}:{})}:{})};
  let response;
  try{
   response=await fetchImpl(ROOT+"/api/public-model-chat",{method:"POST",credentials:"omit",cache:"no-store",mode:"cors",signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionToken},body:JSON.stringify(body)});

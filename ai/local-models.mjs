@@ -27,10 +27,10 @@ export async function localCapabilityDetails({secure=globalThis.isSecureContext,
  catch{return {ready:false,reason:'adapter_unavailable'};}
 }
 export async function localCapability(gpu=globalThis.navigator?.gpu){return (await localCapabilityDetails({gpu})).ready;}
-export function localMessages(message,locale,history=[]){
+export function localMessages(message,locale,history=[],toolPolicy=""){
  const instruction=locale==='fa'?'پاسخ را کوتاه، طبیعی و فقط به فارسی روان بنویس؛ عنوان و فهرست را فقط وقتی لازم است اضافه کن. برای سلام دوستانه جواب بده. هیچ نتیجهٔ بررسی امنیتی یا جست‌وجوی وب جعل نکن.':'Reply concisely in natural English paragraphs; add headings or lists only when useful. Never invent security checks or web searches.';
  // A short context keeps GPU memory bounded. Conversation remains page memory.
- return [{role:'system',content:instruction+' '+PRODUCT_IDENTITY_POLICY},...history.slice(-2).map(m=>({role:m.role,content:m.content.slice(0,100)})),{role:'user',content:message}];
+ return [{role:'system',content:instruction+' '+PRODUCT_IDENTITY_POLICY+' '+toolPolicy},...history.slice(-2).map(m=>({role:m.role,content:m.content.slice(0,100)})),{role:'user',content:message}];
 }
 export function createLocalChat({workerFactory=()=>new Worker('/assets/ai/local-worker.js?v=workspace-20261025',{type:'module'}),timeout=900000}={}){
  let worker,pending;
@@ -49,9 +49,9 @@ export function createLocalChat({workerFactory=()=>new Worker('/assets/ai/local-
  return {stop,prepare:(model,onProgress)=>{
   if(!Object.hasOwn(localModels,model))return Promise.reject(new Error('invalid_local_model'));
   return request({operation:'prepare',model},onProgress);
- },respond:({model,message,locale,history},onProgress,onPhase)=>{
+ },respond:({model,message,locale,history,toolPolicy},onProgress,onPhase)=>{
   if(!Object.hasOwn(localModels,model))return Promise.reject(new Error('invalid_local_model'));
   if(typeof message!=='string'||message.length>1200)return Promise.reject(new Error('local_input_too_long'));
-  return request({operation:'chat',model,messages:localMessages(message,locale,history)},onProgress,onPhase);
+  return request({operation:'chat',model,messages:localMessages(message,locale,history,toolPolicy)},onProgress,onPhase);
  },async clear(){stop();try{return await request({operation:'clear'});}finally{stop();}}};
 }

@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="./style.css?v=thinking-new-20261108-lite-v1"><link rel="stylesheet" href="./account-state.css?v=20261201"><link rel="stylesheet" href="./usage-view.css?v=20261202-brands">
   <script src="./demo.js?v=20261110"></script>
   <script type="module" src="./session-entry.mjs?v=20261204-quiet"></script>
-  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet-workspace-20261205"></script>
-<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=20261105" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261205-profile-keyboard"></script><link rel="stylesheet" href="./standard-ui.css?v=20261205-profile-keyboard"><link rel="stylesheet" href="/assets/unified-web/account.css"><link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"><link rel="stylesheet" href="/assets/editorial/sitewide.css?v=phosphor-release"></head>
+  <script type="module" src="./app.js?v=media-v5-20261111-usage-20261202-brands-code-budget-20261204-charged-only-quiet-workspace-20261205-model-web1"></script>
+<link rel="stylesheet" href="/assets/precision/deep-space-global.css?v=20261102-soft-halo"><link rel="stylesheet" href="/assets/precision/mg-theme.css?v=20261105"><script src="/assets/precision/mg-theme.js?v=20261105" defer></script><link rel="stylesheet" href="./experience-v2.css?v=20261108-media5"><link rel="stylesheet" href="./polish-20261109.css?v=2-sky"><script type="module" src="./polish-20261109.mjs?v=auto-web1"></script><link rel="stylesheet" href="./pro-ui.css?v=20261111-rel1"><script type="module" src="./pro-ui.mjs?v=20261205-profile-keyboard-auto-web1"></script><link rel="stylesheet" href="./standard-ui.css?v=20261205-profile-keyboard-auto-web1"><link rel="stylesheet" href="/assets/unified-web/account.css"><link rel="stylesheet" href="/assets/editorial/claude-style.css?v=phosphor-release"><link rel="stylesheet" href="/assets/editorial/sitewide.css?v=phosphor-release"></head>
 <body class="mg-deep-space mg-ai-v2 auth-required">
   <main id="entry-gate" class="entry-gate" aria-labelledby="entry-title">
     <section class="entry-content">
@@ -72,7 +72,8 @@
             <fieldset><legend data-i18n="consent">Permissions are saved once and can be revoked at any time.</legend>
               <label><input type="checkbox" id="file-consent"><span data-i18n="fileConsent">Send the file to MalGuard for static analysis in memory, without storage or submission to threat databases.</span></label>
               <label><input type="checkbox" id="website-consent"><span data-i18n="websiteConsent">Retrieve public HTML and observed redirects; DNS resolvers and destinations will see the address.</span></label>
-              <label><input type="checkbox" id="lookup-consent"><span data-i18n="lookupConsent">Send the hash to MalwareBazaar, URL to URLhaus or search query to Tavily as appropriate; check OpenPhish if enabled on the server.</span></label>
+              <label><input type="checkbox" id="lookup-consent"><span data-i18n="lookupConsent">Send the hash to MalwareBazaar, URL to URLhaus as appropriate; check OpenPhish if enabled on the server.</span></label>
+              <label><input type="checkbox" id="automatic-web-consent"><span data-i18n="automaticWebPermission">Allow automatic web search when a question needs current information. Only a short search query goes to the search provider.</span></label>
               <label><input type="checkbox" id="model-consent"><span data-i18n="modelConsent">Send conversation text to the selected model provider. Files and tool evidence are never sent to the model.</span></label>
               <label><input type="checkbox" id="free-fallback-consent"><span data-i18n="freeFallbackConsent">On provider failure, send this conversation to a free OpenRouter model, or to Groq/Gemini only when MalGuard has separately verified those accounts are free-tier. Independent limits apply; no paid-model fallback.</span></label>
             </fieldset>
@@ -83,7 +84,7 @@
         <aside aria-labelledby="tools-title">
           <div class="toolbox-heading"><h2 id="tools-title" data-i18n="tools">Security tools</h2><p class="muted" data-i18n="toolsHint">Every check, with sources and clear limits.</p></div>
           <div id="tools" aria-live="polite"></div>
-          <div class="tool-choice"><label for="tool" data-i18n="choose">Tool</label><select id="tool"><option value="auto" data-i18n="auto">Choose automatically</option><option value="gta_guard">GTA Guard</option><option value="game_scam_guard">Game Scam Guard</option><option value="ai_web">AI Web</option><option value="malwarebazaar">MalwareBazaar</option><option value="urlhaus">URLhaus</option><option value="file_sandbox" data-i18n="fileSandbox">File sandbox</option><option value="url_sandbox" data-i18n="urlSandbox">Link sandbox</option></select></div>
+          <div class="tool-choice"><label for="tool" data-i18n="choose">Tool</label><select id="tool"><option value="auto" data-i18n="auto">Choose automatically</option><option value="gta_guard">GTA Guard</option><option value="game_scam_guard">Game Scam Guard</option><option value="malwarebazaar">MalwareBazaar</option><option value="urlhaus">URLhaus</option><option value="file_sandbox" data-i18n="fileSandbox">File sandbox</option><option value="url_sandbox" data-i18n="urlSandbox">Link sandbox</option></select></div>
           <p class="muted small" data-i18n="scope">Only the selected checks run. Isolated execution needs a separate permission.</p>
         </aside>
       </details>
@@ -123,7 +124,7 @@
         <section id="workspace-panel" class="workspace-panel" aria-label="Security workspace" hidden>
           <div class="work-surface-head"><div class="work-surface-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16m-9 0h2v3h-2z"/></svg></div><div><h2>MalGuard Work</h2><p data-i18n="workSurfaceNote">Choose an inspection tool. Findings show the evidence and its limits.</p></div></div>
           <div class="workspace-options">
-            <div><label for="workspace-tool" data-i18n="workspaceTool">Tool</label><select id="workspace-tool"><option value="auto" data-i18n="auto">Choose automatically</option><option value="gta_guard">GTA Guard</option><option value="game_scam_guard">Game Scam Guard</option><option value="ai_web">AI Web</option><option value="malwarebazaar">MalwareBazaar</option><option value="urlhaus">URLhaus</option><option value="file_sandbox" data-i18n="fileSandbox">File sandbox</option><option value="url_sandbox" data-i18n="urlSandbox">Link sandbox</option></select></div>
+            <div><label for="workspace-tool" data-i18n="workspaceTool">Tool</label><select id="workspace-tool"><option value="auto" data-i18n="auto">Choose automatically</option><option value="gta_guard">GTA Guard</option><option value="game_scam_guard">Game Scam Guard</option><option value="malwarebazaar">MalwareBazaar</option><option value="urlhaus">URLhaus</option><option value="file_sandbox" data-i18n="fileSandbox">File sandbox</option><option value="url_sandbox" data-i18n="urlSandbox">Link sandbox</option></select></div>
             <div><label for="workspace-model" data-i18n="workspaceModel">Model</label><select id="workspace-model"><option value="cf_gptoss20">GPT-OSS 20B · Work</option><option value="cf_qwen3">Qwen3.8 27B · Work</option></select><span id="workspace-model-new" class="mg-model-new" hidden aria-label="New model">NEW</span></div>
           </div>
           <div class="work-local-tools" role="group" aria-labelledby="work-local-label"><span id="work-local-label" data-i18n="workLocalTools">On-device tools</span><a href="/workspace/#links" data-i18n="workLocalLink">Link structure</a><a href="/workspace/#files" data-i18n="workLocalFile">File fingerprint</a></div>
@@ -148,17 +149,11 @@
                   <button id="attach-file" type="button" data-i18n="attachFile">Attach a file</button>
                   <button id="attach-chat" type="button" data-i18n="actionChat">Chat</button>
                   <button id="attach-inspect" type="button" data-i18n="actionInspect">Security inspection</button>
-                  <button id="attach-web" type="button" data-i18n="actionWeb">Search the web</button>
                   <button id="attach-media-analyze" type="button" hidden>Analyze an image</button>
                   <button id="attach-media-generate" type="button" hidden>Create an image</button>
                 </div>
               </div>
               <div class="composer-actions">
-                <div class="web-search-controls" id="web-search-controls">
-                  <button type="button" id="web-search-toggle" aria-pressed="false" aria-describedby="web-search-hint" title="Search the web with sources" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4 6-4 9s1 6 4 9m0-18c3 3 4 6 4 9s-1 6-4 9" stroke-linecap="round"/></svg><span id="web-search-label">Search</span></button>
-                  <label for="web-search-depth" class="sr-only">Search depth</label>
-                  <select id="web-search-depth" aria-label="Search depth" hidden><option value="web">Web</option><option value="research">Research</option></select>
-                </div>
                 <label class="sr-only" for="model" data-i18n="modelLabel">Chat model</label>
                 <span class="model-select-wrap"><select id="model" disabled aria-describedby="device-note"><option value="local_fast">Qwen3 1.7B</option></select><span id="composer-model-new" class="mg-model-new" hidden aria-label="New model">NEW</span></span>
                 <button type="button" id="thinking-toggle" aria-pressed="false" aria-describedby="thinking-state" title="Optional deeper reasoning; may use more quota" disabled><span class="thinking-glyph" aria-hidden="true">✧</span><span data-i18n="thinkingToggle">Thinking</span></button>
@@ -168,7 +163,7 @@
           </div>
           <div class="attachment"><label class="file-button sr-only" for="file" data-i18n="attach">Choose file · up to 1 MiB</label><input type="file" id="file" tabindex="-1"><span id="filename" dir="auto"></span><button type="button" id="remove-file" hidden data-i18n="remove">Remove</button></div>
         </form>
-        <div class="composer-hints"><p id="thinking-state" class="thinking-state" role="status" aria-live="polite" data-enabled="false">Thinking off · fast replies</p><span class="composer-keyboard-hint" id="composer-keyboard-hint" aria-hidden="true">Enter ↵ to send · Shift + Enter for a new line</span></div><p class="web-search-hint" id="web-search-hint" role="status" aria-live="polite" hidden></p>
+        <div class="composer-hints"><p id="thinking-state" class="thinking-state" role="status" aria-live="polite" data-enabled="false">Thinking off · fast replies</p><span class="composer-keyboard-hint" id="composer-keyboard-hint" aria-hidden="true">Enter ↵ to send · Shift + Enter for a new line</span></div>
         <p id="cloud-alert" class="cloud-alert" role="status" hidden>Cloud models are temporarily unavailable. <button id="retry-cloud" type="button">Retry connection</button></p>
         <p id="disclaimer" class="footer-note" data-i18n="disclaimer">AI can make mistakes. Check important information.</p>
         <button id="stop-local" type="button" hidden data-i18n="stop">Stop</button>
@@ -179,7 +174,7 @@
     <form method="dialog"><h2 id="media-consent-title">Allow this image request?</h2><p id="media-consent-description">Your prompt and, for image analysis, the image you selected will be sent to the configured AI provider. Image interpretation is not antivirus scanning. Generation uses a limited provider allowance.</p><div class="download-actions"><button value="cancel" autofocus>Cancel</button><button class="primary-action" value="allow">Allow once</button></div></form>
   </dialog>
   <dialog id="web-search-consent" aria-labelledby="web-search-consent-title" aria-describedby="web-search-consent-description">
-    <form method="dialog"><h2 id="web-search-consent-title">Allow web search?</h2><p id="web-search-consent-description">Your search question is sent to the external search provider. Attached files and project code are not sent to search. Sources may be incomplete or incorrect. You can revoke this permission in Settings.</p><div class="download-actions"><button value="cancel" autofocus>Cancel</button><button class="primary-action" value="allow">Allow web search</button></div></form>
+    <form method="dialog"><h2 id="web-search-consent-title" data-i18n="webConsentTitle">Allow web search?</h2><p id="web-search-consent-description" data-i18n="webConsentDescription">Your search question is sent to the external search provider. Attached files and project code are not sent to search. Sources may be incomplete or incorrect. You can revoke this permission in Settings.</p><div class="download-actions"><button value="cancel" autofocus data-i18n="webContinueOffline">Continue without web</button><button class="primary-action" value="allow" data-i18n="webAllow">Allow automatic search</button></div></form>
   </dialog>
   <dialog id="model-share-dialog" aria-labelledby="model-share-title" aria-describedby="model-share-description">
     <form method="dialog"><h2 id="model-share-title">Share this conversation?</h2><p id="model-share-description">Your message and recent conversation are sent to the selected AI provider. You can change this permission in Settings.</p><div class="download-actions"><button value="cancel" autofocus>Cancel</button><button class="primary-action" value="allow">Allow and send</button></div></form>

@@ -195,14 +195,8 @@ function enhanceAttachMenu(){
  const head=make('div','pro-sheet-head pro-attach-head');const grip=make('span','pro-sheet-grip'),title=make('span','pro-sheet-title');head.append(grip,title);head.setAttribute('aria-hidden','true');menu.prepend(head);
  const backdrop=make('div','pro-attach-backdrop');backdrop.setAttribute('aria-hidden','true');wrap.insertBefore(backdrop,menu);
  backdrop.addEventListener('click',e=>{e.preventDefault();if(!menu.hidden)toggle.click();});
- for(const [id,icon] of [['attach-file','clip'],['attach-media-analyze','image'],['attach-media-generate','wand'],['attach-chat','chat'],['attach-inspect','shield'],['attach-web','globe'],['web-search-toggle','globe'],['thinking-toggle','spark']]){const b=$(id);if(b){b.dataset.icon=icon;b.classList.add('pro-menu-row');}}
- for(const id of ['web-search-toggle','thinking-toggle']){const b=$(id);if(b)b.classList.add('pro-menu-switch');}
- // Search depth: inline segmented control instead of a nested dropdown inside the menu.
- const depth=$('web-search-depth');
- if(depth&&!depth.dataset.proSeg){depth.dataset.proSeg='1';depth.classList.add('pro-native');depth.tabIndex=-1;depth.setAttribute('aria-hidden','true');
-  const seg=make('div','pro-seg pro-depth-seg');seg.setAttribute('role','radiogroup');const btns=[...depth.options].map(o=>{const b=make('button','pro-seg-btn');b.type='button';b.setAttribute('role','radio');b.dataset.value=o.value;b.onclick=()=>{if(depth.disabled||depth.value===o.value)return;depth.value=o.value;depth.dispatchEvent(new Event('change',{bubbles:true}));syncSeg();};seg.append(b);return b;});
-  const syncSeg=()=>{seg.hidden=depth.hidden;seg.setAttribute('aria-label',depth.getAttribute('aria-label')||'');btns.forEach((b,i)=>{const o=depth.options[i];b.textContent=o?.textContent||'';const on=depth.value===b.dataset.value;b.classList.toggle('is-active',on);b.setAttribute('aria-checked',String(on));b.disabled=depth.disabled;});};
-  depth.after(seg);syncSeg();depth.addEventListener('change',syncSeg);new MutationObserver(syncSeg).observe(depth,{attributes:true,childList:true,subtree:true,characterData:true});}
+ for(const [id,icon] of [['attach-file','clip'],['attach-media-analyze','image'],['attach-media-generate','wand'],['attach-chat','chat'],['attach-inspect','shield'],['thinking-toggle','spark']]){const b=$(id);if(b){b.dataset.icon=icon;b.classList.add('pro-menu-row');}}
+ for(const id of ['thinking-toggle']){const b=$(id);if(b)b.classList.add('pro-menu-switch');}
  const relabel=()=>{title.textContent=t('Add to chat','افزودن به گفتگو');};relabel();
  new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  // Phones: a full-width panel just above the composer (the + stays tappable as a close button);

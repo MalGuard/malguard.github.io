@@ -12,6 +12,7 @@ const base=`http://127.0.0.1:${server.address().port}`;
 const CLOUD_ORIGIN='https://malware-ai.malguard-security.workers.dev';
 const MODELS_ORIGIN='https://models.malguard.site';
 let modelPostRequests=0;
+const gatewayBodies=[];
 const cfFixtures=[
  {id:'chat_granite',mode:'chat',label:'Granite 4 Micro',provider:'workers_ai',available:true},
  {id:'chat_flash',mode:'chat',label:'Gemini Flash-Lite',provider:'gemini',available:true},
@@ -38,20 +39,22 @@ function gatewayFixture(route){
  const req=route.request(),url=new URL(req.url());
  const headers={'Access-Control-Allow-Origin':base,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
- if(req.method()==='GET'&&url.pathname==='/api/public-models')return route.fulfill({contentType:'application/json',headers,body:JSON.stringify({models:gatewayModels,thinking:{available:true,provider:'workers_ai_rest',byMode:{chat:true,work:true,code:true}},search:{available:true,provider:'tavily',modes:['web','research']},accountQuota:{enabled:false}})});
+ if(req.method()==='GET'&&url.pathname==='/api/public-models')return route.fulfill({contentType:'application/json',headers,body:JSON.stringify({models:gatewayModels,thinking:{available:true,provider:'workers_ai_rest',byMode:{chat:true,work:true,code:true}},search:{available:true,provider:'tavily',modes:['web','research','model'],modelInvoked:true},accountQuota:{enabled:false}})});
  if(req.method()==='GET'&&url.pathname==='/api/account-usage')return route.fulfill({contentType:'application/json',headers,body:JSON.stringify({limitTokens:1000000,usedTokens:12000,remainingTokens:988000,resetAt:'2027-01-01T00:00:00.000Z',windows:{day:{limitTokens:40000,usedTokens:2000,remainingTokens:38000,resetAt:'2027-01-01T00:00:00Z'},week:{limitTokens:250000,usedTokens:12000,remainingTokens:238000,resetAt:'2027-01-01T00:00:00Z'}},models:{}})});
  if(req.method()!=='POST'||url.pathname!=='/api/public-model-chat')throw Error('unexpected gateway endpoint');
  assert.equal(req.headers().authorization,'Bearer synthetic-session-valid-user');
- const body=req.postDataJSON();
+ const body=req.postDataJSON();gatewayBodies.push(body);
  assert.equal(body.consent?.modelShare,true,'inference must have user consent');
  const selected=gatewayModels.find(m=>m.id===body.model&&m.mode===body.mode);
  assert.ok(selected,'models from another section must never reach inference');
  modelPostRequests++;
  const provider=selected.provider==='malguard_auto'?'workers_ai_rest':selected.provider,model=provider==='gemini'?'gemini-3.5-flash-lite':body.thinking?'@cf/openai/gpt-oss-20b':'@cf/ibm-granite/granite-4.0-h-micro';
- const message=body.webMode?'Verified fixture: source [1].':body.message==='سلام'?'پاسخ فارسی آزمایشی':`Benign test reply ${body.history.length}`;
+ const invokes=body.webMode==='model'&&body.searchQuery?.includes('اخبار امروز ایران');
+ if(invokes&&!body.consent.remoteLookup)return route.fulfill({status:403,contentType:'application/json',headers,body:JSON.stringify({error:'model_web_permission_required'})});
+ const message=invokes?'Verified fixture: source [1].':body.message==='سلام'?'پاسخ فارسی آزمایشی':`Benign test reply ${body.history.length}`;
  return route.fulfill({contentType:'application/json',headers,body:JSON.stringify({text:message,provider,model,modelId:body.model,thinking:body.thinking===true,
    ...(selected.provider==='malguard_auto'?{auto:{selectedModelId:body.mode==='chat'?'chat_granite':body.mode==='work'?'cf_gptoss20':'cf_gptoss120',selectedLabel:'Automatic model'}}:{}),
-   ...(body.webMode?{webSearch:{state:'completed',provider:'tavily',mode:body.webMode,query:body.searchQuery,checkedAt:'2026-11-08T12:00:00.000Z',
+   ...(invokes?{webSearch:{state:'completed',provider:'tavily',mode:'web',query:body.searchQuery,checkedAt:'2026-11-08T12:00:00.000Z',
     sources:[{citation:1,title:'Example public source',url:'https://example.org/research',excerpt:'Public research information',checkedAt:'2026-11-08T12:00:00.000Z'}]}}:{})})});
 }
 
@@ -121,7 +124,7 @@ try{
    assert.equal(await page.locator('#thinking-toggle').isVisible(),false,'Thinking stays in the collapsed + menu');
    await page.locator('#attach-toggle').click();
    assert.equal(await page.locator('#thinking-toggle').isVisible(),true);
-   assert.equal(await page.locator('#web-search-toggle').isVisible(),true,'Web Search is in the same menu');
+   assert.equal(await page.locator('#web-search-toggle,#attach-web').count(),0,'Web search is automatic, not a composer mode');
    await page.locator('#attach-toggle').click();
    assert.equal(await page.locator('#thinking-toggle').getAttribute('aria-pressed'),'false');
    assert.match(await page.locator('#thinking-state').innerText(),/Thinking off|Thinking unavailable/);
@@ -194,7 +197,7 @@ try{
   await page.getByText('Inspection details',{exact:true}).click();assert.match(await page.locator('.result code').last().innerText(),/sha256/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${width}`);
   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).sort()),['malguard-ai-permissions-v1','malguard.ai.session.v1','malguard.ai.welcome.v3']);assert.ok(!JSON.stringify(await page.evaluate(()=>({...localStorage}))).includes('benign.txt'));
-  assert.equal(await page.locator('#tool option[value="ai_web"]').isDisabled(),true);
+  assert.equal(await page.locator('#tool option[value="ai_web"]').count(),0);
   assert.equal(await page.locator('#tool option[value="malwarebazaar"]').isDisabled(),true);
   assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
   await page.getByRole('heading',{name:'No malicious evidence found in the checks performed.'}).waitFor();
@@ -210,28 +213,28 @@ try{
    await page.locator('.response-details summary').first().click();
    await page.screenshot({path:'test-results/malguard-ai/quiet-reply-1280.png',fullPage:true});
    await page.locator('#message').fill('Continue');await page.locator('#send').click();await page.getByText('Benign test reply 2',{exact:true}).waitFor();
-   // Opt-in research is never sent before the user approves external lookup.
-   await page.locator('#attach-toggle').click();
-   assert.equal(await page.locator('#web-search-toggle').isVisible(),true);
-   assert.equal(await page.locator('#web-search-toggle').isEnabled(),true);
-   await page.locator('#web-search-toggle').click();
-   assert.equal(await page.locator('#web-search-consent').isVisible(),true);
-   await page.locator('#web-search-consent button[value="allow"]').click();
-   await page.locator('#attach-toggle').click();
-   await page.locator('#web-search-depth').selectOption('research',{force:true});
-   await page.locator('#message').fill('Public astronomy update');
+   // An information need, not a toggle, starts the consent and search flow.
+   const beforeSearch=modelPostRequests;
+   const news='اخبار امروز ایران در حوزهٔ فناوری رو بگو';
+   await page.locator('#message').fill(news);
    await page.locator('#send').click();
-   try{await page.locator('.research-evidence').waitFor({timeout:15000});}catch(error){console.error('Research test diagnostic:',await page.locator('#conversation').innerText(), 'posts:',modelPostRequests,'search:',await page.locator('#web-search-toggle').getAttribute('aria-pressed'));throw error;}
-   assert.equal(await page.locator('.research-evidence').count(),1);
+   await page.locator('#web-search-consent').waitFor();
+   assert.equal(modelPostRequests,beforeSearch+1,'The selected model requests consent before lookup');
+   assert.equal(gatewayBodies.at(-1).consent.remoteLookup,undefined);
+   await page.locator('#web-search-consent button[value="allow"]').click();
+   await page.locator('.research-trigger').waitFor();
+   assert.equal(gatewayBodies.at(-1).webMode,'model');
+   assert.equal(gatewayBodies.at(-1).searchQuery,news);
    assert.equal(await page.locator('.research-citation').count(),1);
+   assert.equal(await page.locator('.research-panel').isVisible(),false);
+   await page.locator('.research-trigger').click();
+   assert.equal(await page.locator('.research-panel').isVisible(),true);
    assert.equal(await page.locator('.research-source').first().getAttribute('href'),'https://example.org/research');
-   assert.equal(await page.locator('#web-search-toggle').getAttribute('aria-pressed'),'true');
-   await page.locator('#attach-toggle').click();
-   await page.locator('#web-search-toggle').click();
-   await page.locator('#attach-toggle').click();
+   await page.locator('.research-trigger').click();
+   assert.equal(await page.locator('.research-panel').isVisible(),false);
 
    assert.equal(await page.locator('html').getAttribute('lang'),'en');
-   await selectModel(page,'chat_flash');await page.locator('#message').fill('سلام');await page.locator('#send').click();await page.getByText('پاسخ فارسی آزمایشی',{exact:true}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en');
+   await selectModel(page,'chat_flash');await page.locator('#message').fill('سلام');await page.locator('#send').click();await page.getByText('پاسخ فارسی آزمایشی',{exact:true}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(await page.locator('.research-evidence').count(),1,'Saved permission must not search a greeting');
    await selectMode(page,'worker');await page.locator('#message').fill('Explain a technical function');await page.locator('#send').click();await page.getByText('Benign test reply 0',{exact:true}).waitFor();
    await newConversation(page);
    console.log('PASS Chat multi-turn context and inspection-only mode (injected benign model fixture).');

@@ -5,6 +5,7 @@ const messages={
 export function errorMessage(failure,locale='en',{now=Date.now(),timeZone}={}){
  const m=messages[locale]||messages.en,code=failure?.error;
  let text=m[code]||(/_consent_required$/.test(code||'')?m.consent:m.request_failed);
+ if(code==='web_search_unavailable')return locale==='fa'?'جست‌وجوی وب کامل نشد. متن پیام محفوظ است؛ دوباره امتحان کن.':'Web search could not finish. Your draft is still here; try again.';
  if(code==='request_budget_exceeded'){
   const {requiredTokens,remainingTokens}=failure.budget||{};
   const valid=Number.isSafeInteger(requiredTokens)&&Number.isSafeInteger(remainingTokens)&&requiredTokens>remainingTokens&&remainingTokens>=0;

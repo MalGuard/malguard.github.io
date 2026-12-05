@@ -18,15 +18,23 @@ export function validResearchSources(webSearch){
 export function renderResearchEvidence(webSearch,locale='en'){
  const sources=validResearchSources(webSearch);
  if(!sources.length)return null;
- const fa=locale==='fa',section=document.createElement('section');
+ const fa=locale==='fa',section=document.createElement('details');
  section.className='research-evidence';
- section.setAttribute('aria-label',fa?'منابع جست‌وجو':'Web research sources');
+ const count=new Intl.NumberFormat(fa?'fa-IR':'en-US').format(sources.length);
+ const summary=document.createElement('summary');summary.className='research-trigger';
+ const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',width:'17',height:'17','aria-hidden':'true'}))icon.setAttribute(key,value);
+ const path=document.createElementNS(icon.namespaceURI,'path');
+ for(const [key,value] of Object.entries({d:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round'}))path.setAttribute(key,value);
+ icon.append(path);
+ const label=document.createElement('strong');label.textContent=fa?'منابع وب':'Web sources';
+ const badge=document.createElement('span');badge.className='research-count';badge.textContent=count;
+ const chevron=document.createElement('span');chevron.className='research-chevron';chevron.setAttribute('aria-hidden','true');
+ summary.append(icon,label,badge,chevron);
+ const panel=document.createElement('div');panel.className='research-panel';
  const header=document.createElement('div');header.className='research-heading';
- const meta=document.createElement('div');meta.className='research-meta';
- const glyph=document.createElement('span');glyph.textContent='⌕';glyph.className='research-glyph';glyph.setAttribute('aria-hidden','true');
- const name=document.createElement('strong');name.textContent=webSearch.mode==='research'?(fa?'تحقیق در وب':'Web research'):(fa?'جست‌وجوی وب':'Web search');
- const count=document.createElement('span');count.textContent=fa?String(sources.length)+' منبع':String(sources.length)+' sources';
- meta.append(glyph,name,count);header.append(meta);
+ const name=document.createElement('strong');name.textContent=fa?'منابع این پاسخ':'Sources for this answer';
+ header.append(name);
  if(typeof webSearch.checkedAt==='string'){
   const date=new Date(webSearch.checkedAt);
   if(Number.isFinite(date.getTime())){
@@ -43,17 +51,17 @@ export function renderResearchEvidence(webSearch,locale='en'){
   const index=document.createElement('span');index.className='research-source-index';index.textContent=String(source.citation);
   const hostname=document.createElement('span');hostname.className='research-source-host';hostname.textContent=source.host;
   top.append(index,hostname);
-  const title=document.createElement('strong');title.textContent=source.title;
+  const title=document.createElement('strong');title.textContent=source.title;title.dir='auto';
   a.append(top,title);
-  if(source.excerpt){const excerpt=document.createElement('p');excerpt.textContent=source.excerpt;a.append(excerpt);}
+  if(source.excerpt){const excerpt=document.createElement('p');excerpt.textContent=source.excerpt;excerpt.dir='auto';a.append(excerpt);}
   grid.append(a);
  }
  const foot=document.createElement('p');foot.className='research-disclaimer';
  foot.textContent=fa?'منابع به‌صورت خودکار بازیابی شده‌اند؛ هر ادعا را با متن اصلی منبع بررسی کنید.':'Sources are retrieved automatically; check important claims against the original pages.';
- section.append(header,grid,foot);
+ panel.append(header,grid,foot);section.append(summary,panel);
  return section;
 }
-export function attachResearchCitations(answer,webSearch){
+export function attachResearchCitations(answer,webSearch,locale='en'){
  const sources=validResearchSources(webSearch);if(!sources.length)return 0;
  const byNumber=new Map(sources.map(s=>[s.citation,s]));
  const walker=document.createTreeWalker(answer,NodeFilter.SHOW_TEXT);
@@ -71,7 +79,7 @@ export function attachResearchCitations(answer,webSearch){
    if(match.index>last)fragment.append(document.createTextNode(value.slice(last,match.index)));
    const a=document.createElement('a');a.className='research-citation';a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';
    a.textContent=match[0];a.title=source.title;
-   a.setAttribute('aria-label','Source '+source.citation+': '+source.title);
+   a.setAttribute('aria-label',(locale==='fa'?'منبع ':'Source ')+source.citation+': '+source.title);
    fragment.append(a);last=pattern.lastIndex;changed=true;count++;
   }
   if(changed){if(last<value.length)fragment.append(document.createTextNode(value.slice(last)));text.replaceWith(fragment);}

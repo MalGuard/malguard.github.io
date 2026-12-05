@@ -521,3 +521,21 @@ html:root body.mg-pro.mg-ai-v2 .composer-area[data-soft-keyboard] #message{
 #pro-settings .mg-profile-account-row p{margin:0}
 html:root body.mg-pro #pro-settings .mg-settings-primary{background:var(--site-accent,#b5f52d)!important;color:#18200d!important;border-color:transparent!important}
 @media(max-width:580px){#pro-settings .mg-profile-picture{grid-template-columns:48px minmax(0,1fr)}#pro-settings .mg-profile-photo-actions{grid-column:2}#pro-settings .mg-profile-avatar{width:48px;height:48px}}
+
+/* Web evidence: one quiet affordance below an answer; no composer changes. */
+html:root body.mg-pro details.research-evidence{border:0;margin:13px 0 8px;padding:0;max-inline-size:min(100%,42rem)}
+html:root body.mg-pro details.research-evidence>.research-trigger{display:inline-flex;align-items:center;gap:8px;list-style:none;padding:7px 11px;min-height:36px;border:1px solid var(--s-border,var(--ai-stroke));border-radius:100px;background:var(--ai-raised);color:var(--ai-fg);font:inherit;font-size:.81rem;cursor:pointer}
+html:root body.mg-pro .research-trigger::-webkit-details-marker{display:none}
+html:root body.mg-pro .research-trigger::marker{content:""}
+html:root body.mg-pro .research-trigger:hover{border-color:var(--ai-focus)}
+html:root body.mg-pro .research-trigger:focus-visible{outline:2px solid var(--ai-focus);outline-offset:3px}
+html:root body.mg-pro .research-count{display:grid;place-items:center;min-inline-size:1.35rem;block-size:1.35rem;padding-inline:.25rem;border-radius:20px;background:var(--ai-bg);color:var(--ai-secondary);font-variant-numeric:tabular-nums}
+html:root body.mg-pro .research-chevron{inline-size:6px;block-size:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 2px 3px 1px}
+html:root body.mg-pro .research-evidence[open] .research-chevron{transform:rotate(225deg);margin-block:3px 0}
+html:root body.mg-pro .research-panel{margin-top:8px;padding:14px;border:1px solid var(--ai-stroke);border-radius:18px;background:var(--ai-raised)}
+html:root body.mg-pro .research-heading strong{font-size:.875rem}
+html:root body.mg-pro .research-source strong{font-size:.84rem}
+html:root body.mg-pro .research-evidence:not([open]) .research-panel,.is-typing .research-evidence,.is-typing .web-result-notice{display:none}
+html:root body.mg-pro .web-result-notice{font-size:.79rem;color:var(--ai-secondary);margin:0 0 8px}
+@media (pointer:coarse){html:root body.mg-pro details.research-evidence>.research-trigger{min-height:44px}}
+@media (prefers-reduced-motion:no-preference){html:root body.mg-pro .research-evidence[open] .research-panel{animation:mg-source-reveal 150ms ease-out both}@keyframes mg-source-reveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
