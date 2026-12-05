@@ -1,3 +1,4 @@
+import {collectLocalContext,localIntent,locationModeKey,locationReply,readLocationMode,saveLocationMode} from './local-context.mjs?v=2';
 import {createChatLibrary} from './library.mjs?v=status-fa-20261111';
 import {createNavigation} from './navigation.mjs?v=workspace-20261205';
 import {renderResearchEvidence,attachResearchCitations} from './research-ui.mjs?v=auto-web1';
@@ -311,6 +312,7 @@ function responseIcon(kind){
  path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width',kind==='copy'?'1.5':'3');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;
 }
 function translate(){
+ localizeLocationControls();
  navigation.language(locale);
  account.refresh();
  document.documentElement.lang=locale;document.documentElement.dir=locale==='fa'?'rtl':'ltr';$('language').textContent=locale==='fa'?'English':'فارسی';
@@ -538,7 +540,7 @@ async function requestModelShare(){
  if(modelSharePromptPending)return false;
  modelSharePromptPending=true;
  const dialog=$('model-share-dialog');let allowed=false;
- try{dialog.returnValue='cancel';dialog.showModal();allowed=await new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue==='allow'),{once:true}));}
+ try{dialog.returnValue='cancel';dialog.showModal();allowed=await new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));}
  finally{modelSharePromptPending=false;}
  if(allowed){$('model-consent').checked=true;$('model-consent').dispatchEvent(new Event('change'));}
  return allowed;
@@ -631,7 +633,7 @@ function showMediaDraft(){
 async function confirmMediaShare(){
  const dialog=$('media-consent');
  dialog.returnValue='cancel';dialog.showModal();
- return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue==='allow'),{once:true}));
+ return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
 }
 async function runMedia(message){
  const action=mediaAction,file=mediaFile;
@@ -724,9 +726,73 @@ $('message').addEventListener('keydown',event=>{
  event.preventDefault();
  if(!busy&&($('message').value.trim()||(activeMode==='worker'&&$('file').files?.[0])))$('composer').requestSubmit();
 });
+function localizeLocationControls(){
+ const fa=locale==='fa';
+ const control=$('location-mode');
+ $('location-mode-label').textContent=fa?'موقعیت برای پاسخ‌های محلی':'Location for local answers';
+ $('location-mode-help').textContent=fa?'«همیشه» فقط برای پرسش‌های مرتبط در همین مرورگر است، نه در پس‌زمینه. برای هواشناسی، فقط محدودهٔ تقریبی به MET Norway فرستاده می‌شود.':'Always applies only to relevant questions in this browser, never in the background. Weather sends only an approximate area to MET Norway.';
+ const labels=fa?['هر بار بپرس','همیشه اجازه بده','خاموش']:['Ask each time','Always allow','Off'];
+ Array.from(control.options,(option,i)=>{option.textContent=labels[i];});
+}
+async function requestLocalPermission(intent,signal,fa){
+ const dialog=$('location-consent');
+ $('location-consent-title').textContent=fa?'اجازه می‌دی از موقعیتت استفاده کنم؟':'Use your location?';
+ dialog.dir=fa?'rtl':'ltr';
+ dialog.lang=fa?'fa':'en';
+ $('location-consent-copy').textContent=fa
+  ?'«فقط همین بار» برای همین پیام است. «همیشه» فقط برای پرسش‌های مرتبط در این مرورگر است و از تنظیمات حریم خصوصی می‌توانی خاموشش کنی.'
+  :'“Allow once” applies only to this message. “Always allow” applies only to relevant questions in this browser and can be turned off in Privacy settings.';
+ $('location-consent-detail').textContent=fa
+  ?`${intent.weather?'این پیش‌بینی به موقعیت تقریبی نیاز دارد. ':''}موقعیت دقیق روی دستگاه می‌ماند. برای سؤال‌های هواشناسی، فقط محدوده‌ای حدود ۱۰ کیلومتر به MET Norway فرستاده می‌شود. این پاسخ‌ها در تاریخچه ذخیره نمی‌شوند.`
+  :`${intent.weather?'This forecast needs an approximate location. ':''}Precise location stays on-device. For weather questions, only an approximately 10 km area is sent to MET Norway. These answers are not saved to chat history.`;
+ $('location-decline').textContent=fa?'اجازه نمی‌دم':'Don’t allow';
+ $('location-allow').textContent=fa?'فقط همین بار':'Allow once';
+ $('location-always').textContent=fa?'همیشه اجازه بده':'Always allow';
+ signal.throwIfAborted();
+ const abort=()=>{if(dialog.open)dialog.close('decline');};
+ signal.addEventListener('abort',abort,{once:true});
+ try{
+  dialog.returnValue='decline';dialog.showModal();
+  return await new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
+ }finally{signal.removeEventListener('abort',abort);}
+}
+async function runLocalContext(message,intent){
+ const turn=beginTurn('preparing',{recordTiming:false}),signal=turn.controller.signal,fa=/[\u0600-\u06ff]/u.test(message)||locale==='fa';
+ turn.localContext=true;
+ followReply(()=>$('conversation').append(el('div',message,'bubble')));
+ if($('message').value.trim()===message)$('message').value='';
+ try{
+  const result=await collectLocalContext({intent,mode:$('location-mode').value,geolocation:navigator.geolocation,signal,
+   consent:kind=>requestLocalPermission(kind,signal,fa),
+   rememberAlways:()=>{if(saveLocationMode(permissionStorage,'always'))$('location-mode').value='always';},
+   lookupZone:async(lat,lon)=>(await import('./vendor/tz-lookup-6.1.25.mjs')).default(lat,lon),
+   fetchWeather:async grid=>{
+    const response=await fetch('/api/local-weather',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(grid),signal:AbortSignal.any([signal,AbortSignal.timeout(8500)])});
+    if(!response.ok)throw Error('weather_unavailable');
+    return await response.json();
+   }
+  });
+  signal.throwIfAborted();
+  const card=el('article',undefined,'result local-context-card');
+  card.setAttribute('aria-label',fa?'پاسخ محلی':'Local answer');
+  card.append(el('p',locationReply({intent,result,locale:fa?'fa':'en'}),'answer local-context-reply'));
+  if(result.weather&&Number.isFinite(result.weather.temperature)){
+   const a=el('a',fa?'منبع هواشناسی: MET Norway (CC BY 4.0)':'Weather: MET Norway (CC BY 4.0)','research-link');
+   a.href='https://api.met.no/weatherapi/locationforecast/2.0/documentation';a.target='_blank';a.rel='noopener noreferrer';
+   card.append(a);
+  }
+  followReply(()=>$('conversation').append(card));
+  turn.completed=true;
+ }catch(error){
+  if(!signal.aborted)followReply(()=>$('conversation').append(el('p',fa?'پاسخ محلی در دسترس نبود. دوباره امتحان کن.':'Local information is unavailable. Try again.','result error')));
+ }finally{endTurn(turn);}
+}
 $('composer').onsubmit=async event=>{
- event.preventDefault();if(account.isBlocked()||usageView.locked()&&!busy)return;if(busy){stopTurn();return;}
+ event.preventDefault();if(account.isBlocked())return;if(busy){stopTurn();return;}
  const message=$('message').value.trim(),mode=activeMode,file=mode==='worker'?$('file').files[0]:undefined,tool=mode==='worker'?$('workspace-tool').value:'auto';
+ const local=mode==='chat'&&mediaAction==='off'?localIntent(message):null;
+ if(local){await runLocalContext(message,local);return;}
+ if(usageView.locked())return;
  if(mediaAction!=='off'&&mode==='chat'){await runMedia(message);return;}
  if(!message&&!file)return;
  if(mode==='build'){await runBuild(message);return;}
@@ -809,9 +875,23 @@ $('composer').onsubmit=async event=>{
  }catch(error){if(turn.controller.signal.aborted)stopped(turn);else showError({error:error.name==='TimeoutError'||error.name==='AbortError'?'provider_timeout':'network_error'});}finally{endTurn(turn);$('remove-file').click();$('isolation-consent').checked=false;}
 };
 let permissionStorage;try{permissionStorage=globalThis.localStorage;}catch{}
+const locationMode=$('location-mode');
+locationMode.value=readLocationMode(permissionStorage);
+function cancelPendingLocation(){
+ if(activeTurn?.localContext)activeTurn.controller.abort();
+}
+locationMode.onchange=()=>{
+ cancelPendingLocation();
+ saveLocationMode(permissionStorage,locationMode.value);
+};
+window.addEventListener('storage',event=>{
+ if(event.key!==locationModeKey&&event.key!==null)return;
+ cancelPendingLocation();
+ locationMode.value=readLocationMode(permissionStorage);
+});
 const saved=readPermissions(permissionStorage);
 for(const [name,id]of Object.entries(permissionInputs)){$(id).checked=saved[name];$(id).onchange=()=>savePermissions(permissionStorage,Object.fromEntries(Object.entries(permissionInputs).map(([k,v])=>[k,$(v).checked])));}
-$('revoke-permissions').onclick=()=>{$('build-share-code').checked=false;$('isolation-consent').checked=false;$('free-fallback-consent').checked=false;revokePermissions(permissionStorage);for(const id of Object.values(permissionInputs))$(id).checked=false;};
+$('revoke-permissions').onclick=()=>{$('build-share-code').checked=false;$('isolation-consent').checked=false;$('free-fallback-consent').checked=false;revokePermissions(permissionStorage);locationMode.value='off';locationMode.onchange();for(const id of Object.values(permissionInputs))$(id).checked=false;};
 $('mode').onchange=()=>switchMode($('mode').value);
 $('mode-toggle').addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();$('mode-picker').open=true;$(activeMode==='build'?'build-tab':activeMode==='worker'?'workspace-tab':'chat-tab').focus();}});
 for(const [index,id]of ['chat-tab','build-tab','workspace-tab'].entries())$(id).addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();const ids=['chat-tab','build-tab','workspace-tab'];$(ids[event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowDown'?1:2))%3]).focus();}});

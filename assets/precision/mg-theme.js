@@ -39,7 +39,7 @@
     return sinAltitude>Math.sin(-0.833*rad);
   }
   function requestLocation(){
-    if(!navigator.geolocation)return;
+    if(/^\/ai(?:\/|$)/u.test(location.pathname)||!navigator.geolocation)return;
     navigator.geolocation.getCurrentPosition(pos=>{
       const {latitude,longitude}=pos.coords;
       if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)return;
@@ -50,7 +50,7 @@
   // Avoid unexpected permission prompts: request only after Auto is selected
   // or when the browser has already granted permission.
   function restoreGrantedLocation(){
-    if(!navigator.permissions?.query)return;
+    if(/^\/ai(?:\/|$)/u.test(location.pathname)||!navigator.permissions?.query)return;
     navigator.permissions.query({name:'geolocation'}).then(p=>{
       if(p.state==='granted')requestLocation();
       p.addEventListener?.('change',()=>{if(p.state==='granted')requestLocation();else{coordinates=null;apply(readMode());}});
@@ -134,7 +134,7 @@
   apply(initial);
   restoreGrantedLocation();
   // Auto attempts location once per tab; denied/unavailable stays functional via timezone.
-  if(!document.querySelector('[data-theme-controls]')&&(initial===null||initial==='auto')&&navigator.geolocation){
+  if(!/^\/ai(?:\/|$)/u.test(location.pathname)&&!document.querySelector('[data-theme-controls]')&&(initial===null||initial==='auto')&&navigator.geolocation){
     try{if(!sessionStorage.getItem('mg-theme-geo-attempt')){
       sessionStorage.setItem('mg-theme-geo-attempt','1');requestLocation();
     }}catch(_){}

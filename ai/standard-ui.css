@@ -539,3 +539,13 @@ html:root body.mg-pro .research-evidence:not([open]) .research-panel,.is-typing 
 html:root body.mg-pro .web-result-notice{font-size:.79rem;color:var(--ai-secondary);margin:0 0 8px}
 @media (pointer:coarse){html:root body.mg-pro details.research-evidence>.research-trigger{min-height:44px}}
 @media (prefers-reduced-motion:no-preference){html:root body.mg-pro .research-evidence[open] .research-panel{animation:mg-source-reveal 150ms ease-out both}@keyframes mg-source-reveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
+
+.location-setting{display:grid;gap:8px;margin-block:12px;padding:12px;border:1px solid var(--p-border,var(--border));border-radius:14px}
+.location-setting label{font-weight:600}
+.location-setting select{min-height:44px;width:100%;padding-inline:10px;border-radius:10px;color:inherit;background:var(--p-surface,var(--surface));border:1px solid var(--p-border,var(--border));font:inherit}
+.location-setting p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.55}
+.local-context-reply{white-space:pre-line}
+#location-consent{max-width:min(440px,calc(100vw - 28px))}
+
+#location-consent .download-actions{display:flex;flex-wrap:wrap;gap:8px}
+#location-consent button{min-block-size:44px}
