@@ -441,3 +441,18 @@ html[dir=rtl]:root body.mg-pro #workspace-panel:not([hidden]){
  html:root body.mg-pro.mg-ai-v2 .pro-compact .pro-select-label{max-width:68px}
  html:root body.mg-pro.mg-ai-v2 .pro-compact .composer-actions{gap:3px!important}
 }
+
+/* Subtle rotating glass edge from the approved review, never a colored backplate. */
+@property --mg-web-rim-angle{syntax:"<angle>";inherits:false;initial-value:24deg}
+@supports (mask-composite:exclude){
+ html:root body.mg-pro.mg-ai-v2 .composer-shell{position:relative}
+ html:root body.mg-pro.mg-ai-v2 .composer-shell::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;
+  background:conic-gradient(from var(--mg-web-rim-angle),#d2fc93,#bdff34 76deg,#b975f2 170deg,#559af6 252deg,#b975f2 292deg,#bdff34 332deg,#d2fc93);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  opacity:.46;animation:mg-web-rim 12s linear infinite paused;
+ }
+ html:root body.mg-pro.mg-ai-v2 .composer-shell:focus-within::after{opacity:.68;animation-play-state:running}
+ @media(prefers-reduced-motion:reduce){html:root body.mg-pro.mg-ai-v2 .composer-shell::after{animation:none!important}}
+}
+@keyframes mg-web-rim{from{--mg-web-rim-angle:24deg}to{--mg-web-rim-angle:384deg}}
