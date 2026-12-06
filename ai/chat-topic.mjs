@@ -14,6 +14,7 @@ export function matchesChat(chat,query){
 const smallTalk=/^(?:(?:hi|hello|hey|greetings|thanks|thank you|good (?:morning|evening)|how are you|yes|no|ok(?:ay)?|hi there|سلام|درود|سلام علیکم|صبح بخیر|شب بخیر|خوبی|چطوری|حالت چطوره|ممنون|مرسی|تشکر|بله|نه|باشه|خب|بعدی|ادامه بده)(?:\s*[,،!?.؟]+\s*|\s+|$))+$/iu;
 const peel=/^(?:(?:سلام(?: علیکم)?|درود|خب|حالا|میشه|می شه|می تونی|میتونی|آیا|لطفا|لطفاً|برام|برای من|بهم|به من|توضیح بده|یه|یک|hello|hi|hey|please|can you|could you|would you|how (?:do i|to)|tell me about|explain|what (?:is|are)|give me|write|create|build|a|an)(?:[\s،,:!؟]+|$))+/iu;
 const endWords=/(?:\s+(?:رو|را|چیه|چیست|چیه؟|چطوره|چطور است|می خوام|میخوام|بگو|توضیح بده|بنویس|بساز|کن|please|for me))+$/iu;
+const replyStyleOnlyFA=/^(?:فقط\s+)?(?:(?:در|با)\s+)?(?:یک|یه|دو|سه|چند)\s+(?:جمله|خط|کلمه)(?:[\s\u200cٔ‌ی]+(?:کوتاه|ساده|فارسی|انگلیسی|بگو|جواب بده|پاسخ بده|بنویس))*$/u;
 const tasks=[
  [/\b(?:compare|versus|vs\.?|differences? between)\b|(?:مقایسه|تفاوت|فرق)/iu,'Comparison','مقایسه'],
  [/\b(?:debug|fix|troubleshoot|error)\b|(?:اشکال|ایراد|رفع خطا|مشکل|باگ)/iu,'Troubleshooting','رفع اشکال'],
@@ -30,8 +31,12 @@ export function suggestChatTitle(messages){
   const normalized=normalizeChatSearch(source);
   if(!normalized||smallTalk.test(normalized))continue;
   const fa=/[\u0600-\u06ff]/u.test(source),task=tasks.find(([pattern])=>pattern.test(normalized));
-  let topic=source.replace(peel,'').replace(/^[\s،,:!؟]+/u,'').split(/[؟?!؛;]|\.(?:\s|$)/u)[0].trim();
-  topic=topic.replace(endWords,'').trim();
+  const clauses=source.split(/[؟?!؛;]+|\.(?:\s|$)/u).map(clause=>clause.trim()).filter(Boolean);
+  const titleClause=clauses.find(clause=>{
+   const semantic=normalizeChatSearch(clause.replace(peel,'').trim());
+   return semantic&&!smallTalk.test(semantic)&&!(fa&&replyStyleOnlyFA.test(semantic));
+  });
+  let topic=(titleClause||'').replace(peel,'').replace(/^[\s،,:!؟]+/u,'').replace(endWords,'').trim();
   if(!topic||smallTalk.test(normalizeChatSearch(topic))||!/[\p{L}\p{N}]/u.test(topic))continue;
   topic=topic.split(/\s+/u).slice(0,8).join(' ');
   if(topic.length>80)topic=topic.slice(0,80).trim();

@@ -31,7 +31,8 @@ test('Thinking is prominent, off by default, and retains the existing consent ga
  assert.match(app,/thinkingReady:thinkingCloudReady/);
  assert.match(app,/thinkingOn:thinkingCloudReady&&thinkingEnabled/);
  assert.match(app,/requestModelShare/);
- assert.match(app,/callCFModel\(\{mode:'code'/);
+ assert.match(app,/cloudWebReply\(\{mode:'code'/);
+ assert.match(app,/callCFModel\(\{\.\.\.args,webMode,searchQuery,remoteLookup/);
  assert.match(styles,/body\.mg-ai-v2 #thinking-toggle\[aria-pressed=true\]/);
 });
 
