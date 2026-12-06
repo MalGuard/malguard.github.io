@@ -19,12 +19,15 @@
     prefetched.add(href);
     const hint=document.createElement('link');hint.rel='prefetch';hint.href=href;document.head.append(hint);
   }
-  document.addEventListener('pointerover',prefetchIntent,{passive:true});
-  document.addEventListener('focusin',prefetchIntent);
-  if(!document.querySelector('link[href="/assets/precision/stars.svg?v=20261028-4k"]')){
+  if(!navbar.hasAttribute('data-shared-header')){
+    document.addEventListener('pointerover',prefetchIntent,{passive:true});
+    document.addEventListener('focusin',prefetchIntent);
+  }
+  const usesLegacyBackdrop=!document.body.classList.contains('mg-sitewide-page');
+  if(usesLegacyBackdrop&&!document.querySelector('link[href="/assets/precision/stars.svg?v=20261028-4k"]')){
     const stars=document.createElement('link');stars.rel='preload';stars.as='image';stars.href='/assets/precision/stars.svg?v=20261028-4k';stars.fetchPriority='high';document.head.append(stars);
   }
-  if(!document.querySelector('link[href="/assets/precision/obsidian-space.webp?v=20261028-4k"]')){
+  if(usesLegacyBackdrop&&!document.querySelector('link[href="/assets/precision/obsidian-space.webp?v=20261028-4k"]')){
     const plate=document.createElement('link');plate.rel='preload';plate.as='image';plate.href='/assets/precision/obsidian-space.webp?v=20261028-4k';plate.fetchPriority='low';document.head.append(plate);
   }
   const pages = [

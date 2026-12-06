@@ -75,3 +75,46 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(sync); }, {passive:true});
   window.addEventListener('pageshow',sync);
 }, {once:true});
+
+/* Warm one explicitly indicated public document, never a download/API or a
+   speculative sign-in action. Native navigation remains in charge. */
+(() => {
+  const net = navigator.connection;
+  if (net?.saveData || /^(slow-)?2g$/.test(net?.effectiveType || '')) return;
+  const paths = new Set(['/','/products.html','/workspace/','/ai/','/ai-product.html',
+    '/downloads/','/download.html','/tools.html','/about.html','/trust.html',
+    '/gta-guard.html','/game-scam-guard/','/game-scam-guard.html','/research/']);
+  const supports = document.createElement('link').relList;
+  if (!supports?.supports?.('prefetch')) return;
+  let timer=0, pending, used=false;
+  const linkFor = event => {
+    const link=event.target.closest?.('a[href]');
+    if (!link || link.hasAttribute('download') || !['','_self'].includes(link.target)) return;
+    if (!link.closest('header[data-shared-header],main,footer')) return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin || url.pathname===location.pathname || url.search || url.hash || !paths.has(url.pathname)) return;
+    return link;
+  };
+  const cancel = () => {clearTimeout(timer);pending=null;};
+  const interest = event => {
+    if (used || event.pointerType==='touch') return;
+    const link=linkFor(event);
+    if (!link || link===pending) return;
+    cancel();pending=link;
+    timer=setTimeout(()=>{
+      if (!link.isConnected || document.visibilityState!=='visible' || net?.saveData) return;
+      used=true;
+      const hint=document.createElement('link');
+      hint.rel='prefetch';hint.as='document';hint.href=link.href;
+      document.head.append(hint);
+    },140);
+  };
+  const leave = event => {
+    if(pending?.contains(event.target) && !pending.contains(event.relatedTarget)) cancel();
+  };
+  document.addEventListener('pointerover',interest,{passive:true});
+  document.addEventListener('pointerout',leave,{passive:true});
+  document.addEventListener('focusin',interest);
+  document.addEventListener('focusout',leave);
+  window.addEventListener('pagehide',cancel);
+})();

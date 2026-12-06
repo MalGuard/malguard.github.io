@@ -4,7 +4,7 @@ import re
 import sys
 
 STYLE = '<link rel="stylesheet" href="/assets/unified-web/shared-header.css?v=phosphor-release">'
-MAIN_JS = '<script defer src="/assets/unified-web/shared-header.js?v=2"></script>'
+MAIN_JS = '<script defer src="/assets/unified-web/shared-header.js?v=3"></script>'
 HOME_JS = '<script defer src="/assets/unified-web/site.js"></script>'
 # These hand-authored headers are site navigation, not document titles.
 STANDALONE = {
