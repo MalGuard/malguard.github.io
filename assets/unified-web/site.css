@@ -461,3 +461,11 @@
 .web-theme-control .mg-theme-toggle{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--ink)}
 .web-theme-control .mg-theme-toggle svg{width:19px;height:19px}
 .web-theme-control .mg-theme-toggle:focus-visible{outline:2px solid #d87893;outline-offset:3px}
+
+/* 4Tify open-source programme attribution — removable independently. */
+.home-footer .footer-4tify{display:grid;justify-items:start;gap:4px;margin-top:8px}
+.home-footer .footer-4tify-logo{display:inline-flex;align-items:center;padding:10px}
+.home-footer .footer-4tify-logo img{width:auto;height:48px;max-width:none;object-fit:contain}
+.home-footer .footer-4tify-white{display:none}
+:root[data-tone=night] .home-footer .footer-4tify-blue{display:none}
+:root[data-tone=night] .home-footer .footer-4tify-white{display:block}
