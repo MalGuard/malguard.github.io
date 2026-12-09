@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>APEX Cyber Cup · Sample</title>
+  <link rel="stylesheet" href="./style.css?v=phosphor1">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main id="top" class="apex">
+    <header class="masthead">
+      <a class="wordmark" href="#top"><span aria-hidden="true">✦</span> APEX / Finals</a>
+      <nav aria-label="Tournament">
+        <a href="#bracket">Bracket</a>
+        <a href="#schedule">Schedule</a>
+      </nav>
+      <span class="edition">‘26</span>
+    </header>
+    <div class="opening">
+      <section class="hero" aria-label="Tournament overview">
+        <div class="crest" aria-hidden="true"></div>
+        <p class="eyebrow"><span aria-hidden="true"></span> SEASON FINALS / DEMO</p>
+        <h1>APEX <span>CYBER CUP 2026</span></h1>
+        <p class="prize"><strong>$250,000</strong> sample prize pool</p>
+        <div class="countdown" aria-label="Sample countdown">
+          <span><b data-days>44</b><small>DAYS</small></span>
+          <span><b data-hours>02</b><small>HOURS</small></span>
+          <span><b data-min>14</b><small>MIN</small></span>
+          <span><b data-sec>08</b><small>SEC</small></span>
+        </div>
+        <a class="jump" href="#register">Register your team <span class="jump-arrow" aria-hidden="true"></span></a>
+      </section>
+      <form class="entry" id="register">
+        <p class="section-tag">01 / TEAM ENTRY</p>
+        <h2>Register your team</h2>
+        <p class="form-subtitle">Try the sample. Nothing is sent.</p>
+        <label>Team name<input name="team" value="Team Nebula" maxlength="28" required></label>
+        <label>Region<select name="region"><option>EU West</option><option>NA East</option><option>APAC</option></select></label>
+        <button type="submit">Register sample team</button>
+        <output role="status"></output>
+        <button type="button" class="quiet-action" id="entry-reset" hidden>Clear sample entry</button>
+      </form>
+    </div>
+    <section class="tournament" id="bracket">
+      <p class="section-tag">02 / PLAYOFFS</p>
+      <div class="rounds">
+        <div>
+          <h2>QUARTERFINALS</h2>
+          <p>Team Nebula</p><p>Team Vortex</p><p>Team Kraken</p><p>Team Phantom</p>
+        </div>
+        <div>
+          <h2>SEMIFINALS</h2>
+          <p>Team Titan</p><p>To be decided</p>
+        </div>
+        <div>
+          <h2>GRAND FINAL</h2>
+          <p>To be decided</p>
+        </div>
+      </div>
+    </section>
+    <section class="event-section" id="schedule" aria-labelledby="schedule-heading">
+      <div class="event-section-heading">
+        <p class="section-tag">03 / MATCH SCHEDULE</p>
+        <h2 id="schedule-heading">Find your next match</h2>
+        <p>These are fictional fixtures for the interactive sample.</p>
+      </div>
+      <div class="event-tools" aria-label="Schedule filters">
+        <label>Stage
+          <select id="schedule-filter">
+            <option value="all">All stages</option>
+            <option value="group">Group stage</option>
+            <option value="playoff">Playoffs</option>
+            <option value="finals">Finals</option>
+          </select>
+        </label>
+        <label>Display time
+          <select id="schedule-zone">
+            <option value="utc">UTC</option>
+            <option value="local">My time zone</option>
+          </select>
+        </label>
+        <label>Find a match
+          <input id="schedule-search" type="search" placeholder="Team or stage" maxlength="40">
+        </label>
+        <button type="button" class="quiet-action" id="schedule-reset">Reset</button>
+      </div>
+      <p class="filter-feedback" id="schedule-count" role="status"></p>
+      <p class="empty-note" id="schedule-empty" hidden>No matches fit those filters.</p>
+      <div class="match-grid" id="match-list">
+        <article class="match-card stage-group" aria-labelledby="match-1-title">
+          <div class="match-meta">
+            <span class="match-stage">Group stage</span>
+            <span class="match-index">MATCH 01</span>
+          </div>
+          <h3 id="match-1-title">Qualifier A</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Nebula</li>
+            <li>Vortex</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-05T17:00:00Z">Dec 5, 17:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-group" aria-labelledby="match-2-title">
+          <div class="match-meta">
+            <span class="match-stage">Group stage</span>
+            <span class="match-index">MATCH 02</span>
+          </div>
+          <h3 id="match-2-title">Qualifier B</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Kraken</li>
+            <li>Phantom</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-05T19:00:00Z">Dec 5, 19:00 UTC</time>
+            <span class="match-venue">Studio 2</span>
+          </div>
+        </article>
+        <article class="match-card stage-group" aria-labelledby="match-3-title">
+          <div class="match-meta">
+            <span class="match-stage">Group stage</span>
+            <span class="match-index">MATCH 03</span>
+          </div>
+          <h3 id="match-3-title">Qualifier C</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Titan</li>
+            <li>Pulse</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-06T16:00:00Z">Dec 6, 16:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-group" aria-labelledby="match-4-title">
+          <div class="match-meta">
+            <span class="match-stage">Group stage</span>
+            <span class="match-index">MATCH 04</span>
+          </div>
+          <h3 id="match-4-title">Qualifier D</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Orbit</li>
+            <li>Comet</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-06T18:00:00Z">Dec 6, 18:00 UTC</time>
+            <span class="match-venue">Studio 2</span>
+          </div>
+        </article>
+        <article class="match-card stage-group" aria-labelledby="match-5-title">
+          <div class="match-meta">
+            <span class="match-stage">Group stage</span>
+            <span class="match-index">MATCH 05</span>
+          </div>
+          <h3 id="match-5-title">Qualifier E</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Ember</li>
+            <li>Prism</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-07T16:00:00Z">Dec 7, 16:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-group" aria-labelledby="match-6-title">
+          <div class="match-meta">
+            <span class="match-stage">Group stage</span>
+            <span class="match-index">MATCH 06</span>
+          </div>
+          <h3 id="match-6-title">Qualifier F</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Slate</li>
+            <li>Crown</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-07T18:00:00Z">Dec 7, 18:00 UTC</time>
+            <span class="match-venue">Studio 2</span>
+          </div>
+        </article>
+        <article class="match-card stage-playoff" aria-labelledby="match-7-title">
+          <div class="match-meta">
+            <span class="match-stage">Playoffs</span>
+            <span class="match-index">MATCH 07</span>
+          </div>
+          <h3 id="match-7-title">Quarterfinal A</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Nebula</li>
+            <li>Phantom</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-10T16:00:00Z">Dec 10, 16:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-playoff" aria-labelledby="match-8-title">
+          <div class="match-meta">
+            <span class="match-stage">Playoffs</span>
+            <span class="match-index">MATCH 08</span>
+          </div>
+          <h3 id="match-8-title">Quarterfinal B</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Kraken</li>
+            <li>Vortex</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-10T18:00:00Z">Dec 10, 18:00 UTC</time>
+            <span class="match-venue">Studio 2</span>
+          </div>
+        </article>
+        <article class="match-card stage-playoff" aria-labelledby="match-9-title">
+          <div class="match-meta">
+            <span class="match-stage">Playoffs</span>
+            <span class="match-index">MATCH 09</span>
+          </div>
+          <h3 id="match-9-title">Quarterfinal C</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Titan</li>
+            <li>Orbit</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-11T16:00:00Z">Dec 11, 16:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-playoff" aria-labelledby="match-10-title">
+          <div class="match-meta">
+            <span class="match-stage">Playoffs</span>
+            <span class="match-index">MATCH 10</span>
+          </div>
+          <h3 id="match-10-title">Quarterfinal D</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Pulse</li>
+            <li>Comet</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-11T18:00:00Z">Dec 11, 18:00 UTC</time>
+            <span class="match-venue">Studio 2</span>
+          </div>
+        </article>
+        <article class="match-card stage-finals" aria-labelledby="match-11-title">
+          <div class="match-meta">
+            <span class="match-stage">Finals</span>
+            <span class="match-index">MATCH 11</span>
+          </div>
+          <h3 id="match-11-title">Semifinal A</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Winner A</li>
+            <li>Winner B</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-12T16:00:00Z">Dec 12, 16:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-finals" aria-labelledby="match-12-title">
+          <div class="match-meta">
+            <span class="match-stage">Finals</span>
+            <span class="match-index">MATCH 12</span>
+          </div>
+          <h3 id="match-12-title">Semifinal B</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Winner C</li>
+            <li>Winner D</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-12T18:00:00Z">Dec 12, 18:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+        <article class="match-card stage-finals" aria-labelledby="match-13-title">
+          <div class="match-meta">
+            <span class="match-stage">Finals</span>
+            <span class="match-index">MATCH 13</span>
+          </div>
+          <h3 id="match-13-title">Grand final</h3>
+          <ul class="match-pair" aria-label="Teams">
+            <li>Semifinal winner A</li>
+            <li>Semifinal winner B</li>
+          </ul>
+          <div class="match-meta timing">
+            <time class="match-time" datetime="2026-12-13T17:00:00Z">Dec 13, 17:00 UTC</time>
+            <span class="match-venue">Main stage</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="event-section" id="teams" aria-labelledby="teams-heading">
+      <div class="event-section-heading">
+        <p class="section-tag">04 / TEAM DIRECTORY</p>
+        <h2 id="teams-heading">Meet the lineup</h2>
+        <p>Twelve example teams across three regions.</p>
+      </div>
+      <div class="event-tools team-tools" aria-label="Team filters">
+        <label>Region
+          <select id="team-region">
+            <option value="all">Every region</option>
+            <option value="EU West">EU West</option>
+            <option value="NA East">NA East</option>
+            <option value="APAC">APAC</option>
+          </select>
+        </label>
+        <label>Find a team
+          <input id="team-search" type="search" placeholder="Name, captain or style" maxlength="40">
+        </label>
+        <button type="button" class="quiet-action" id="team-reset">Reset</button>
+      </div>
+      <p class="filter-feedback" id="team-count" role="status"></p>
+      <p class="empty-note" id="team-empty" hidden>No teams match your search.</p>
+      <div class="team-grid" id="team-list">
+        <article class="team-card" aria-labelledby="team-nebula-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 01</span>
+            <span class="team-region">EU West</span>
+          </div>
+          <h3 id="team-nebula-name">Team Nebula</h3>
+          <p class="team-style">Precision and tempo</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Vega</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-vortex-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 02</span>
+            <span class="team-region">NA East</span>
+          </div>
+          <h3 id="team-vortex-name">Team Vortex</h3>
+          <p class="team-style">Rapid early rounds</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Ion</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-kraken-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 03</span>
+            <span class="team-region">APAC</span>
+          </div>
+          <h3 id="team-kraken-name">Team Kraken</h3>
+          <p class="team-style">Tight defensive play</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Tide</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-phantom-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 04</span>
+            <span class="team-region">EU West</span>
+          </div>
+          <h3 id="team-phantom-name">Team Phantom</h3>
+          <p class="team-style">Late-round resets</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Shade</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-titan-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 05</span>
+            <span class="team-region">NA East</span>
+          </div>
+          <h3 id="team-titan-name">Team Titan</h3>
+          <p class="team-style">Pressure across lanes</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Atlas</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-pulse-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 06</span>
+            <span class="team-region">APAC</span>
+          </div>
+          <h3 id="team-pulse-name">Team Pulse</h3>
+          <p class="team-style">Short, decisive calls</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Echo</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-orbit-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 07</span>
+            <span class="team-region">EU West</span>
+          </div>
+          <h3 id="team-orbit-name">Team Orbit</h3>
+          <p class="team-style">Controlled rotations</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Sol</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-comet-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 08</span>
+            <span class="team-region">NA East</span>
+          </div>
+          <h3 id="team-comet-name">Team Comet</h3>
+          <p class="team-style">Fast flank routes</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Nova</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-ember-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 09</span>
+            <span class="team-region">APAC</span>
+          </div>
+          <h3 id="team-ember-name">Team Ember</h3>
+          <p class="team-style">Aggressive openings</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Flare</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-prism-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 10</span>
+            <span class="team-region">EU West</span>
+          </div>
+          <h3 id="team-prism-name">Team Prism</h3>
+          <p class="team-style">Strong counterplay</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Iris</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-slate-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 11</span>
+            <span class="team-region">NA East</span>
+          </div>
+          <h3 id="team-slate-name">Team Slate</h3>
+          <p class="team-style">Methodical defenses</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Onyx</strong>
+          </p>
+        </article>
+        <article class="team-card" aria-labelledby="team-crown-name">
+          <div class="team-meta">
+            <span class="team-seed">SEED 12</span>
+            <span class="team-region">APAC</span>
+          </div>
+          <h3 id="team-crown-name">Team Crown</h3>
+          <p class="team-style">Versatile lineups</p>
+          <p class="team-captain">
+            <span>Captain</span>
+            <strong>Lyra</strong>
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="rules" id="rules">
+      <p class="section-tag">03 / FORMAT</p>
+      <h2>Sample rules</h2>
+      <p>Teams of five. Best of three until the final; the final is best of five.</p>
+      <div class="rules-list" aria-label="Example tournament rules">
+        <details>
+          <summary>Roster and substitutions</summary>
+          <p>Each team starts with five players and can bring one substitute. For the sample, enter a team name and a region only.</p>
+        </details>
+        <details>
+          <summary>Rounds and tie breaks</summary>
+          <p>Group matches seed the playoff bracket. Ties are settled by map difference, then by a replayed decider.</p>
+        </details>
+        <details>
+          <summary>Check-in window</summary>
+          <p>Teams should be ready 15 minutes before their listed match time. Switch the schedule to local time to plan ahead.</p>
+        </details>
+        <details>
+          <summary>Fair play</summary>
+          <p>Use permitted software, respect other teams and contact a tournament steward if a round needs review.</p>
+        </details>
+        <details>
+          <summary>About the sample data</summary>
+          <p>All teams, fixtures, and prizes here are illustrative. Registering in this preview does not enter a real tournament.</p>
+        </details>
+      </div>
+      <div class="event-footer">
+        <a href="#top">Back to top</a>
+        <a href="#schedule">See the schedule</a>
+        <a href="#teams">Browse teams</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

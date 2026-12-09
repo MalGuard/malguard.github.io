@@ -46,7 +46,10 @@ def apply(out):
             raise RuntimeError(f'Could not apply shared public header: {rel}')
         tagged = nav.group()[:-1]+f' data-shared-header="{kind}">'
         doc = doc[:nav.start()]+tagged+doc[nav.end():]
-        doc = doc.replace('</head>',STYLE+MAIN_JS+'</head>',1)
+        style = STYLE
+        if rel == 'index.html' and '/assets/unified-web/home-phosphor.css?' in doc:
+            style = '<link rel="stylesheet" href="/assets/unified-web/home-phosphor-header.css?v=20261209-home">'
+        doc = doc.replace('</head>',style+MAIN_JS+'</head>',1)
         page.write_text(doc,encoding='utf-8')
         seen += 1
     print(f'Shared public navigation: {seen} pages; app toolbars untouched.')
