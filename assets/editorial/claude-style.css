@@ -1,0 +1,58 @@
+@font-face{
+ font-family:"Source Serif 4";src:url("./source-serif-4.woff2") format("woff2");
+ font-weight:200 900;font-display:swap;font-style:normal;
+}
+@font-face{
+ font-family:"Source Sans 3";src:url("./source-sans-3.woff2") format("woff2");
+ font-weight:200 900;font-display:swap;font-style:normal;
+}
+:root{
+ --mg-editorial:"Source Serif 4",Georgia,"Times New Roman",serif;
+ --mg-ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{font-family:var(--mg-ui)}
+html:lang(fa){--mg-editorial:Vazirmatn,Tahoma,sans-serif;--mg-ui:Vazirmatn,Tahoma,sans-serif}
+html:lang(fa) :lang(en){--mg-editorial:"Source Serif 4",Georgia,serif;--mg-ui:"Source Sans 3",system-ui,sans-serif}
+.home-reference :is(.home-intro,.home-brief,.home-toolkit,.home-method) :is(h1,h2),
+body:not(.home-reference) main :is(h1,h2){
+ font-family:var(--mg-editorial);font-weight:550;letter-spacing:-.043em;
+}
+.home-reference #malguard-ai-preview[data-phone-showcase]{width:min(100%,790px);column-gap:clamp(20px,4vw,48px)}
+.home-reference #malguard-ai-preview[data-phone-showcase] .product-copy.mg-ai-specs{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;justify-self:stretch;
+ width:100%;max-width:none;gap:12px;padding:clamp(17px,2.7vw,33px);text-align:start;
+ border-radius:clamp(22px,3vw,34px);border:1px solid var(--ai-crystal-edge);
+ background:radial-gradient(ellipse at 92% 3%,color-mix(in srgb,var(--ai-accent) 15%,transparent),transparent 54%),var(--ai-crystal-face);
+ box-shadow:inset 0 1px 0 var(--ai-crystal-glint),0 22px 48px -35px var(--ai-crystal-depth);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.home-reference #malguard-ai-preview[data-phone-showcase] .mg-ai-specs .product-status{
+ font-size:.75rem;letter-spacing:.105em;font-weight:650;
+}
+.home-reference #malguard-ai-preview[data-phone-showcase] .mg-ai-specs h3{
+ font-family:var(--mg-editorial);font-size:clamp(2rem,4vw,3.55rem);
+ font-weight:540;letter-spacing:-.055em;line-height:1.04;text-align:start;
+}
+.home-reference #malguard-ai-preview[data-phone-showcase] .mg-ai-specs p{
+ line-height:1.44;font-size:clamp(.97rem,1.58vw,1.125rem);margin:0;text-align:start;max-width:38ch;
+}
+.mg-ai-spec-list{display:grid;grid-template-columns:1fr;margin:3px 0 1px}
+.mg-ai-spec-list div{
+ display:grid;grid-template-columns:minmax(5.15rem,.8fr) minmax(0,1.2fr);gap:8px;
+ border-top:1px solid var(--ai-rail);padding-block:7px;line-height:1.25;
+}
+.mg-ai-spec-list div:last-child{border-bottom:1px solid var(--ai-rail)}
+.mg-ai-spec-list dt{font-size:.77rem;color:var(--ai-muted)}
+.mg-ai-spec-list dd{margin:0;font-size:.88rem;color:var(--ai-ink);font-weight:650;text-align:end;overflow-wrap:anywhere}
+.mg-ai-spec-actions{display:flex;flex-wrap:wrap;gap:7px 14px;align-items:center}
+.home-reference #malguard-ai-preview[data-phone-showcase] .mg-ai-specs .mg-ai-download{
+ display:inline-flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;
+ padding:7px 13px;color:var(--site-action-ink);background:var(--site-action);
+ border-radius:14px;font-weight:700;font-size:.94rem;
+}
+.home-reference #malguard-ai-preview[data-phone-showcase] .mg-ai-specs .mg-ai-download:hover{background:var(--site-action-hover)}
+.mg-ai-download svg{width:17px;height:17px}
+.mg-ai-open{display:inline-flex;align-items:center;min-height:44px;color:var(--ai-wine);font-weight:650;font-size:.94rem}
+@media (max-width:680px){
+ .home-reference #malguard-ai-preview[data-phone-showcase] .product-copy.mg-ai-specs{padding:18px;gap:9px}
+}
