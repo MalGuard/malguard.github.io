@@ -1,0 +1,63 @@
+/** Build static components from reviewed page fragments. No rendering dependency in the browser. */
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { load } from 'cheerio';
+import { landing } from './home.mjs';
+
+const root = process.argv[2];
+if (!root || !readFileSync(join(root, 'index.html'), 'utf8').includes('data-shared-header')) {
+  throw Error('Run after the public header build');
+}
+const css = name => '<link rel="stylesheet" href="/assets/atlas/'+name+'.css">';
+const icon = (path) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">'+path+'</svg>';
+
+function shell($, page) {
+  const bar = $('#navbar');
+  const homeNav = bar.hasClass('home-nav');
+  if (homeNav) bar.wrapInner('<div class="a-bar"></div>');
+  else bar.children('.nav-inner').addClass('a-bar');
+  bar.addClass('a-mast');
+  bar.find('.brand,.mg-brand').addClass('a-brand');
+  bar.find('.nav-actions,.home-actions').addClass('a-actions');
+  bar.find('#searchButton,[data-site-search]').html(icon('<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>'));
+  bar.find('#menuBtn,.home-menu summary').html(icon('<path d="M3 9h18M3 15h18"/>'));
+  bar.find('.primary-live a').each((i, a) => {
+    if ($(a).attr('href') === '/'+page.replace(/index\.html$/, '')) $(a).attr('aria-current','page');
+  });
+  // Keep the contextual link accessible in the menu without crowding the masthead.
+  bar.find('.nav-download').addClass('a-context');
+  const foot = $('body > footer').first();
+  if (foot.length) {
+    foot.addClass('a-footer');
+    if (!foot.find('.mg-footer-grid').length) foot.wrapInner('<div class="mg-footer-grid"></div>');
+    foot.children('.mg-footer-grid').addClass('a-wrap');
+    foot.find('.mg-footer-brand,.brand').addClass('a-brand');
+    foot.find('.mg-footer-brand:not(:has(img))').prepend('<img alt="" src="/assets/unified-web/malguard.svg" width="36" height="36">');
+    foot.append('<div class="a-tail a-wrap"><a href="#navbar" aria-label="Back to top">↑</a></div>');
+  }
+}
+
+let count = 0;
+for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.html'))) {
+  const file = join(root, page);
+  const html = readFileSync(file, 'utf8');
+  if (!html.includes('data-shared-header=')) continue;
+  const $ = load(html);
+  if ($('body').hasClass('atlas')) throw Error('Duplicate render: '+page);
+  $('body').addClass('atlas');
+  shell($, page);
+  const home = page === 'index.html';
+  $('link[rel=stylesheet]').each((i, node) => {
+    const file = $(node).attr('href').split('?')[0].split('/').pop();
+    if (['shared-header.css','home-phosphor-header.css'].includes(file) ||
+        (home && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','sitewide.css'].includes(file))) $(node).remove();
+  });
+  if (home) {
+    landing($);
+    $('head').find('title').after('<link rel="preload" as="image" href="/assets/atlas/horizon.webp">');
+  }
+  $('head').append(css('system'),css(home?'home':'pages'),'<script defer src="/assets/atlas/interface.js"></script>');
+  writeFileSync(file,$.html());
+  count++;
+}
+console.log('Public design system:',count,'pages');
