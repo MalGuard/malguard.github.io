@@ -30,7 +30,7 @@ try {
     };
    });
    assert.equal(result.shared,true,'Design opt-in missing on '+route);
-   assert.ok(['rgb(16, 13, 16)','rgb(250, 242, 242)'].includes(result.bg),'Shared MalGuard palette missing on '+route+': '+result.bg);
+   assert.ok(['rgb(16, 19, 13)','rgb(247, 249, 243)'].includes(result.bg),'Shared MalGuard palette missing on '+route+': '+result.bg);
    assert.equal(result.background,'none','Calm page must not paint a busy background on '+route);
    assert.match(result.heading,/^(ui-sans-serif|system-ui)|Vazirmatn/i,'Heading must use the shared calm type stack on '+route);
    assert.equal(result.overflow,false,'Horizontal overflow on '+route+' @'+width);

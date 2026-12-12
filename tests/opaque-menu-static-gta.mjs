@@ -41,7 +41,7 @@ try{
       links:[...el.querySelectorAll('a')].map(x=>x.getAttribute('href')),
       overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
    });
-   assert.equal(state.bg,state.light?'rgb(255, 250, 248)':'rgb(27, 22, 26)','menu translucent or blue');
+   assert.equal(state.bg,state.light?'rgb(252, 254, 249)':'rgb(24, 27, 22)','menu translucent or blue');
    assert.equal(state.blur,'none','old translucent blur leaked through');
    assert.ok(state.links.includes('/gta6-security.html'),'GTA VI missing from hamburger');
    assert.ok(state.overflow<=2,path+' horizontal overflow at '+width);

@@ -1,20 +1,20 @@
-/* The public installation and platform cards use the same wine polish as
+/* The public installation and platform cards use the same phosphor polish as
    the homepage. Verdicts, warnings, and official product art are separate. */
 :root {
- --site-card-bg:#251822;
- --site-card-edge:#7c465c;
- --site-card-light:#312032;
- --site-card-glow:#8e3150;
- --site-card-art-edge:#49263a;
- --site-card-shadow:0 12px 32px #4e102566;
+ --site-card-bg:#1d2418;
+ --site-card-edge:#627d45;
+ --site-card-light:#2b3620;
+ --site-card-glow:#78a92c;
+ --site-card-art-edge:#3d5027;
+ --site-card-shadow:0 12px 32px #30451766;
 }
 :root[data-theme=light] {
- --site-card-bg:#f8e8ee;
- --site-card-edge:#bd8098;
- --site-card-light:#fff7fa;
- --site-card-glow:#9c3256;
- --site-card-art-edge:#f1cedb;
- --site-card-shadow:0 12px 32px #6f33462a;
+ --site-card-bg:#edf3e6;
+ --site-card-edge:#a4bd88;
+ --site-card-light:#fcfef8;
+ --site-card-glow:#668c27;
+ --site-card-art-edge:#dce8cb;
+ --site-card-shadow:0 12px 32px #59772b2a;
 }
 
 /* Win against the pre-palette platform and release overrides without

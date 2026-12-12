@@ -9,9 +9,9 @@ if(capture)await mkdir(capture,{recursive:true});
 try{
  for(const width of [390,1280])for(const theme of ['light','dark']){
   const light=theme==='light';
-  const action=light?'rgb(153, 24, 50)':'rgb(148, 42, 71)';
-  const surface=light?'rgb(255, 250, 248)':'rgb(27, 22, 26)';
-  const shadow=light?/rgba\(111, 51, 70,/:/rgba\(70, 15, 45,/;
+  const action=light?'rgb(181, 245, 45)':'rgb(181, 245, 45)';
+  const surface=light?'rgb(252, 254, 249)':'rgb(24, 27, 22)';
+  const shadow=light?/rgba\(89, 119, 43,/:/rgba\(47, 66, 20,/;
   const context=await browser.newContext({viewport:{width,height:900},ignoreHTTPSErrors:true,reducedMotion:'reduce',serviceWorkers:'block'});
   await context.addInitScript(t=>localStorage.setItem('malguard-theme',t),theme);
   await context.route('**/*',r=>{
@@ -56,7 +56,7 @@ try{
   const tabs=scan.getByRole('tab');
   await tabs.nth(1).click();
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
-  assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el,'::after').backgroundColor),light?'rgb(153, 24, 50)':'rgb(243, 165, 187)');
+  assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el,'::after').backgroundColor),light?'rgb(66, 103, 19)':'rgb(210, 236, 172)');
   await tabs.nth(0).click();
   await scan.locator('#site-url').fill('https://malguard.site');
   assert.equal((await styles(scan.locator('.primary-button'))).background,action);
