@@ -71,7 +71,7 @@ web.post('/api/game-scam-guard/auth/session',express.json(),(req,res)=>{
 });
 web.use('/api/malguard-ai',(req,res,next)=>{if(req.method==='POST')requests++;next();},createApp({orchestrator:createOrchestrator(undefined,testModel),enabled:true,publicOrigin:base,log:()=>{}}));web.use(express.static(root));
 const browser=await chromium.launch(launchOptions('chromium'));
-const skipWelcome=async context=>{await context.setExtraHTTPHeaders({'x-test-synthetic-login':'yes'});await context.addInitScript(()=>{localStorage.setItem('malguard.ai.welcome.v3','seen');localStorage.setItem('malguard.ai.session.v1','synthetic-session-valid-user');});};
+const skipWelcome=async context=>{await context.setExtraHTTPHeaders({'x-test-synthetic-login':'yes'});await context.addInitScript(()=>{if(window!==window.top)return;localStorage.setItem('malguard.ai.welcome.v3','seen');localStorage.setItem('malguard.ai.session.v1','synthetic-session-valid-user');});};
 try{
  // Product cards introduce platform choices before opening the assistant.
  for(const width of [390,1280]){
@@ -82,9 +82,7 @@ try{
   for(const path of ['/','/products.html']){
    await page.goto(base+path);
    if(path==='/'){
-    await page.locator('#products a[href="/workspace/#assistant"]').click();
-    await page.waitForURL(base+'/workspace/#assistant');
-    await page.locator('#assistant a[href="/ai/"]').click();
+    await page.locator('a.mg-ai-open[href="/ai/"]').click();
    }else{
     await page.locator('main a[href="/ai-product.html"]').click();
     await page.waitForURL(base+'/ai-product.html');
@@ -98,6 +96,11 @@ try{
    assert.equal(await page.locator('.mg-card-hero--radar').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Assistant must fit after navigation');
   }
+  await page.goto(base+'/workspace/#assistant');
+  await page.locator('#assistant a[href="/ai/"]').click();
+  await page.waitForURL(base+'/ai/');
+  await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
+  assert.equal(await page.locator('#composer').isVisible(),true,'Workspace assistant entry opens the current chat');
   for(const path of ['/ai-intelligence.html','/malware-ai.html']){
    await page.goto(base+path);await page.waitForURL(base+'/ai/');await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
    assert.equal(await page.locator('#composer').isVisible(),true,'Legacy AI entry opens the current chat');
