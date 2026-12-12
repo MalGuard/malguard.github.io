@@ -1,20 +1,12 @@
 /* The public installation and platform cards use the same phosphor polish as
    the homepage. Verdicts, warnings, and official product art are separate. */
 :root {
- --site-card-bg:#1d2418;
- --site-card-edge:#627d45;
- --site-card-light:#2b3620;
  --site-card-glow:#78a92c;
  --site-card-art-edge:#3d5027;
- --site-card-shadow:0 12px 32px #30451766;
 }
 :root[data-theme=light] {
- --site-card-bg:#edf3e6;
- --site-card-edge:#a4bd88;
- --site-card-light:#fcfef8;
  --site-card-glow:#668c27;
  --site-card-art-edge:#dce8cb;
- --site-card-shadow:0 12px 32px #59772b2a;
 }
 
 /* Win against the pre-palette platform and release overrides without
