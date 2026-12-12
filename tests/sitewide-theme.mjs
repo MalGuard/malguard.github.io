@@ -48,7 +48,7 @@ try {
             await page.waitForFunction(([m,t])=>document.documentElement.dataset.themeMode===m &&
               document.documentElement.dataset.theme===t,[mode,theme]);
             const unified = ['/index.html','/products.html','/workspace/index.html'].includes(path);
-            const expectedCanvas = theme === 'light' ? 'rgb(250, 242, 242)' : 'rgb(16, 13, 16)';
+            const expectedCanvas = theme === 'light' ? 'rgb(247, 249, 243)' : 'rgb(16, 19, 13)';
             await page.waitForFunction(([expected,unified]) =>
               getComputedStyle(unified ? document.body : document.querySelector('#root') || document.documentElement).backgroundColor === expected,
               [expectedCanvas,unified]);

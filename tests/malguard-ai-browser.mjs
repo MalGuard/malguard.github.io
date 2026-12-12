@@ -71,7 +71,7 @@ web.post('/api/game-scam-guard/auth/session',express.json(),(req,res)=>{
 });
 web.use('/api/malguard-ai',(req,res,next)=>{if(req.method==='POST')requests++;next();},createApp({orchestrator:createOrchestrator(undefined,testModel),enabled:true,publicOrigin:base,log:()=>{}}));web.use(express.static(root));
 const browser=await chromium.launch(launchOptions('chromium'));
-const skipWelcome=async context=>{await context.setExtraHTTPHeaders({'x-test-synthetic-login':'yes'});await context.addInitScript(()=>{localStorage.setItem('malguard.ai.welcome.v3','seen');localStorage.setItem('malguard.ai.session.v1','synthetic-session-valid-user');});};
+const skipWelcome=async context=>{await context.setExtraHTTPHeaders({'x-test-synthetic-login':'yes'});await context.addInitScript(()=>{if(window!==window.top)return;localStorage.setItem('malguard.ai.welcome.v3','seen');localStorage.setItem('malguard.ai.session.v1','synthetic-session-valid-user');});};
 try{
  // Product cards introduce platform choices before opening the assistant.
  for(const width of [390,1280]){
@@ -82,9 +82,7 @@ try{
   for(const path of ['/','/products.html']){
    await page.goto(base+path);
    if(path==='/'){
-    await page.locator('#products a[href="/workspace/#assistant"]').click();
-    await page.waitForURL(base+'/workspace/#assistant');
-    await page.locator('#assistant a[href="/ai/"]').click();
+    await page.locator('a.mg-ai-open[href="/ai/"]').click();
    }else{
     await page.locator('main a[href="/ai-product.html"]').click();
     await page.waitForURL(base+'/ai-product.html');
@@ -98,6 +96,11 @@ try{
    assert.equal(await page.locator('.mg-card-hero--radar').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Assistant must fit after navigation');
   }
+  await page.goto(base+'/workspace/#assistant');
+  await page.locator('#assistant a[href="/ai/"]').click();
+  await page.waitForURL(base+'/ai/');
+  await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
+  assert.equal(await page.locator('#composer').isVisible(),true,'Workspace assistant entry opens the current chat');
   for(const path of ['/ai-intelligence.html','/malware-ai.html']){
    await page.goto(base+path);await page.waitForURL(base+'/ai/');await page.waitForFunction(()=>document.getElementById('send').dataset.modelReady==='true');
    assert.equal(await page.locator('#composer').isVisible(),true,'Legacy AI entry opens the current chat');
@@ -367,10 +370,10 @@ try{
  await quotaPage.waitForFunction(()=>[...document.querySelectorAll('.mg-model-mark svg use')].every(e=>e.getBBox().width>0));
  console.log('PASS model family branding, local logos and unknown-model fallback');
  // Explicit app theme must win over the device's opposite preference.
- for(const [appTheme,osTheme,expected] of [['dark','light','rgb(16, 13, 16)'],['light','dark','rgb(250, 242, 242)']]){
+ for(const [appTheme,osTheme,expected] of [['dark','light','rgb(16, 19, 13)'],['light','dark','rgb(247, 249, 243)']]){
   await quotaPage.emulateMedia({colorScheme:osTheme});
   const palette=await quotaPage.evaluate(theme=>{const root=document.documentElement;root.dataset.theme=theme;root.classList.remove('theme-light','theme-dark');root.classList.add('theme-'+theme);const d=document.querySelector('.mg-usage-dialog[open]');const card=d.querySelector('.mg-usage-tile');const text=d.querySelector('.mg-usage-count');return {background:getComputedStyle(d).backgroundColor,card:getComputedStyle(d.querySelector('.mg-model-section')).backgroundColor,text:getComputedStyle(text).color,scheme:getComputedStyle(d).colorScheme};},appTheme);
-  assert.equal(palette.background,expected);assert.equal(palette.scheme,appTheme);assert.equal(palette.card,appTheme==='dark'?'rgb(27, 22, 26)':'rgb(255, 250, 248)');assert.equal(palette.text,appTheme==='dark'?'rgb(252, 241, 243)':'rgb(29, 24, 24)');
+  assert.equal(palette.background,expected);assert.equal(palette.scheme,appTheme);assert.equal(palette.card,appTheme==='dark'?'rgb(24, 27, 22)':'rgb(252, 254, 249)');assert.equal(palette.text,appTheme==='dark'?'rgb(247, 251, 242)':'rgb(26, 29, 24)');
  }
  console.log('PASS Usage follows explicit app theme independently of OS preference');
  await quotaPage.locator('.mg-usage-head button').click();

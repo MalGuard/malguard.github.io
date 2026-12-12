@@ -17,8 +17,8 @@ const routes=[
 try{
  for(const width of (process.env.CARD_FOCUS?[390]:[390,1280]))for(const theme of ['light','dark']){
   const light=theme==='light';
-  const base=light?'rgb(248, 232, 238)':'rgb(37, 24, 34)';
-  const accent=light?'rgb(156, 50, 86)':'rgb(142, 49, 80)';
+  const base=light?'rgb(237, 243, 230)':'rgb(29, 36, 24)';
+  const accent=light?'rgb(102, 140, 39)':'rgb(120, 169, 44)';
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
   await context.addInitScript(t=>localStorage.setItem('malguard-theme',t),theme);
   await context.route('**/*',async r=>{
@@ -38,13 +38,13 @@ try{
    const collection=page.locator(cards);assert.ok(await collection.count(),path);
    for(const loc of await collection.all()){
     const s=await loc.evaluate(el=>{const x=getComputedStyle(el);return {background:x.backgroundColor,image:x.backgroundImage,shadow:x.boxShadow};});
-    assert.equal(s.background,base,path+' card background should be burgundy-tinted');
+    assert.equal(s.background,base,path+' card background should be phosphor-tinted');
     assert.match(s.image,/linear-gradient/,path+' has a tinted surface gradient');
     assert.notEqual(s.shadow,'none',path+' has a shadow');
    }
    if(art)for(const loc of await page.locator(art).all()){
     const gradient=await loc.evaluate(el=>getComputedStyle(el).backgroundImage);
-    assert.ok(gradient.includes(accent),path+' artwork has the wine glow: '+gradient);
+    assert.ok(gradient.includes(accent),path+' artwork has the phosphor glow: '+gradient);
    }
    if(path==='/ai/help/'){
     const summary=page.getByText('Install MalGuard AI on iPhone or iPad',{exact:true});

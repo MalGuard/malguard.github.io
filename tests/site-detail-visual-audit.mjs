@@ -48,7 +48,7 @@ try {
     if(['signin','signup'].includes(state))await page.locator('dialog.ai-account[open] form input').first().waitFor({timeout:8000});
     if(path.includes('/game-scam-guard/')&&path.endsWith('.html')===false&&path.includes('learn')===false)await page.locator('.g-app').waitFor({timeout:6500});
     if(process.env.AUDIT_ASSERT==='1'&&state==='default'){
-     const colors=theme==='light'?{field:'rgb(255, 247, 250)',card:'rgb(248, 232, 238)',action:'rgb(153, 24, 50)'}:{field:'rgb(33, 22, 32)',card:'rgb(37, 24, 34)',action:'rgb(148, 42, 71)'};
+     const colors=theme==='light'?{field:'rgb(252, 254, 248)',card:'rgb(237, 243, 230)',action:'rgb(181, 245, 45)'}:{field:'rgb(27, 36, 21)',card:'rgb(29, 36, 24)',action:'rgb(181, 245, 45)'};
      for(const [role,list] of Object.entries(expectedSurfaces[path]??{}))for(const selector of list){
       const nodes=page.locator(selector);if(!await nodes.count())throw Error('Missing audit target '+selector);
       try{await page.waitForFunction(([selector,color])=>[...document.querySelectorAll(selector)].every(e=>getComputedStyle(e).backgroundColor===color),[selector,colors[role]],{timeout:3500});}

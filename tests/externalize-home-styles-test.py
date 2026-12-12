@@ -27,7 +27,7 @@ class HomepageStyles(unittest.TestCase):
             self.assertFalse(any(mod.STYLE.search(m.group()) for m in mod.TAG.finditer(data)))
             self.assertIn(mod.CSS_LINK, data)
             self.assertIn('id="product-demo"', data)
-            self.assertIn('/assets/unified-web/site.css', data)
+            self.assertIn('/assets/unified-web/home-phosphor.css', data)
 
     def test_legacy_orbit_styles_are_externalized(self):
         raw = '<html><head></head><body><span class="orbit-item" style="--angle:0deg"></span><span class="orbit-item" style="--angle:315deg"></span></body></html>'

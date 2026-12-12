@@ -22,7 +22,7 @@ try {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
         if (path.endsWith('/')) {
           if (theme === 'light') {
-            assert.equal(await page.locator('#root').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(250, 242, 242)');
+            assert.equal(await page.locator('#root').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(247, 249, 243)');
           }
           for (const tab of await page.locator('.g-nav button').all()) {
             await tab.click();
@@ -31,7 +31,7 @@ try {
         } else {
           await page.locator('#menuBtn').click();
           assert.equal(await page.locator('#navLinks').evaluate(el => getComputedStyle(el).backgroundColor),
-            theme === 'light' ? 'rgb(255, 250, 248)' : 'rgb(27, 22, 26)');
+            theme === 'light' ? 'rgb(252, 254, 249)' : 'rgb(24, 27, 22)');
           await page.keyboard.press('Escape');
           await page.locator('#searchButton').click();
           await page.locator('#siteSearchInput').fill('GameScam');
