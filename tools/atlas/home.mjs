@@ -1,5 +1,6 @@
+import {walkthrough, evidence} from './evidence.mjs';
 // Recompose the reviewed content and both simulations without duplicating their data.
-export function landing($) {
+export async function landing($) {
   const title = $('.home-intro h1').addClass('a-title');
   const [first, second] = $('.home-intro h2').text().split(/(?<=\.)\s+/, 2);
   if (!second) throw Error('Review the landing headline line breaks');
@@ -18,7 +19,7 @@ export function landing($) {
   const demoTitle = ticker.find('.ticker-head .eyebrow').text();
   ticker.find('.ticker-head').remove();
   demoHeader.append($('<h2 id="sample-title">').text(demoTitle), star);
-  sample.children().append(demoHeader, ticker);
+  sample.children().append(demoHeader, walkthrough($), ticker);
   const titleBlock = $('<div class="a-story"></div>').append(eyebrow, title, lead, ctas);
   const stage = $(`<section class="a-hero" aria-labelledby="hero-title">
     <div class="a-wrap">
@@ -61,7 +62,7 @@ export function landing($) {
   rest.each((i, el) => {
     const row = $(el);
     const kind = row.attr('data-card-kind');
-    const art = row.find('.lux-visual');
+    const art = row.find('.lux-visual').attr('class','a-feature-art');
     art.prepend($('<img class="a-object" width="640" height="640" alt="" loading="lazy">').attr('src', '/assets/atlas/'+kind+'.webp'));
     row.addClass('a-feature').removeClass('lux-product-card');
     const details = art.children('div');
@@ -73,12 +74,12 @@ export function landing($) {
       row.find('.product-copy').append(box.append(details));
     }
   });
-  const ai = products.find('#malguard-ai-preview').remove();
+  const ai = products.find('#malguard-ai-preview').removeAttr('data-guided-shell data-hero-rim').remove();
   const lineup = $('<div class="a-lineup">').append(rest);
   products.children('.cards').remove();
   products.addClass('a-wrap a-products').append(ai, lineup);
   method.addClass('a-method a-wrap');
   const intro = $('<div class="a-method-copy"></div>').append(method.children(':not(ol,.section-note)'));
   method.prepend(intro);
-  $('main').empty().append(stage, sample, products, method, research);
+  $('main').empty().append(stage, sample, products, await evidence($), method, research);
 }

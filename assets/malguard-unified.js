@@ -29,7 +29,7 @@
   const legacy={'#gta-guard':'/gta-guard.html','#malware-ai':'/ai/','#game-scam-guard':'/game-scam-guard.html','#download':'/download.html','#feedback':'/support.html'};
   const route=()=>{if(legacy[location.hash])location.replace(legacy[location.hash]);};window.addEventListener('hashchange',route);route();
  }
- if(body.classList.contains('mg-content-page')){
+ if(body.classList.contains('mg-content-page') && !body.classList.contains('atlas')){
   const hero=document.querySelector('main>section');
   const container=hero?.matches('.container')?hero:hero?.querySelector(':scope>.container');
   if(container&&hero.querySelector('h1')&&!hero.querySelector('form')&&!body.classList.contains('mg-app-page')){

@@ -1,0 +1,182 @@
+/* Frame the self-contained product controls without replacing their state machines. */
+.a-product-page {
+  --display:var(--sans);--body:var(--sans);--muted:var(--text);--line:var(--rule);
+  --signal:var(--accent);--signal-muted:var(--text);--signal-blue:var(--accent);
+  --mg-sans:var(--sans);--mg-serif:var(--serif);
+  min-height:100vh;
+}
+@layer product {
+  body.atlas.a-product-page {
+    color:var(--ink)!important;background:var(--paper)!important;font-family:var(--sans)!important;
+    padding:0!important;margin:0!important;
+  }
+  .a-product-page main {
+    width:var(--width)!important;max-width:var(--max)!important;margin:0 auto!important;
+    padding:clamp(48px,5.75vw,94px) 0 var(--section)!important;min-height:0!important;
+    color:var(--ink)!important;overflow-wrap:anywhere;
+  }
+  .a-product-page main :is(h1,h2,h3,h4,label,input,button,textarea,select,.button,.btn) {font-family:var(--sans)!important}
+  .a-product-page main h1 {
+    font-size:var(--title)!important;letter-spacing:-.061em!important;line-height:1.04!important;
+    font-weight:650!important;margin:16px 0 24px!important;color:var(--ink)!important;
+    text-wrap:balance;max-width:20ch;
+  }
+  .a-product-page main :is(.eyebrow,.secure-eyebrow,.platform-kicker,.gta6-eyebrow,.gta6-section-kicker) {
+    font:500 .76rem/1.5 var(--mono)!important;color:var(--accent)!important;
+    letter-spacing:.065em!important;text-transform:uppercase;
+  }
+  .a-product-page main > :is(.gta-hero,.mg-card-hero,.radar-hero,.ai-product-hero,.android-hero) {
+    padding:0!important;height:auto!important;min-height:0!important;width:100%!important;
+    background:none!important;border:none!important;box-shadow:none!important;
+  }
+  .a-product-page main :is(.a-app-spread,.radar-hero-layout,.ai-product-hero) {
+    width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+    display:grid!important;grid-template-columns:1.27fr minmax(0,1fr)!important;gap:4%!important;
+    align-items:center!important;min-height:0!important;background:none!important;
+  }
+  .a-product-page main .gta-static-copy {padding:0!important;width:auto!important;max-width:none!important;position:static!important}
+  .a-product-page .a-illustration img {position:static!important;max-width:100%!important;transform:none!important}
+  .a-product-page main > :is(.content-section,.product-platforms,.radar-layout,.radar-feed,.ai-platforms,.ai-product-note,.android-section) {
+    margin:var(--section) 0 0!important;padding:var(--block) 0 0!important;
+    width:100%!important;max-width:none!important;border-top:1px solid var(--rule)!important;
+    background:none!important;color:var(--ink)!important;
+  }
+  .a-product-page main :is(.platform-heading,.section-heading,.ai-section-title,.secure-story) {
+    text-align:start!important;margin-inline:0!important;align-items:start!important;max-width:780px!important;
+  }
+  .a-product-page main :is(.platform-heading,.section-heading,.ai-section-title,.secure-story,.android-section,.gta6-section-heading) h2 {
+    font:620 clamp(2rem,3.2vw,3.65rem)/1.1 var(--sans)!important;letter-spacing:-.05em!important;
+    color:var(--ink)!important;margin:12px 0 20px!important;
+  }
+  .a-product-page :is(.a-lead,.gta-static-copy,.section-heading,.ai-product-hero-copy,.ai-section-title,.platform-heading,
+    .ai-platform-copy,.platform-copy,.secure-story,.secure-panel,.radar-hero-copy,.radar-summary,.limits-panel,.availability-copy)
+    :is(p:not(.eyebrow,.secure-eyebrow,.platform-kicker),li) {
+    color:var(--text)!important;font-family:var(--sans)!important;line-height:1.65!important;
+  }
+  .a-product-page :is(.gta-static-description,.a-lead > p:not(.eyebrow,.scam-hero-download-note),.ai-product-hero-copy p:not(.eyebrow),.secure-story p:not(.secure-eyebrow)) {
+    font-size:var(--lead)!important;
+  }
+  .a-product-page main :is(.hero-actions,.scam-hero-actions,.radar-hero-actions) {
+    display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:12px!important;margin-block:24px!important;
+  }
+  .a-product-page main :is(.hero-actions,.scam-hero-actions,.radar-hero-actions) > a,
+  .a-product-page main :is(.ai-product-primary,.secure-submit,.platform-action,.ai-platform-action,a.btn,button.btn) {
+    background:var(--ink)!important;color:var(--paper)!important;text-decoration:none!important;
+    border-radius:100px!important;border:1px solid transparent!important;box-shadow:none!important;
+    min-height:46px!important;display:inline-flex!important;align-items:center!important;
+    justify-content:center!important;gap:8px!important;padding:12px 20px!important;
+    font:650 .94rem/1.4 var(--sans)!important;
+  }
+  .a-product-page main :is(.hero-actions,.scam-hero-actions,.radar-hero-actions) > a:not(:first-child) {
+    background:transparent!important;color:var(--ink)!important;border-color:var(--keyline)!important;
+  }
+  .a-product-page main :is(.hero-actions,.scam-hero-actions,.radar-hero-actions) > a:hover,
+  .a-product-page main :is(.ai-product-primary,.secure-submit,.platform-action,.ai-platform-action,a.btn,button.btn):hover {
+    color:var(--paper)!important;background:var(--accent)!important;
+  }
+  .a-product-page main :is(.platform-option,.ai-platform-card,.android-card,.limits-panel,.secure-panel,.radar-summary) {
+    padding:clamp(18px,2.4vw,36px)!important;
+    border:1px solid var(--rule)!important;border-radius:var(--radius)!important;
+    color:var(--ink)!important;background:var(--surface)!important;box-shadow:var(--shadow)!important;
+  }
+  .a-product-page main :is(.platform-grid,.ai-platform-grid) {gap:20px!important;margin-block-start:32px!important}
+  .a-product-page main :is(.platform-copy,.ai-platform-copy,.android-card,.limits-panel,.secure-panel,.availability-copy,.method-grid,.radar-summary)
+    :is(h2,h3,strong,label) {color:var(--ink)!important;letter-spacing:-.025em!important}
+  .a-product-page main :is(.platform-release-state,.ai-platform-status,.gta-vi-badge,.text-link,.secure-contact a,.android-card a:not(.btn),.ai-product-note a) {color:var(--accent)!important}
+  .a-product-page main :is(.gta-static-note,.platform-scope-note,.platform-release-note,.gamescam-security-notice,.platform-description,
+    .method-note,.legacy-release-link,.limits-panel,.availability-copy,.radar-feed,.radar-hero,.android-section,.android-card,.ai-product-note,.secure-contact,.signal-caption) {color:var(--text)!important}
+  .a-product-page main :is(.android-card,.limits-panel,.availability-copy,.android-section,.ai-product-note,.method-grid,.trust-principles) p {color:var(--text)!important}
+  .a-product-page main :is(.radar-hero,.radar-feed) > .container {width:100%!important;max-width:100%!important;margin:0!important}
+  .a-product-page .secure-layout {display:grid!important;grid-template-columns:.87fr 1.13fr!important;gap:var(--block)!important;align-items:start!important;max-width:1170px!important;margin:auto!important}
+  .a-product-page .secure-story {position:static!important;padding:16px 0!important}
+  .a-product-page main :is(.secure-form,.radar-controls,.android-version-form,.gta6-input-row)
+    :is(textarea,select,input:not([type=checkbox],[type=radio])) {
+    background:var(--paper)!important;color:var(--ink)!important;font-size:1rem!important;
+    box-shadow:none!important;border-radius:9px!important;border:1px solid var(--keyline)!important;
+  }
+  .a-product-page .secure-form :is(.secure-note,.optional,.report-message-meta,.secure-contact) {color:var(--text)!important}
+  .a-product-page main :is(.a-guide,.a-guide *,.a-guide h2,.a-guide a) {max-width:100%}
+  .a-product-page .a-guide, .a-product-page.theme-document main {max-width:960px!important}
+  @media(max-width:850px) {
+    .a-product-page main :is(.a-app-spread,.radar-hero-layout,.ai-product-hero,.secure-layout) {grid-template-columns:1fr!important;gap:26px!important}
+    .a-product-page .a-illustration img {width:min(55%,280px)!important}
+    .a-product-page main h1 {font-size:clamp(2.35rem,8.5vw,4.2rem)!important}
+    .a-product-page .secure-panel {min-width:0!important}
+  }
+}
+
+/* The scanner is an illustration of the desktop app. Keep its verdict colors separate. */
+.a-product-page .scanner-app {
+  color-scheme:dark;--ink:#f7f6f4;--text:#cccacf;--paper:#17161a;--surface:#222126;--rule:#424046;
+  --accent:#ff9daf;--focus:#ff9daf;--blue:var(--accent);background:var(--paper);color:var(--ink);
+  border-radius:18px;border:1px solid var(--rule);box-shadow:none;
+}
+.scanner-app :is(.analysis-trace,.result-panel,.app-header,.app-footer,.analysis-stages li,.evidence-details) {
+  color:var(--ink);background:var(--surface);border-color:var(--rule);
+}
+.scanner-app .sample-form :is(input,select) {background:var(--surface);color:var(--ink);font-size:.875rem;border-color:#86818b}
+.scanner-app .sample-form label,.scanner-app .analysis-stages li small,.scanner-app .analysis-stages li span,
+.scanner-app .app-brand small,.scanner-app .app-badge,.scanner-app .trace-caption {color:var(--text);font-size:.8125rem}
+.scanner-app .demo-warning {color:var(--ink);background:#31242a;font-size:.86rem}
+.scanner-app .sample-form .button {background:var(--ink);color:var(--paper);border:0;border-radius:10px;font-size:.875rem}
+.scanner-app .analysis-stages li.active {border-color:var(--accent);background:#331e25}
+.a-product-page .secure-panel button:disabled {opacity:.68}
+.a-orbit {text-align:center}
+.a-orbit figcaption {color:var(--text);font-size:.875rem}
+.a-product-page .platform-heading {margin-bottom:20px}
+.a-product-page :is(.platform-heading,.platform-copy,.ai-platform-copy,.gta-static-copy,.section-heading,.ai-section-title) :is(p,h2,h3) {font-family:var(--sans)}
+.a-product-page :is(.platform-heading,.platform-copy,.ai-platform-copy) :is(p,h3) {overflow-wrap:anywhere}
+.a-product-page .scanner-app .sample-form .button {padding-inline:20px;min-height:46px}
+.a-product-page .scanner-app .analysis-stages {margin:24px 0}
+.a-product-page .scanner-app .analysis-stages li {min-width:0}
+.a-product-page .scanner-app :is(.app-footer,.trace-caption,.app-badge,.analysis-stages strong,.sample-form label,.result-limit,.evidence-coverage) {font-size:.82rem;line-height:1.55}
+.a-product-page .scanner-app #analysis-log {font:500 .84rem/1.55 var(--mono);color:#e2dee2;overflow:auto;white-space:pre-wrap}
+.a-product-page .scanner-app :is(.analysis-trace,.result-panel) {min-height:325px}
+.a-product-page .scanner-app #result-detail {font-size:.94rem;color:var(--text)}
+.a-product-page .scanner-app .panel-heading {background:var(--rule);padding:10px 14px;border:0}
+.a-product-page .scanner-app #result-title {font:620 clamp(1.7rem,2.1vw,2.5rem)/1.1 var(--sans);letter-spacing:-.04em}
+.a-product-page main .gta-static-copy .gta-static-lead {font-weight:690;font-size:var(--lead);margin:18px 0}
+.a-product-page .gta-static-note {font-size:.88rem;margin-top:12px}
+.a-product-page.gta-static .content-section .method-grid article {background:var(--surface);border-color:var(--rule)}
+@layer product {
+  .a-product-page.gta6-center main .container {width:100%;margin:auto}
+  .a-product-page.gta6-center main :is(h1,h2,h3,h4,b,strong,.gta6-type-line,.gta6-center-symbol,summary,label) {
+    color:var(--ink)!important;font-family:var(--sans)!important;
+  }
+  .a-product-page.gta6-center main :is(p,li,dt,dd,.gta6-breadcrumb,.gta6-visual-foot,.gta6-center-caption,.gta6-case-label) {color:var(--text)!important}
+  .a-product-page.gta6-center main :is(.gta6-type-line:nth-child(2),a:not(.gta6-button)) {color:var(--accent)!important}
+  .a-product-page.gta6-center main :is(.gta6-release,.gta6-case,.gta6-review,.gta6-roadmap-grid article,.gta6-steps li,.gta6-release-facts div) {
+    color:var(--ink)!important;background:var(--surface)!important;border-color:var(--rule)!important;box-shadow:none!important;
+  }
+  .a-product-page.gta6-center main .gta6-ring {border-color:var(--accent)!important;background:var(--tint)!important;box-shadow:0 12px 64px var(--tint)!important}
+  .a-product-page.gta6-center main .gta6-button {color:var(--paper)!important;background:var(--ink)!important;border-radius:32px!important}
+  .a-product-page .secure-panel :is(#reportTitle,.signal-status,.secure-contact span,.report-message-meta span) {color:var(--text)!important}
+  .a-product-page .secure-story .secure-eyebrow {color:var(--accent)!important}
+}
+
+@layer product {
+  .a-product-page :is(.ai-platform-disabled,.platform-unavailable,.platform-detail,.paused-badge,.gta6-status,
+  .gta6-tool-tag,.android-tags span,.method-grid article>span,.android-steps li>span) {
+    color:var(--text)!important;background:var(--wash)!important;border-color:var(--rule)!important;opacity:1!important;
+  }
+  .a-product-page main :is(.trust-section,.legacy-release-link,.android-card,.radar-controls,.radar-facts,.radar-summary,
+  .gta6-release-facts,.gta6-tool-footer,.gta6-steps,.gta6-footer,.radar-provenance) :is(span,dt,dd,small,p,label),
+  .a-product-page :is(.gta6-footer > span,.android-notice,.android-tags > span,.android-section dt,.radar-status,#radarStatus,.radar-fetched) {
+    color:var(--text)!important;
+  }
+  .a-product-page main :is(.android-notice,.android-steps li,.android-card,.radar-provenance) {
+    background:var(--surface)!important;border-color:var(--rule)!important;
+  }
+  .a-product-page main :is(.android-notice,.android-section,.radar-provenance,.gta-static-copy,.legacy-release-link,.gta6-closing-disclosure) a:not(.button,.btn,.platform-action) {
+    color:var(--accent)!important;text-decoration:underline!important;text-underline-offset:3px;
+  }
+  .a-product-page main .gta-vi-badge {background:transparent!important;box-shadow:none!important}
+  .a-product-page main .android-hero {gap:36px}
+  .a-product-page main .android-mark {max-width:min(100%,250px);height:auto;justify-self:center;box-shadow:none!important}
+  .a-product-page main .android-hero + section {margin-top:var(--block)}
+  .a-product-page main .android-notice {border-inline-start:2px solid var(--accent)!important;background:var(--wash)!important}
+  .a-product-page main .android-hero :is(.android-tags,.actions) {display:flex;flex-wrap:wrap;gap:9px;margin-block:16px}
+  .a-product-page main .android-version-form :is(button,input) {min-height:44px}
+  .a-product-page main .android-version-form button {padding:10px 20px;background:var(--ink);color:var(--paper);border:0;border-radius:32px}
+  .a-product-page main .radar-controls :is(input,select) {width:100%;min-width:0;padding:10px 14px}
+}

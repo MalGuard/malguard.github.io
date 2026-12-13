@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 import { landing } from './home.mjs';
+import { interior } from './pages.mjs';
 
 const root = process.argv[2];
 if (!root || !readFileSync(join(root, 'index.html'), 'utf8').includes('data-shared-header')) {
@@ -19,6 +20,7 @@ function shell($, page) {
   bar.addClass('a-mast');
   bar.find('.brand,.mg-brand').addClass('a-brand');
   bar.find('.nav-actions,.home-actions').addClass('a-actions');
+  bar.find('.nav-actions').attr('data-theme-controls','');
   bar.find('#searchButton,[data-site-search]').html(icon('<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>'));
   bar.find('#menuBtn,.home-menu summary').html(icon('<path d="M3 9h18M3 15h18"/>'));
   bar.find('.primary-live a').each((i, a) => {
@@ -26,14 +28,20 @@ function shell($, page) {
   });
   // Keep the contextual link accessible in the menu without crowding the masthead.
   bar.find('.nav-download').addClass('a-context');
+  if (page.startsWith('game-scam-guard/learn/')) {
+    $('main').before(bar);
+    $('main').after($('main > footer'));
+  }
   const foot = $('body > footer').first();
   if (foot.length) {
     foot.addClass('a-footer');
     if (!foot.find('.mg-footer-grid').length) foot.wrapInner('<div class="mg-footer-grid"></div>');
-    foot.children('.mg-footer-grid').addClass('a-wrap');
+    const grid = foot.children('.mg-footer-grid').addClass('a-wrap');
+    if (!grid.find('.mg-footer-brand,.brand').length) grid.addClass('a-compact-footer');
     foot.find('.mg-footer-brand,.brand').addClass('a-brand');
     foot.find('.mg-footer-brand:not(:has(img))').prepend('<img alt="" src="/assets/unified-web/malguard.svg" width="36" height="36">');
-    foot.append('<div class="a-tail a-wrap"><a href="#navbar" aria-label="Back to top">↑</a></div>');
+    const top = $('html').attr('lang') === 'fa' ? 'بازگشت به بالا' : 'Back to top';
+    foot.append(`<div class="a-tail a-wrap"><a href="#navbar" aria-label="${top}">↑</a></div>`);
   }
 }
 
@@ -41,22 +49,31 @@ let count = 0;
 for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.html'))) {
   const file = join(root, page);
   const html = readFileSync(file, 'utf8');
+  // Standalone app roots keep their own navigation and authentication controls.
+  if (page === 'ai/index.html' || page === 'game-scam-guard/index.html') {
+    writeFileSync(file,html.replace('</head>',css('foundation')+css('apps')+'</head>'));
+    continue;
+  }
   if (!html.includes('data-shared-header=')) continue;
   const $ = load(html);
   if ($('body').hasClass('atlas')) throw Error('Duplicate render: '+page);
   $('body').addClass('atlas');
   shell($, page);
   const home = page === 'index.html';
+  if (!home) interior($, page);
   $('link[rel=stylesheet]').each((i, node) => {
     const file = $(node).attr('href').split('?')[0].split('/').pop();
     if (['shared-header.css','home-phosphor-header.css'].includes(file) ||
         (home && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','sitewide.css'].includes(file))) $(node).remove();
   });
   if (home) {
-    landing($);
+    await landing($);
     $('head').find('title').after('<link rel="preload" as="image" href="/assets/atlas/horizon.webp">');
   }
-  $('head').append(css('system'),css(home?'home':'pages'),'<script defer src="/assets/atlas/interface.js"></script>');
+  $('head').append(css('foundation'),css('system'),css(home?'home':'pages'));
+  if (home) $('head').append(css('evidence'),'<script defer src="/assets/atlas/walkthrough.js"></script>');
+  if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
+  $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
   writeFileSync(file,$.html());
   count++;
 }

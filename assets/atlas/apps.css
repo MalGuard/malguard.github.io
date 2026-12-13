@@ -1,0 +1,65 @@
+/* Isolated app entry points. Bind their native themes, keep local toolbars, states and result colors. */
+@layer app-theme {
+  html:root {
+    --site-canvas:var(--paper)!important;
+    --site-surface:var(--surface)!important;
+    --site-panel:var(--wash)!important;
+    --site-text:var(--ink)!important;
+    --site-muted:var(--text)!important;
+    --site-accent:var(--accent)!important;
+    --site-selection:var(--tint)!important;
+    --site-action:var(--ink)!important;
+    --site-action-hover:var(--accent)!important;
+    --site-action-ink:var(--paper)!important;
+    --site-border:var(--rule)!important;
+    --site-glow:var(--tint)!important;
+    --site-font:var(--sans)!important;
+    --site-shadow:var(--shadow)!important;
+    --site-scroll-thumb:var(--keyline)!important;
+  }
+  body :focus-visible {outline:3px solid var(--focus)!important;outline-offset:3px!important}
+  body :is(.g-app,.site-header,#navigation,.composer-area,.entry-content,.intro) {
+    font-family:var(--site-font)!important;
+  }
+  .mg-pro .intro h1,.g-app .g-intro h1,.entry-content h1 {
+    font-family:var(--serif)!important;letter-spacing:-.043em!important;font-weight:500!important;
+    font-size:clamp(2rem,3.8vw,3.65rem)!important;line-height:1.1!important;
+    text-wrap:balance;
+  }
+  .mg-pro .intro #experience-kicker {
+    font:500 .76rem/1.6 var(--mono)!important;color:var(--site-accent)!important;letter-spacing:.08em!important;
+  }
+  .mg-pro #navigation {background:var(--site-surface)!important}
+  .mg-pro #composer .composer-shell,.g-app .g-scan-card {
+    border:1px solid var(--site-border)!important;
+    border-radius:20px!important;
+    box-shadow:0 12px 38px #2314150c!important;
+  }
+  .mg-pro #composer .composer-shell:focus-within,.g-app .g-url-field:focus-within {border-color:var(--focus)!important}
+  .mg-pro :is(#experience-tabs,.navigation-shortcuts) button[aria-pressed=true],
+  .g-app :is(.scan-tabs,.g-nav) button.selected {
+    background:var(--site-selection)!important;color:var(--site-accent)!important;
+  }
+  .g-app .g-nav {background:transparent!important;border-width:0 0 1px!important;border-radius:0!important;box-shadow:none!important;padding-block:10px!important}
+  .g-app .g-scan-card {padding:clamp(20px,4vw,54px)!important;margin-block:clamp(24px,6vh,80px) 24px!important}
+  .g-app .g-intro {display:block!important;margin-bottom:28px!important}
+  .g-app .g-intro h1 {margin-bottom:14px!important}
+  .g-app .g-intro p {font-size:.98rem!important;color:var(--site-muted)!important;text-align:start!important}
+  .g-app .g-url-field {background:var(--site-canvas)!important;border-color:var(--keyline)!important}
+  .g-app .primary-button {border-radius:12px!important;font-weight:650!important}
+  .g-app .scan-tabs {margin-bottom:22px!important}
+  @media(max-width:600px) {
+    .g-app .g-scan-card {margin-block-start:18px!important;padding:16px!important}
+    .g-app .g-intro {margin-bottom:16px!important}
+    .g-app .g-intro p {font-size:.86rem!important}
+    .g-app .scan-tabs {margin-bottom:12px!important}
+    .mg-pro .intro h1 {font-size:clamp(1.7rem,7vw,2rem)!important}
+  }
+  html[dir=rtl] :is(.mg-pro .intro h1,.g-app .g-intro h1,.entry-content h1) {line-height:1.45!important;letter-spacing:normal!important}
+  @media (prefers-reduced-motion:reduce) {
+    html,body *,body *::before,body *::after {
+      scroll-behavior:auto!important;animation-duration:.01ms!important;
+      animation-iteration-count:1!important;transition:none!important;
+    }
+  }
+}

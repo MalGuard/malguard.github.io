@@ -53,7 +53,8 @@
   .a-section-head h2 {font-size:1.66rem}
 }
 @media (max-width:360px) {
-  .a-story .ctas {gap:12px}
+  .a-story .ctas {gap:12px;font-size:.81rem}
+  .a-story .ctas .btn {font-size:inherit}
   .a-story .ctas .main {padding-inline:13px;gap:7px}
 }
 .a-landscape {
@@ -258,13 +259,14 @@ html:has(.a-theater[open]) {overflow:hidden}
 .a-lineup {margin-top:var(--block)}
 .atlas .a-feature {
   border-top:1px solid var(--rule);display:grid;grid-template-columns:25% 1fr 22%;
-  gap:4%;align-items:center;padding:clamp(32px,4vw,68px) 0;
+  gap:10px 4%;align-items:center;padding:clamp(32px,4vw,68px) 0;
 }
 .atlas .a-feature:last-child {border-bottom:1px solid var(--rule)}
-.atlas .a-feature .lux-visual {height:auto;aspect-ratio:1.4;background:none;box-shadow:none;border-radius:0}
+.atlas .a-feature .a-feature-art {display:grid;place-items:center;aspect-ratio:1.4}
+.a-feature-art .a-object {display:block;width:100%;height:100%;object-fit:contain;min-height:0}
 .a-feature .product-copy {display:contents}
 .a-feature .product-copy > :is(h3,.product-status,p,.product-note) {grid-column:2}
-.a-feature .lux-visual {grid-row:1/6}
+.a-feature .a-feature-art {grid-row:1/6}
 .a-feature .product-status {grid-row:1;font:500 .74rem/1.5 var(--mono);color:var(--accent);letter-spacing:.065em}
 .a-feature .product-copy h3 {grid-row:2;font:630 clamp(1.8rem,3vw,3rem)/1.12 var(--sans);color:var(--ink);letter-spacing:-.05em}
 .a-feature .product-copy p {grid-row:3;color:var(--text);font:500 1.04rem/1.6 var(--sans);max-width:52ch}
@@ -298,7 +300,7 @@ html:has(.a-theater[open]) {overflow:hidden}
 .a-research .btn {display:flex;align-items:center;gap:8px;justify-self:start;font-weight:650}
 @media (max-width:900px) {
   .atlas .a-feature {grid-template-columns:24% 1fr;gap:12px 28px}
-  .a-feature .lux-visual {grid-row:1/7}
+  .a-feature .a-feature-art {grid-row:1/7}
   .a-feature .product-more,.a-feature .a-spec {grid-column:2;grid-row:auto}
   .a-method {grid-template-columns:1fr}
   .a-method h2 {max-width:none}
@@ -309,7 +311,7 @@ html:has(.a-theater[open]) {overflow:hidden}
   .atlas.home-reference #malguard-ai-preview[data-phone-showcase] .product-copy {width:100%;max-width:none}
   .atlas #malguard-ai-preview::before {inset:48% 0 0}
   .atlas .a-feature {grid-template-columns:minmax(0,1fr);gap:10px}
-  .atlas .a-feature .lux-visual {grid-row:1;width:100%;height:194px;aspect-ratio:auto}
+  .atlas .a-feature .a-feature-art {grid-row:1;width:100%;height:194px;aspect-ratio:auto}
   .atlas .a-feature .product-copy {display:flex;flex-direction:column;align-items:flex-start;gap:12px}
   .a-research {grid-template-columns:1fr}
   .a-poster {grid-row:auto}
