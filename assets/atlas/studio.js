@@ -20,6 +20,7 @@
   panel.querySelector('[data-scan]').addEventListener('click',clearLens);
 
   const language = chat.querySelector('.a-language');
+  const back = chat.querySelector('.a-back');
   const thread = chat.querySelector('.a-thread');
   const prompts = Array.from(chat.querySelectorAll('.a-follow-ups button'));
   const questions = {
@@ -89,6 +90,7 @@
   let topic = 'Link';
   let turn = 0;
   let mode = topic;
+  let attachment = '';
   function show(index) {
     turn = index;
     const q = questions[topic];
@@ -98,6 +100,11 @@
     chat.setAttribute('aria-label', fa ? 'نمونه گفت‌وگو' : 'Sample conversation');
     language.textContent = fa ? 'English' : 'فارسی';
     language.lang = fa ? 'en' : 'fa';
+    back.setAttribute('aria-label',fa ? 'بازگشت به بررسی' : 'Return to scanner');
+    const subject = thread.querySelector('bdi');
+    const localized = fa && ({Agent:'درخواست خواندن فایل خارج از محدوده','AI Action':'نوشتن پیش‌نویس بدون ارسال'})[mode];
+    subject.dir = localized ? 'rtl' : 'ltr';
+    subject.textContent = localized || attachment;
     const levels = captions[mode][fa ? 1 : 0];
     const reading = thread.querySelector('.a-reading');
     reading.replaceChildren(...checks.map((check,i) => {
@@ -134,7 +141,7 @@
     if (mode === 'File' && !detail.output.checks[2]?.ok) topic = 'NoHash';
     const visual = Array.from(panel.querySelectorAll('[data-object]')).find(el=>el.dataset.object===mode);
     thread.querySelector('img').src = visual.getAttribute('src');
-    thread.querySelector('bdi').textContent = detail.sample;
+    attachment = detail.sample;
     show(0);
   }
   function reset() {
@@ -152,11 +159,25 @@
   panel.addEventListener('malguard:report',e => explain(e.detail));
   panel.addEventListener('malguard:reset',reset);
   const overlay = document.querySelector('.a-theater');
+  const behavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  function follow(e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return false;
+    e.preventDefault();
+    const hash = e.currentTarget.hash;
+    if (location.hash !== hash && /^https?:$/.test(location.protocol)) history.pushState(history.state,'',hash);
+    return true;
+  }
+  back.addEventListener('click',e=>{
+    if (!follow(e)) return;
+    if (panel.querySelector('[data-demo-home]').hidden) panel.querySelector('[data-demo-view="scan"]').click();
+    panel.querySelector('[data-mode][aria-pressed=true]').focus({preventScroll:true});
+    panel.scrollIntoView({block:'center',behavior:behavior()});
+  });
   panel.querySelector('.a-explain').addEventListener('click',e=>{
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!follow(e)) return;
     const focusChat = () => requestAnimationFrame(()=>{
       chat.focus({preventScroll:true});
-      (matchMedia('(max-width:740px)').matches ? chat : scene).scrollIntoView({block:'center'});
+      (matchMedia('(max-width:740px)').matches ? chat : scene).scrollIntoView({block:'center',behavior:behavior()});
     });
     if (overlay.open) {
       overlay.addEventListener('close',focusChat,{once:true});

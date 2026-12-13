@@ -6,7 +6,7 @@ const mark = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const objects = [
   ['Link', 'link', 'Where does it lead?', 'Read the address without opening the page.', 'Check link', '/workspace/#links', 'Use your own link'],
   ['File', 'file', 'What’s in the file?', 'Read a sample note and find its SHA‑256 fingerprint.', 'Inspect file', '/workspace/#files', 'Workspace'],
-  ['AI Action', 'pen', 'Draft or send?', 'Check whether the sample policy allows this draft.', 'Check draft', '/ai/', 'Open AI app'],
+  ['AI Action', 'pen', 'Draft or send?', 'Check whether the sample policy allows this draft.', 'Check draft', '/ai/', 'Open web app'],
   ['Agent', 'key', 'Who gave it access?', 'Check a file request against the limits of the preview.', 'Check access', '/workspace/#agent-guard', 'Agent Guard']
 ];
 
@@ -91,7 +91,10 @@ export function assistant($, ai) {
         <div class="a-glass" role="region" aria-label="Sample conversation" tabindex="-1">
           <div class="a-camera" aria-hidden="true"></div>
           <div class="a-chat-bar">
-            <span>MalGuard AI</span>
+            <a href="#product-demo" class="a-back" aria-label="Return to scanner">
+              ${mark('<path d="M15 5l-7 7 7 7"/>')}
+            </a>
+            <span dir="ltr">MalGuard AI</span>
             <button type="button" class="a-language" lang="fa">فارسی</button>
           </div>
           <div class="a-thread" aria-live="polite" aria-atomic="true">

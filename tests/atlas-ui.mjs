@@ -208,6 +208,9 @@ async function followUp(page) {
   await chat.locator('.a-language').click();
   assert.equal(await chat.getAttribute('dir'),'ltr');
   assert.equal(await chat.locator('.a-question').textContent(),next);
+  await chat.locator('.a-back').click();
+  await page.waitForURL('**/#product-demo');
+  await panel.locator('[data-mode=Link]:focus').waitFor();
   await checkLink('https');
   assert.equal(await panel.locator('[data-report-count]').innerText(),'6');
 

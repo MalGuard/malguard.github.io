@@ -126,7 +126,7 @@
   .a-comparison {width:87vw;margin-inline-start:50%;translate:-50%}
 }
 @media (prefers-reduced-motion:no-preference) {
-  /* Keep scripted viewport changes in the walkthrough and keyboard navigation instant. */
+  /* Only animate direct jumps from the opening comparison. */
   html:not(.motion-paused):has(.a-hero a[href^="#"]:is(:active,:focus), .a-return:is(:active,:focus)) {
     scroll-behavior:smooth;
   }
