@@ -14,11 +14,19 @@ From another terminal, with Playwright's Chromium or local Chromium available, r
 
 ## Structure
 
-- `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Manrope, Source Serif 4 and Vazirmatn are served locally. The burgundy accent comes from the existing flat mark.
+- `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Manrope, Source Serif 4 and Vazirmatn are served locally. A green accent identifies links and local comparisons. The scanner uses the existing mark’s burgundy within the sunset illustration.
 - `render.mjs` composes the shared shell in the public build. `home.mjs` and `pages.mjs` reuse the original content, forms, routes, IDs and scanner handlers. The two app entries keep their native controls and use `apps.css`.
-- The opening spread places a working simulation against an illustrated landscape. Apple's product focus informed its scale. Anthropic and Claude inspired the editorial rhythm. OpenAI and ChatGPT informed the separation between navigation and task controls. The artwork and component compositions are specific to MalGuard.
+- The home page opens with an interactive illustration of the sample file’s fingerprint. The demo link moves to the existing scanner on its illustrated landscape. The scanner moves into its dialog on expand, keeping the same controls and session.
 - `evidence.mjs` uses the existing link review and workspace fingerprint modules. Each pass count applies only to its fixed sample. The SHA-256 comparison removes the final newline from the built-in sample. Neither view reports field performance.
 - Playback begins on request. The gallery uses eight seconds per image, pauses outside the viewport or in a hidden tab and stops at the last image. Selecting a view or opening its enlarged screenshot stops playback. Arrow keys move between views. Escape closes either dialog.
+
+## File fingerprints
+
+`imprint.mjs` pairs two renders with the first eight characters of their SHA-256 digests. The build looks up the corresponding images and stops if one is missing. Both rendered images are static assets. A visitor can tap, press Space, or drag horizontally across the image. No fingerprint sensor, uploaded file, account or external service is involved.
+
+`imprint.js` synchronizes the opening comparison and the byte chart. The final line feed is the only change between the inputs. A range input selects the same byte position in either SHA-256 output. The chart and the hexadecimal string show the actual digest. The ridge patterns are an artistic interpretation seeded by that digest. The illustration conveys no security verdict.
+
+If the workspace sample changes, regenerate both WebP files from the updated sample before rebuilding. The optional art source in the handoff archive runs offline and is independent of the web build.
 
 ## Refreshing the six walkthrough images
 

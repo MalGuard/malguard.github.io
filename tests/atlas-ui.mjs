@@ -58,6 +58,81 @@ async function navigation(page) {
   await items.first().waitFor({state:'hidden'});
 }
 
+async function fingerprint(page) {
+  const shape = page.locator('.a-impression');
+  const controls = page.locator('.a-switch button');
+  const radio = page.locator('.a-versions input');
+  const digest = page.locator('.a-digests code:visible');
+  const picker = page.locator('#digest-byte');
+  const samples = [workspace.SAMPLE,workspace.SAMPLE.slice(0,-1)];
+  const hashes = samples.map(text => createHash('sha256').update(text).digest('hex'));
+  async function check(i) {
+    const hash = hashes[i];
+    assert.equal(await shape.getAttribute('aria-pressed'),String(Boolean(i)));
+    assert.equal(await controls.nth(i).getAttribute('aria-pressed'),'true');
+    assert(await radio.nth(i).isChecked());
+    assert.equal(await digest.innerText(),hash);
+    assert.equal(await page.locator('.a-readout code').innerText(),hash.slice(0,7)+'…'+hash.slice(-6));
+    assert.equal(await page.locator('.a-file-size').innerText(),Buffer.byteLength(samples[i])+' bytes');
+    assert.equal(await shape.locator('img').nth(i).getAttribute('src'),'/assets/atlas/imprint-'+hash.slice(0,8)+'.webp');
+    // With reduced motion, there should be no intermediate state.
+    assert.equal(await page.locator('.a-sculpture').evaluate(el=>el.style.getPropertyValue('--split')),i?'100%':'0%');
+  }
+  await check(0);
+  await shape.click();
+  await check(1);
+  await shape.press('Space');
+  await check(0);
+  await shape.evaluate(el => el.scrollIntoView({block:'center'}));
+  const rect = await shape.boundingBox();
+  const point = x => page.mouse.move(rect.x+rect.width*x, rect.y+rect.height*.5);
+  await point(.29);
+  await page.mouse.down();
+  await point(.5);
+  await page.waitForSelector('.a-sculpture.is-split');
+  await point(.73);
+  await page.mouse.up();
+  await check(1);
+  await page.locator('.a-readout').click();
+  await page.waitForURL('**/#fingerprint-details');
+  for (const [i,hex] of hashes.entries()) {
+    await page.locator('.a-versions label').nth(i).click();
+    await check(i);
+    const bytes = Array.from(Buffer.from(hex, 'hex'));
+    const bars = await page.locator('.a-digests svg:visible rect').evaluateAll(nodes =>
+      nodes.map(rect=>Math.round(Number(rect.getAttribute('height'))*255/90)));
+    assert.deepEqual(bars,bytes);
+    // Inspect all byte labels, including leading zeroes, in the actual page.
+    const values = await picker.evaluate(el => Array.from({length:32},(_,n) => {
+      el.value = n+1;
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+      return Array.from(document.querySelectorAll('.a-byte b'),item => item.textContent);
+    }));
+    assert.deepEqual(values,bytes.map((b,n) => [
+      String(n+1).padStart(2,'0'), b.toString(16).toUpperCase().padStart(2,'0'), String(b)
+    ]));
+    await picker.press('Home');
+    await picker.press('ArrowRight');
+    assert.equal(await picker.inputValue(),'2');
+    assert.equal(await digest.locator('mark').innerText(),hex.slice(2,4));
+    const box = await picker.boundingBox();
+    await picker.click({position:{x:box.width*20.5/32,y:30}});
+    assert.equal(await picker.inputValue(),'21');
+    assert.equal(await digest.innerText(),hex);
+  }
+  await page.locator('.a-return').click();
+  await page.waitForURL('**/#sample-art');
+  await check(1);
+  await controls.first().click();
+  await check(0);
+  await page.locator('.a-try').click();
+  await page.waitForURL('**/#product-demo');
+  await page.waitForFunction(()=> {
+    const box = document.querySelector('#product-demo [data-scan]').getBoundingClientRect();
+    return box.top>0 && box.bottom<innerHeight;
+  });
+}
+
 async function demo(page) {
   const modes = ['Link','File','AI Action','Agent'];
   const choices = page.locator('.a-bars button');
@@ -236,10 +311,11 @@ async function verify() {
   for (const width of [1440,820,390,320]) {
     const page = await open('/',width,width===820||width===320);
     await navigation(page);
+    await fingerprint(page);
     await demo(page);
     await gallery(page);
     await page.close();
-    console.log('Demo, gallery, charts and shell passed at',width);
+    console.log('Fingerprint, demo, gallery, charts and shell passed at',width);
   }
   for (const path of ['/docs.html','/game-scam-guard/learn/fa.html']) {
     const page = await open(path,390);

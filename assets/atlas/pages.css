@@ -205,6 +205,7 @@
 .contact-methods li {padding:22px 0;border-top:1px solid var(--rule)}
 .contact-methods .contact-link {display:flex;align-items:center;gap:14px;font-size:1.16rem;font-weight:650}
 .contact-link img {width:30px;height:30px;object-fit:contain}
+:root:not([data-theme=dark]) .contact-link img[src$="/instagram.svg"] {filter:brightness(.13)}
 .contact-arrow {margin-inline-start:auto;flex-shrink:0}
 .contact-detail {padding-inline-start:44px;margin-top:8px;font-size:.93rem}
 .contact-help-links {display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}

@@ -37,9 +37,35 @@
     frame = requestAnimationFrame(tick);
   }
 
+  // The range's thumb is one bar wide. Keep one position when switching hashes.
+  const range = document.querySelector('#digest-byte');
+  const charts = [...document.querySelectorAll('.a-digests > div')];
+  const fields = document.querySelectorAll('.a-byte b');
+  const hashes = charts.map(chart => chart.querySelector('code').textContent);
+  function inspect() {
+    const index = range.valueAsNumber - 1;
+    const offset = index * 2;
+    const chart = charts[selected];
+    const hex = hashes[selected];
+    const pair = hex.slice(offset, offset + 2);
+    const decimal = String(parseInt(pair, 16));
+    chart.querySelector('.is-picked')?.classList.remove('is-picked');
+    chart.querySelector('svg').children[index].classList.add('is-picked');
+    const mark = document.createElement('mark');
+    mark.textContent = pair;
+    chart.querySelector('code').replaceChildren(hex.slice(0, offset), mark, hex.slice(offset + 2));
+    fields[0].textContent = range.value.padStart(2, '0');
+    fields[1].textContent = pair.toUpperCase();
+    fields[2].textContent = decimal;
+    range.setAttribute('aria-valuetext', 'Byte ' + range.value + ' of 32, hex ' + pair + ', decimal ' + decimal);
+  }
+  range.addEventListener('input', inspect);
+  range.hidden = document.querySelector('.a-byte').hidden = document.querySelector('#probe-help').hidden = false;
+
   function select(index, announce = true) {
     selected = index;
     radios[index].checked = true;
+    inspect();
     const {summary, bytes} = options[index].dataset;
     picture.setAttribute('aria-pressed', String(index === 1));
     options.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -89,5 +115,7 @@
     gesture = null;
     sweep(selected);
   });
-  window.addEventListener('pageshow', () => select(Number(radios[1].checked), false));
+  const restore = () => select(Number(radios[1].checked), false);
+  restore();
+  window.addEventListener('pageshow', restore);
 })();

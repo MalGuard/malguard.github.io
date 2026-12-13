@@ -68,6 +68,8 @@
   panel.querySelector('.a-prev').addEventListener('click',() => show(index-1,true));
   play.addEventListener('click',() => {
     if (complete) show(0);
+    // When only the transport is on screen, bring the slide back into view.
+    if (!running && !visible) slideDeck.scrollIntoView({block:'center', behavior:'instant'});
     toggle(!running);
   });
   panel.addEventListener('keydown', e => {

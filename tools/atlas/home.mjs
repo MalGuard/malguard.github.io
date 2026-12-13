@@ -92,8 +92,8 @@ export async function landing($) {
   products.addClass('a-wrap a-products').append(ai, lineup);
   method.addClass('a-method a-wrap');
   const intro = $('<div class="a-method-copy"></div>').append(method.children(':not(ol,.section-note)'));
-  intro.append(fingerprintChart($,pair));
   method.prepend(intro);
+  method.find('ol').first().after(fingerprintChart($,pair));
   $('main').empty().append(stage, sample, products, await evidence($), method, research);
   return pair[0].art;
 }

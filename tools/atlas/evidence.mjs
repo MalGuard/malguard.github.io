@@ -134,15 +134,31 @@ export async function samples() {
 }
 
 export function fingerprintChart($,pair) {
-  const chart = $(`<fieldset class="a-digest" id="fingerprint-details">
-    <legend>One line break changes the fingerprint.</legend>
-    <p>Compare the workspace sample with a copy missing its final line break. Each bar shows one SHA-256 byte, from 0 to 255.</p>
-    <div class="a-versions">
-      <label><input type="radio" name="digest" value="original" checked>Original</label>
-      <label><input type="radio" name="digest" value="shorter">Without line break</label>
+  const chart = $(`<section class="a-digest" id="fingerprint-details" aria-labelledby="digest-title">
+    <div>
+      <h3 id="digest-title">One line break changes the fingerprint.</h3>
+      <p>Compare the workspace sample with a copy missing its final line break. Each bar shows one SHA-256 byte, from 0 to 255.</p>
+      <fieldset class="a-versions">
+        <legend class="a-sr">Sample file</legend>
+        <label><input type="radio" name="digest" value="original" checked>Original</label>
+        <label><input type="radio" name="digest" value="shorter">Without line break</label>
+      </fieldset>
+      <samp><span></span><b><span class="a-sr">Line feed </span>LF</b></samp>
+      <a class="a-return" href="#sample-art">View fingerprint <span aria-hidden="true">↑</span></a>
     </div>
-    <div class="a-digests" aria-live="polite" aria-atomic="true"></div>
-  </fieldset>`);
+    <div class="a-inspector">
+      <div class="a-byte" hidden>
+        <label for="digest-byte">Byte <b></b> / 32</label>
+        <span>Hex <b></b></span><span>Decimal <b></b></span>
+      </div>
+      <div class="a-plot">
+        <div class="a-digests"></div>
+        <input hidden id="digest-byte" type="range" min="1" max="32" value="1" aria-describedby="probe-help">
+      </div>
+      <small id="probe-help" hidden>Drag across the bars or use the arrow keys to inspect a byte.</small>
+    </div>
+  </section>`);
+  chart.find('samp > span').text(SAMPLE.slice(0,-1));
   for (const {hex} of pair) {
     const group = $('<div><svg aria-hidden="true" viewBox="0 0 382 90" preserveAspectRatio="none"></svg><code></code></div>');
     group.find('code').text(hex);

@@ -147,10 +147,22 @@ html:has(.a-zoom[open]) {overflow:hidden}
 }
 /* Both fingerprints come from the same implementation as Workspace. */
 .a-method-copy {min-width:0}
-.a-digest {border:0;margin:var(--block) 0 0;padding:0;min-width:0}
-.a-digest legend {font-size:clamp(1.28rem,1.8vw,1.68rem);font-weight:640;letter-spacing:-.032em;line-height:1.28;padding:0}
-.a-digest p {font-size:.96rem;color:var(--text);margin:10px 0}
-.a-versions {display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:26px;border:1px solid var(--rule)}
+.a-digest {
+  grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  gap:var(--block);margin-top:24px;padding-top:var(--block);border-top:1px solid var(--rule);
+}
+.a-digest > * {min-width:0}
+.a-digest h3 {font-size:clamp(1.7rem,2.7vw,2.75rem);font-weight:640;line-height:1.13}
+.a-digest p {font-size:1rem;color:var(--text);margin:18px 0;max-width:48ch}
+.a-digest samp {display:block;font:500 .84rem/1.65 var(--mono);color:var(--text);margin:20px 0 8px;min-height:2em}
+.a-digest samp b {color:var(--accent);background:var(--tint);padding:3px 6px;border-radius:4px;margin-inline-start:5px}
+.a-digest:has(input[value=shorter]:checked) samp b {visibility:hidden}
+.a-return {display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:.95rem;font-weight:650}
+.a-return span {font-size:1.1rem}
+.a-versions {
+  display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin:0;
+  min-width:0;max-width:100%;border-radius:26px;border:1px solid var(--rule);
+}
 .a-versions label {font-size:.875rem;display:inline-flex;align-items:center;font-weight:650;cursor:pointer;min-height:38px;border-radius:24px;padding:6px 16px}
 .a-versions input {margin-inline:0 6px;accent-color:var(--accent)}
 @supports selector(label:has(input:checked)) {
@@ -160,8 +172,42 @@ html:has(.a-zoom[open]) {overflow:hidden}
   .a-digest:has(input[value=original]:checked) .a-digests > :last-child,
   .a-digest:has(input[value=shorter]:checked) .a-digests > :first-child {display:none}
 }
-.a-digests svg:not([width]) {display:block;width:100%;height:92px;fill:var(--accent);border-bottom:1px solid var(--keyline);margin-block:24px 12px}
-.a-digests code {color:var(--text);font:500 .85rem/1.6 var(--mono);display:block;overflow-wrap:anywhere;user-select:all;max-width:42ch}
+.a-byte {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:22px;font:500 clamp(.74rem,1.18vw,1.02rem)/1.6 var(--mono);color:var(--text);
+}
+.a-byte b {font-weight:700;color:var(--ink)}
+.a-plot {position:relative;--plot:clamp(112px,11vw,168px)}
+.a-digests svg:not([width]) {display:block;width:100%;height:var(--plot);fill:var(--accent)}
+.a-digests rect.is-picked {fill:var(--sunset)}
+.a-digests code {
+  color:var(--text);font:500 clamp(.8rem,1.14vw,1rem)/1.7 var(--mono);display:block;
+  overflow-wrap:anywhere;user-select:all;max-width:32ch;margin-top:22px;
+}
+.a-digests mark {color:var(--sunset);background:var(--blush);border-radius:2px;box-shadow:0 0 0 2px var(--blush)}
+.a-inspector small {display:block;font-size:.82rem;color:var(--quiet);margin-top:12px}
+#digest-byte {
+  position:absolute;inset:0 auto auto 0;width:100%;height:calc(var(--plot) + 10px);
+  appearance:none;margin:0;cursor:ew-resize;touch-action:pan-y;
+  background:transparent;border:none;border-bottom:1px solid var(--keyline);
+}
+#digest-byte::-webkit-slider-thumb {
+  appearance:none;width:3.125%;height:4px;border-radius:2px;background:var(--sunset);
+  transform:translateY(calc(var(--plot) / 2 + 5px));
+}
+#digest-byte::-moz-range-thumb {
+  width:3.125%;height:4px;border:none;border-radius:2px;background:var(--sunset);
+  transform:translateY(calc(var(--plot) / 2 + 5px));
+}
+@media (max-width:900px) {
+  .a-digest {grid-template-columns:minmax(0,1fr);gap:22px}
+  .a-byte {font-size:clamp(.72rem,3.2vw,.98rem)}
+}
+@media (forced-colors:active) {
+  .a-digests svg:not([width]) {fill:CanvasText}
+  .a-digests rect.is-picked {fill:Highlight}
+  #digest-byte {border-bottom:2px solid ButtonText}
+}
 @media (prefers-reduced-motion:no-preference) {
   .a-digests svg rect {transform-origin:bottom;animation:draw-bar 360ms var(--ease)}
   @keyframes draw-bar {from {transform:scaleY(.4)}}
