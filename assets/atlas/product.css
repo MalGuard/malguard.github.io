@@ -180,3 +180,6 @@
   .a-product-page main .android-version-form button {padding:10px 20px;background:var(--ink);color:var(--paper);border:0;border-radius:32px}
   .a-product-page main .radar-controls :is(input,select) {width:100%;min-width:0;padding:10px 14px}
 }
+.a-product-page main .radar-ai-illustration small {
+  color:var(--quiet);font:500 .75rem/1.5 var(--mono);letter-spacing:.025em;white-space:normal;
+}

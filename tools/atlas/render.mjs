@@ -70,7 +70,7 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
     await landing($);
     $('head').find('title').after('<link rel="preload" as="image" href="/assets/atlas/horizon.webp">');
   }
-  $('head').append(css('foundation'),css('system'),css(home?'home':'pages'));
+  $('head').append(css('foundation'),css('system'),css(home?'home':$('body').hasClass('a-motion')?'motion':'pages'));
   if (home) $('head').append(css('evidence'),'<script defer src="/assets/atlas/walkthrough.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');

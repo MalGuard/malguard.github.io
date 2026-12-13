@@ -7,7 +7,7 @@ const images = {
   'gta-guard':'mods','sandbox-help':'agent','404':'lens'
 };
 const localProducts = ['gta-guard','gta6-security','report','ai-product','threat-radar',
-  'gamescam-guard-android','game-scam-guard','research/security-motion'];
+  'gamescam-guard-android','game-scam-guard'];
 const common = [
   'site-pages.css','experience.css','malguard-unified.css','shared-pages.css',
   'product-identities.css','deep-space-global.css','calm.css','mg-theme.css','profile-pages.css',
@@ -87,6 +87,22 @@ export function interior($, page) {
   }
   if (guide || ['game-scam-guard','start','contribute','scan-mods','scan-url','malware-ai-windows',
       'release/sandbox-help-historical'].includes(name)) $('head style').remove();
+  if (name==='research/security-motion') {
+    // The animation and step keyboard controls belong to the original page.
+    // Keep its Persian copy right-to-left even when the global UI is English.
+    $('head style,.vignette').remove();
+    $('body').removeClass('a-page').addClass('a-motion');
+    main.addClass('a-wrap').attr({lang:'fa',dir:'rtl'});
+    const hero = main.find('.hero');
+    const drawing = $('<figure class="a-motion-art"></figure>');
+    drawing.append($('#universe'),hero.find('.orbit-label'),$('#motion').removeClass('mg-motion-toggle'));
+    const scroll = hero.find('.hero-bottom').remove();
+    hero.wrapInner('<div></div>').append(drawing,scroll);
+    main.find('.eyebrow,.orbit-label,.steps small,#stage').attr({lang:'en',dir:'ltr'});
+    main.find('.steps').attr('aria-orientation','vertical');
+    main.find('.button').addClass('a-action').filter('.primary').addClass('main');
+    return;
+  }
   if (app) {
     // These pages own their local scanners, forms, and app-specific states.
     if (name==='ai-product') {
