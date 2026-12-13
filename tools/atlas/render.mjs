@@ -64,10 +64,11 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   $('link[rel=stylesheet]').each((i, node) => {
     const file = $(node).attr('href').split('?')[0].split('/').pop();
     if (['shared-header.css','home-phosphor-header.css'].includes(file) ||
-        (home && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','sitewide.css'].includes(file))) $(node).remove();
+        (home && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','product-cards.css','sitewide.css'].includes(file))) $(node).remove();
   });
   if (home) {
     const art = await landing($);
+    $('script[src^="/assets/unified-web/site.js"]').attr('src','/assets/unified-web/site.js?v=studio1');
     $('head').find('title').after(
       '<link rel="preload" as="image" href="'+art+'">',
       '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/manrope-variable.woff2">',
@@ -75,7 +76,7 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
     );
   }
   $('head').append(css('foundation'),css('system'),css(home?'home':$('body').hasClass('a-motion')?'motion':'pages'));
-  if (home) $('head').append(css('imprint'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/walkthrough.js"></script>');
+  if (home) $('head').append(css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
   writeFileSync(file,$.html());

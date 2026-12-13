@@ -1,5 +1,6 @@
 import {fileImprint} from './imprint.mjs';
-import {walkthrough, evidence, fingerprintChart, samples} from './evidence.mjs';
+import {scanner, assistant} from './studio.mjs';
+import {evidence, fingerprintChart, samples} from './evidence.mjs';
 // Recompose the reviewed content and both simulations without duplicating their data.
 export async function landing($) {
   const pair = await samples();
@@ -11,56 +12,22 @@ export async function landing($) {
   const ctas = $('.home-intro .ctas');
   const star = ctas.children('a[href^="https://github.com/"]').remove();
   const eyebrow = $('.home-intro .eyebrow');
-  const demo = $('#product-demo').attr({role:'region','aria-label':'Interactive scan simulation'});
   const ticker = $('.ticker');
   const research = $('main > aside');
   const products = $('#products');
   const method = $('#technology');
-  const sample = $('<section class="a-sample" aria-labelledby="sample-title"><div class="a-wrap"></div></section>');
-  const demoHeader = $('<div class="a-section-head"></div>');
-  const demoTitle = ticker.find('.ticker-head .eyebrow').text();
+  const sample = scanner($, ticker.find('.ticker-head .eyebrow').text());
   ticker.find('.ticker-head').remove();
   const [sentence,...context] = lead.text().split(/(?<=\.)\s+/);
   lead.text(sentence);
   const approach = ctas.children('a[href="#technology"]').remove().text('Our approach ↓');
   ctas.append(`<a href="#product-demo" class="btn a-try">
-    <svg viewBox="0 0 28 28" aria-hidden="true" fill="none"><circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M11 8.7v10.6l8-5.3z"/></svg>Try the demo</a>`);
-  demoHeader.append($('<h2 id="sample-title">').text(demoTitle),approach);
-  const demoStage = $(`<div class="a-landscape">
-      <img class="a-horizon" src="/assets/atlas/horizon.webp" alt="" width="1696" height="1280" loading="lazy" decoding="async">
-      <div class="a-window"></div>
-      <dialog class="a-theater" aria-label="Interactive demo"></dialog>
-    </div>`);
-  demoStage.find('.a-window').append(demo);
-  const gallery = walkthrough($);
-  const tourTitle = $('<div class="a-section-head a-tour-head"><h2>Product walkthrough</h2></div>').append(star);
-  sample.children().append(eyebrow,demoHeader,demoStage,tourTitle,$('<p class="a-demo-lead">').text(context.join(' ')),gallery,ticker);
+    <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="14" cy="14" r="12"/><path d="M14 8v12m-5-5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Try the demo</a>`);
   const titleBlock = $('<div class="a-story"></div>').append(title, lead, ctas);
   const stage = $('<section class="a-hero" aria-labelledby="hero-title"><div class="a-wrap"></div></section>');
   stage.children().append(titleBlock,fileImprint($,pair));
-  const tools = demo.find('.demo-tools');
-  const brand = demo.find('.demo-brand');
-  const topline = demo.find('.demo-topline');
-  const toolsBar = $('<div class="a-toolbar"></div>').append(brand, topline, tools);
-  tools.append(`<button class="a-expand" type="button" aria-label="Expand demo" aria-haspopup="dialog">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/>
-      </svg></button>`);
-  demo.prepend(toolsBar);
-  const mark = demo.find('[data-idle-shield]').empty().addClass('a-signal');
-  const bars = Array.from({length: 65}, (_, i) => {
-    const t = (i - 32) / 32;
-    const h = 2 + (Math.cos(11*t)**2 * 36 + 8) * (1 - Math.abs(t))**1.4;
-    return `<rect x="${4*i}" y="${(24-h/2).toFixed(1)}" width="2.2" height="${h.toFixed(1)}" rx="1"/>`;
-  }).join('');
-  const signal = `<svg viewBox="0 0 259 48" aria-hidden="true" fill="currentColor">${bars}</svg>`;
-  mark.append(signal);
-  demo.find('.scan-stage').html(signal);
-  demo.find('.demo-verdict').before(mark, demo.find('.scan-stage'));
-  demo.find('.demo-nav-btn').each((_,node) => $(node).attr('title',$(node).text()));
-  demo.find('.demo-topline span:first-child').remove();
-  topline.removeAttr('aria-hidden').prepend(demo.find('.demo-phone-label'));
-  demo.find('.demo-verdict .eyebrow').prependTo('.demo-home');
   research.addClass('a-research a-wrap');
   const poster = products.find('[data-card-kind="mods"] img').remove();
   research.prepend($('<div class="a-poster">').append(poster));
@@ -86,14 +53,23 @@ export async function landing($) {
       row.find('.product-copy').append(box.append(details));
     }
   });
-  const ai = products.find('#malguard-ai-preview').removeAttr('data-guided-shell data-hero-rim').remove();
+  const ai = assistant($,products.find('#malguard-ai-preview').remove());
   const lineup = $('<div class="a-lineup">').append(rest);
   products.children('.cards').remove();
-  products.addClass('a-wrap a-products').append(ai, lineup);
+  const more = $('<details class="a-index"><summary>Tools and project references</summary></details>');
+  // Let visitors read all references at their own pace, even on a narrow phone.
+  const list = $('<dl class="a-references"></dl>');
+  ticker.find('.ticker-group').first().children().each((_, node) => {
+    const item = $(node);
+    if (item.hasClass('ticker-kicker')) list.append($('<dt>').text(item.text()),$('<dd>'));
+    else list.children('dd').last().append(item);
+  });
+  more.append(eyebrow,$('<p>').text(context.join(' ')),list,ticker.find('.ticker-sources'),star,approach);
+  products.addClass('a-wrap a-products').append(lineup,more);
   method.addClass('a-method a-wrap');
   const intro = $('<div class="a-method-copy"></div>').append(method.children(':not(ol,.section-note)'));
   method.prepend(intro);
   method.find('ol').first().after(fingerprintChart($,pair));
-  $('main').empty().append(stage, sample, products, await evidence($), method, research);
+  $('main').empty().append(stage, sample, ai, products, await evidence($), method, research);
   return pair[0].art;
 }

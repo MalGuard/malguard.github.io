@@ -10,15 +10,17 @@ npm run build
 python3 -m http.server 8112 --directory _site --bind 127.0.0.1
 ```
 
-From another terminal, with Playwright's Chromium or local Chromium available, run `node tests/atlas-ui.mjs --full`. Set `CHROMIUM` to a custom executable if needed. The test only accepts loopback origins. WebKit upgrades requests on some documentation pages to HTTPS. For that run, point `ATLAS_URL` at a local HTTPS static server and pass `--webkit`. Set `ATLAS_LOCAL_TLS=1` only for a temporary local self-signed certificate.
+From another terminal, with Playwright's Chromium or local Chromium available, run `node tests/atlas-ui.mjs`. Set `CHROMIUM` to a custom executable if needed. The test only accepts loopback origins. WebKit upgrades requests on some documentation pages to HTTPS. For that run, point `ATLAS_URL` at a local HTTPS static server and pass `--webkit`. Set `ATLAS_LOCAL_TLS=1` only for a temporary local self-signed certificate.
 
 ## Structure
 
-- `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Manrope, Source Serif 4 and Vazirmatn are served locally. A green accent identifies links and local comparisons. The scanner uses the existing mark’s burgundy within the sunset illustration.
+- `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Manrope, Source Serif 4 and Vazirmatn are served locally. A green accent identifies links and local comparisons. The scanner uses the same accent for passing checks, with explicit text and symbols for warnings.
 - `render.mjs` composes the shared shell in the public build. `home.mjs` and `pages.mjs` reuse the original content, forms, routes, IDs and scanner handlers. The two app entries keep their native controls and use `apps.css`.
-- The home page opens with an interactive illustration of the sample file’s fingerprint. The demo link moves to the existing scanner on its illustrated landscape. The scanner moves into its dialog on expand, keeping the same controls and session.
+- The home page opens with an interactive illustration of the sample file’s fingerprint. The demo link moves to a page-scale view of the existing scanner. The scanner moves into its dialog on expand, keeping the same controls and session.
 - `evidence.mjs` uses the existing link review and workspace fingerprint modules. Each pass count applies only to its fixed sample. The SHA-256 comparison removes the final newline from the built-in sample. Neither view reports field performance.
-- Playback begins on request. The gallery uses eight seconds per image, pauses outside the viewport or in a hidden tab and stops at the last image. Selecting a view or opening its enlarged screenshot stops playback. Arrow keys move between views. Escape closes either dialog.
+- `studio.mjs` composes the sample controls, conversation and optional coding dialog. `assets/atlas/studio.css` handles layout, type, motion and the handset frame. At 740 CSS pixels or narrower the conversation uses the available screen width with no second set of device controls.
+- `assets/unified-web/site.js` dispatches a local report only after the current check completes. `studio.js` uses that report’s checks, asset and sample text to render a scripted conversation. Both languages use the same result. No prompt or external AI request is sent. The APEX example opens separately in its original sandbox.
+- Press Escape to return from either dialog. Hidden samples do not participate in keyboard focus. The laptop and phone layouts keep the action in place on completion. Tabs, reports and the detailed list use real controls.
 
 The variable Manrope WOFF2 in `assets/fonts/` is the full local `manrope.ttf` face compressed losslessly with FontTools. It retains all 678 mapped characters and the 200–800 weight range. The existing OFL file accompanies both formats. No compressor runs during the site build. The home page preloads both lead fonts to keep the heading and actions stable while they load.
 
@@ -30,8 +32,12 @@ The variable Manrope WOFF2 in `assets/fonts/` is the full local `manrope.ttf` fa
 
 If the workspace sample changes, regenerate both WebP files from the updated sample before rebuilding. The optional art source in the handoff archive runs offline and is independent of the web build.
 
-## Refreshing the six walkthrough images
+## Demo artwork and timing
 
-Run `node tests/atlas-ui.mjs --refresh-screens` with the local build still running. This explicit option uses Chromium to capture the address check, file sample, GTA Guard walkthrough, example.invalid inspection, policy example and session history. Review the changes to `assets/atlas/screens`, then build again. No credentials, uploaded files or external scan requests are needed.
+The link, note, pen and key were modeled specifically for MalGuard. Each WebP still is paired with an orthographic contour mask from the same model. Keep the 10:9 frame and camera alignment when replacing either file. The stills are 1120 × 1008. The 800 × 720 masks supply alpha for the accent color. No 3D engine runs in the browser.
+
+On desktop, pointer movement reveals the mesh under a circular lens. During a check the mask moves across the object over three 360 ms phases. These are demo timings, independent of actual detection speed. With reduced motion the mask and lens are disabled and the existing short check timing applies. The conversation uses two direct follow-up choices. No gallery or autoplay clock drives this interaction.
+
+The opening fingerprint and the inspector use separate samples. The latter is `sample-note.txt` from the existing link-check module. The HTTP comparison uses that module’s existing address parser and never resolves or opens the address. It deliberately tests a different scheme on the same host.
 
 The static preview cannot provide server-side sessions, live AI, live scan services or the private iPhone preview.

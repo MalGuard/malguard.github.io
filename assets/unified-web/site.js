@@ -56,26 +56,62 @@ function resetScanLayout(){
  stage.hidden=true;idleShield.hidden=false;linkResult.hidden=true;setExpanded(false);
 }
 checksScroll.addEventListener('scroll',updateMeter,{passive:true});
-expand.addEventListener('click',()=>setExpanded(expand.getAttribute('aria-expanded')!=='true'));
+expand.addEventListener('click',()=>{
+ const next=expand.getAttribute('aria-expanded')!=='true';
+ setExpanded(next);
+ if(studio&&next)checksScroll.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+});
 
 function text(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function card(label,sub){return '<div class="demo-row"><strong>'+text(label)+'</strong><span>'+text(sub)+'</span></div>';}
 const buttons=(label,action)=>'<button type="button" class="btn" data-demo-action="'+action+'">'+label+'</button>';
-function kind(next){
+const studio=panel.hasAttribute('data-studio');
+const compare=get('[data-compare]');
+const explain=get('.a-explain');
+function countReports(){
+ const badge=get('[data-report-count]');
+ if(badge){badge.hidden=!runs.length;badge.textContent=String(runs.length);}
+}
+function kind(next,address){
  mode=next;
  all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
- sample.value=samples[mode];
+ sample.value=address||samples[mode];
  const phoneSample=get('[data-phone-sample]');
  if(phoneSample)phoneSample.textContent=sample.value;
  runVersion++;scan.disabled=false;scan.textContent='Scan';
+ if(compare)compare.disabled=false;
  resetScanLayout();
  result.textContent=mode+' demo ready';
  status.textContent='Simulation only. Nothing is sent or run.';
+ if(studio){
+  const button=get('[data-mode][aria-pressed=true]').dataset;
+  panel.dataset.example=mode;
+  result.textContent=button.heading;
+  status.textContent=button.detail;
+  scan.textContent=button.label;
+  all('[data-object]').forEach(image=>{image.hidden=image.dataset.object!==mode;});
+  if(mode==='Link'){
+   const [protocol,host]=sample.value.split('://');
+   const scheme=document.createElement('b');
+   scheme.textContent=protocol;
+   phoneSample.replaceChildren(scheme,'://'+host);
+   panel.dataset.scheme=protocol;
+  }else delete panel.dataset.scheme;
+  compare.hidden=mode!=='Link';
+  compare.textContent=sample.value.startsWith('http:')?'Try HTTPS':'Try HTTP';
+  const nextTool=get('.a-next-tool');
+  nextTool.hidden=false;nextTool.href=button.path;nextTool.textContent=button.tool;
+  explain.hidden=true;
+ }
 }
 function open(next,focus=true){
  if(moreIsOpen())setMore(false);
  view=next;
- all('.demo-nav-btn').forEach(x=>x.setAttribute('aria-current',String(x.dataset.demoView===view)));
+ if(studio){
+  panel.dataset.view=view==='home'?'scan':view;
+  moreToggle.classList.toggle('is-current',!['scan','reports'].includes(panel.dataset.view));
+ }
+ all('.demo-nav-btn').forEach(x=>x.setAttribute('aria-current',String(x.dataset.demoView===(panel.dataset.view||view))));
  all('.demo-tools button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.demoView===view)));
  home.hidden=!['home','scan'].includes(view);pane.hidden=!home.hidden;
  feedback.textContent='';
@@ -104,8 +140,18 @@ if(more&&moreToggle){
 }
 all('[data-demo-view]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.demoView)));
 all('[data-mode]').forEach(b=>b.addEventListener('click',()=>kind(b.dataset.mode)));
+if(studio){
+ kind(mode);
+ open(view,false);
+ compare.addEventListener('click',()=>{
+  kind('Link',sample.value===samples.Link?'http://malguard.site':samples.Link);
+  scan.click();
+ });
+}
 scan.addEventListener('click',async()=>{
  const current=mode, version=++runVersion;
+ const keyboard=scan===document.activeElement && scan.matches(':focus-visible');
+ if(studio){explain.hidden=true;compare.disabled=true;}
  resetScanLayout();
  panel.style.setProperty('--demo-held-height',Math.ceil(panel.getBoundingClientRect().height)+'px');
  panel.dataset.scanState='running';panel.dataset.scanPhase='1';
@@ -150,12 +196,31 @@ scan.addEventListener('click',async()=>{
   result.textContent=output.heading;status.textContent=output.summary;
   stage.hidden=true;panel.dataset.scanState='complete';linkResult.hidden=false;setExpanded(false);
   runs.unshift([current,output.heading]);runs=runs.slice(0,6);
+  if(studio){
+   // State what was actually checked. Never turn a URL result into a safety verdict.
+   if(current==='Link')status.textContent=output.checks[0]?.ok?
+    'HTTPS requested. Page content was not checked.':
+    'This address requests an unencrypted connection.';
+   if(current==='Agent')status.textContent='Outside the allowed folder. No approval.';
+   if(current==='AI Action')status.textContent='The reply stays in the preview. Nothing was sent.';
+   if(current==='File')status.textContent=passed===total?
+    'The note is readable text. Its fingerprint is in the checks.':
+    'Open the checks to see which step needs review.';
+   explain.hidden=false;
+   countReports();
+   if(keyboard && (document.activeElement===document.body||document.activeElement===scan))explain.focus({preventScroll:true});
+   panel.dispatchEvent(new CustomEvent('malguard:report',{detail:{mode:current,sample:sample.value,output}}));
+  }
   if(view==='reports')open('reports',false);
   panel.classList.remove('demo-scan-pulse');requestAnimationFrame(()=>panel.classList.add('demo-scan-pulse'));
  }catch{
   if(version===runVersion){resetScanLayout();result.textContent='Check could not complete';status.textContent='No result was saved. Try again.';}
  }finally{
-  if(version===runVersion){scan.disabled=false;scan.textContent='Scan';}
+  if(version===runVersion){
+   scan.disabled=false;
+   scan.textContent=studio?'Check again':'Scan';
+   if(compare)compare.disabled=false;
+  }
  }
 });
 content.addEventListener('click',e=>{
@@ -164,11 +229,14 @@ content.addEventListener('click',e=>{
   if(action!=='scanner')kind(action==='review-agent'?'Agent':'Link');open('scan');return;
  }
  if(action==='settings'){open('settings');return;}
- if(action==='clear-reports'){runs=[];open('reports');feedback.textContent='Demo reports cleared.';}
+ if(action==='clear-reports'){runs=[];countReports();open('reports');feedback.textContent='Demo reports cleared.';}
  if(action==='read-notices'){noticesSeen=true;open('notifications');feedback.textContent='Marked as read.';}
  if(action==='lights'){lights=!lights;panel.dataset.demoDim=String(!lights);open('settings',false);content.querySelector('[data-demo-action="lights"]').focus();}
  if(action==='detail'){detail=!detail;open('settings',false);content.querySelector('[data-demo-action="detail"]').focus();}
- if(action==='reset'){mode='Link';runs=[];noticesSeen=false;lights=true;detail=true;panel.dataset.demoDim='false';kind(mode);result.textContent='Ready to check.';status.textContent='Sample link preloaded';open('home');}
+ if(action==='reset'){mode='Link';runs=[];noticesSeen=false;lights=true;detail=true;panel.dataset.demoDim='false';kind(mode);
+  if(studio){countReports();panel.dispatchEvent(new CustomEvent('malguard:reset'));}
+  else{result.textContent='Ready to check.';status.textContent='Sample link preloaded';}
+  open('home');}
 });
 })();
 

@@ -1,6 +1,6 @@
 /** Run against the built site on a local static server. See tools/atlas/DESIGN.md. */
 import assert from 'node:assert/strict';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { chromium, webkit } from 'playwright';
 import workspace from '../assets/unified-web/workspace.js';
@@ -142,14 +142,26 @@ async function demo(page) {
     const verdict = await trace.locator('h3').innerText();
     await trace.locator('a').click();
     assert.equal(await page.locator('[data-mode][aria-pressed=true]').getAttribute('data-mode'), mode);
-    await page.locator('#product-demo [data-scan]').click();
+    const action = page.locator('#product-demo [data-scan]');
+    const pageY = locator => locator.evaluate(el=>scrollY+el.getBoundingClientRect().top);
+    const top = await pageY(action);
+    await action.click();
     await page.waitForSelector('[data-link-result]:visible');
     assert.equal(await page.locator('.demo-verdict h2').innerText(), verdict);
+    const displacement = Math.abs(await pageY(page.locator('.a-explain')) - top);
+    assert(displacement < 8,mode+' action moved by '+displacement+' px');
     await page.locator('[data-check-expand]').click();
     await page.waitForSelector('#demo-check-list:visible');
     const actual = await page.locator('[data-trace-segments] i').evaluateAll(nodes => nodes.map(n=>n.dataset.ok));
     const graph = await choices.nth(i).locator('i').evaluateAll(nodes => nodes.map(n=>n.dataset.pass));
     assert.deepEqual(actual,graph);
+    assert.deepEqual(await page.locator('.a-reading > span').evaluateAll(nodes=>nodes.map(el=>el.dataset.passed)),graph);
+    const object = page.locator('.a-specimen [data-object]:visible');
+    assert.equal(await object.getAttribute('data-object'),mode);
+    await object.evaluate(img=>img.decode());
+    assert.equal(await page.locator('.a-attachment img').getAttribute('src'),await object.getAttribute('src'));
+    assert.equal(await page.locator('.a-attachment bdi').textContent(),await page.locator('[data-sample]').inputValue());
+    assert.equal(await page.locator('.a-tour,[aria-label="Play walkthrough"]').count(),0);
     assert.equal(await page.locator('[data-link-checks] li').count(),graph.length);
     await page.locator('[data-check-expand]').click();
   }
@@ -157,49 +169,72 @@ async function demo(page) {
   await page.waitForSelector('.a-theater[open] #product-demo');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.a-window .a-expand:focus');
-  await page.locator('[aria-controls=view-history]').click();
-  await page.locator('[data-demo-reports]').click();
-  assert.equal(await page.locator('[data-demo-content] .demo-row').count(),4);
-  await page.locator('[aria-controls=view-policy]').click();
-  await page.locator('#view-policy .a-more').click();
-  assert.equal(await page.locator('[data-mode][aria-pressed=true]').getAttribute('data-mode'),'Agent');
-  assert(await page.locator('[data-scan]').isVisible());
 }
 
-async function gallery(page) {
-  const items = page.locator('.a-tour-index button');
-  assert.equal(await items.count(),6);
-  const positions = [];
-  for (let i=0; i<6; i++) {
-    await items.nth(i).click();
-    const frame = page.locator('.a-frame[aria-hidden=false]');
-    assert.equal(await frame.getAttribute('id'), await items.nth(i).getAttribute('aria-controls'));
-    await frame.locator('img').evaluate(img=>img.decode());
-    const pos = await page.locator('.a-transport').evaluate(el=>el.offsetTop);
-    positions.push(pos);
-    await frame.locator('.a-photo').click();
-    await page.waitForSelector('.a-zoom[open] img');
-    await page.locator('.a-magnify').click();
-    assert(await page.locator('.a-zoom > div').evaluate(el=>el.scrollWidth>el.clientWidth));
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('.a-photo:focus');
-  }
-  assert(Math.max(...positions)-Math.min(...positions) <= 1, 'Playback controls shifted');
-  await page.locator('.a-next').click();
-  assert.equal(await items.first().getAttribute('aria-pressed'),'true');
-  await page.keyboard.press('ArrowLeft');
-  assert.equal(await items.last().getAttribute('aria-pressed'),'true');
-  const hashes = [];
-  for (const label of ['Original','Without line break']) {
-    await page.locator('.a-versions label').filter({hasText:label}).click();
-    const data = hashes.length ? workspace.SAMPLE.slice(0,-1) : workspace.SAMPLE;
-    const hex = await page.locator('.a-digests code:visible').innerText();
-    assert.equal(hex,createHash('sha256').update(data).digest('hex'));
-    assert.equal(await page.locator('.a-digests svg:visible rect').count(),32);
-    hashes.push(hex);
-  }
-  assert.notEqual(...hashes);
-  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
+async function followUp(page) {
+  const panel = page.locator('#product-demo');
+  const dialog = page.locator('.a-theater');
+  const chat = page.locator('.a-glass');
+  const sample = panel.locator('[data-phone-sample]');
+  const checkLink = async protocol => {
+    await panel.locator('[data-compare]').click();
+    await panel.locator('[data-link-result]:visible').waitFor();
+    assert.equal(await sample.innerText(),protocol+'://malguard.site');
+    assert.equal(await panel.locator('i[data-ok=false]').count(),Number(protocol==='http'));
+    assert.equal(await chat.locator('.a-reading [data-passed=false]').count(),Number(protocol==='http'));
+    assert.equal(await chat.locator('bdi').innerText(),await sample.innerText());
+  };
+  await panel.locator('[data-demo-view=reports]').click();
+  assert.equal(await panel.locator('[data-demo-content] .demo-row').count(),4);
+  await panel.locator('[data-demo-view=scan]').click();
+  await panel.locator('[data-mode=Link]').click();
+  await checkLink('http');
+  await panel.locator('.a-expand').click();
+  await dialog.locator('.a-explain').click();
+  await page.waitForURL('**/#malguard-ai-preview');
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForSelector('.a-glass:focus');
+  assert.match(await chat.locator('.a-reply p').textContent(),/unencrypted/);
+  const old = await chat.locator('.a-question').textContent();
+  const first = chat.locator('.a-follow-ups button').first();
+  const next = await first.textContent();
+  await first.press('Enter');
+  assert.equal(await chat.locator('.a-question').textContent(),next);
+  assert.notEqual(old,next);
+  await chat.locator('.a-language').click();
+  assert.equal(await chat.getAttribute('dir'),'rtl');
+  assert.match(await chat.locator('.a-question').innerText(),/[؀-ۿ]/u);
+  assert.equal(await chat.locator('bdi').innerText(),'http://malguard.site');
+  await chat.locator('.a-language').click();
+  assert.equal(await chat.getAttribute('dir'),'ltr');
+  assert.equal(await chat.locator('.a-question').textContent(),next);
+  await checkLink('https');
+  assert.equal(await panel.locator('[data-report-count]').innerText(),'6');
+
+  await panel.locator('[data-demo-more-toggle]').click();
+  await panel.locator('[data-demo-view=agents]').click();
+  await panel.locator('[data-demo-action=review-agent]').click();
+  assert.equal(await panel.locator('[data-mode][aria-pressed=true]').getAttribute('data-mode'),'Agent');
+  await panel.locator('[data-demo-view=reports]').click();
+  await panel.locator('[data-demo-action=clear-reports]').click();
+  assert.equal(await panel.locator('[data-report-count]').isVisible(),false);
+  await panel.locator('[data-demo-more-toggle]').click();
+  await panel.locator('[data-demo-view=settings]').click();
+  await panel.locator('[data-demo-action=reset]').click();
+  assert.equal(await panel.locator('[data-mode][aria-pressed=true]').getAttribute('data-mode'),'Link');
+  assert.equal(await chat.locator('bdi').innerText(),'https://malguard.site');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+  // The separate, user-initiated coding demo must stay in the fixed sandbox.
+  const frame = page.locator('[data-build-frame]');
+  assert.equal(await frame.getAttribute('src'),null);
+  await page.locator('.a-build-open').click();
+  await page.waitForSelector('.a-example[open] [data-build-frame]:visible');
+  assert.equal(await frame.getAttribute('src'),'/assets/demos/apex-cyber-cup/index.html');
+  assert.equal(await frame.getAttribute('sandbox'),'allow-scripts allow-forms');
+  await page.frameLocator('[data-build-frame]').locator('main').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.a-example').waitFor({state:'hidden'});
 }
 
 async function timing() {
@@ -210,107 +245,33 @@ async function timing() {
   await page.locator('.a-switch button').first().click();
   await page.waitForFunction(()=>document.querySelector('.a-sculpture').style.getPropertyValue('--split')==='0%');
   assert.equal(await page.locator('.a-impression').getAttribute('aria-pressed'),'false');
-  const play = page.locator('.a-play');
-  await play.click();
-  const state = type => page.waitForFunction(t=>document.querySelector('.a-track i').getAnimations()[0]?.playState===t,type);
-  await state('running');
-  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
-  await state('paused');
-  await play.scrollIntoViewIfNeeded();
-  await state('running');
-  await play.click();
-  await state('paused');
-  await play.click();
-  await state('running');
-  await page.locator('.a-tour-index button').first().click();
-  assert.equal(await play.getAttribute('aria-pressed'),'false');
-  await page.locator('.a-slides').evaluate(el=>el.scrollIntoView({block:'center'}));
-  await play.click();
-  const started = Date.now();
-  await page.waitForSelector('#view-hash[aria-hidden=false]',{timeout:10500});
-  const elapsed = Date.now()-started;
-  assert(elapsed>7640 && elapsed<10000,'Unexpected first transition in '+elapsed+' ms');
-  // Pass --full to watch all six intervals in real time.
-  for (let i=1;i<6;i++) {
-    if (!process.argv.includes('--full')) await page.locator('.a-track i').evaluate(el=>el.getAnimations()[0].finish());
-    await page.waitForFunction(n => document.querySelectorAll('.a-tour-index button')[n].ariaPressed==='true',Math.min(i+1,5),{timeout:10500});
-  }
-  await page.waitForSelector('.a-play[aria-pressed=false]',{timeout:10500});
-  if (process.argv.includes('--full')) {
-    const total = Date.now()-started;
-    assert(total>47600 && total<50000, 'Total playback time '+total+' ms');
-    console.log('Six slides in',total,'ms');
-  }
-  assert.equal(await play.getAttribute('aria-label'),'Replay walkthrough');
-  await play.click();
-  await page.waitForSelector('#view-address[aria-hidden=false]');
+  const scan = page.locator('[data-scan]');
+  await scan.click();
+  await page.waitForSelector('[data-scan-state=running]');
+  await page.locator('[data-mode=Agent]').click();
+  // Record the actual phase transitions. Slow selector polling can skip a
+  // whole 360 ms phase, especially when both engines run on a small machine.
+  await page.evaluate(()=>{
+    const panel = document.querySelector('#product-demo');
+    const stage = panel.querySelector('[data-scan-stage]');
+    window.testPhases = [];
+    const observer = new MutationObserver(()=>{
+      if (panel.dataset.scanState==='complete') { observer.disconnect(); return; }
+      window.testPhases.push([panel.dataset.scanPhase,stage.offsetWidth>0]);
+    });
+    observer.observe(panel,{attributes:true,attributeFilter:['data-scan-state','data-scan-phase']});
+  });
+  const start = Date.now();
+  await scan.click();
+  await page.waitForSelector('[data-link-result]:visible');
+  assert(Date.now()-start>=980,'The local check skipped its inspection phases');
+  assert.deepEqual(await page.evaluate(()=>window.testPhases),[['1',true],['2',true],['3',true]]);
+  assert.equal(await page.locator('[data-report-count]').innerText(),'1');
+  assert.equal(await page.locator('[data-object]:visible').getAttribute('data-object'),'Agent');
+  assert.equal(await page.locator('.a-reading > [data-passed=false]').count(),2);
+  assert.equal(await page.locator('[data-build-frame]').getAttribute('src'),null);
   await page.close();
-  console.log('Walkthrough, offscreen pause, manual override and replay passed. First advance in',elapsed,'ms');
-}
-
-
-// Opt in to refreshing the static WebP assets from real, deterministic local interactions.
-// Capture everything before replacing files so a failing interaction leaves them intact.
-async function screenshots() {
-  assert.equal(browser.browserType(),chromium,'Refresh screenshots in Chromium');
-  const images = new Map();
-  async function capture(page, name, selector) {
-    await page.mouse.move(2,2);
-    const clip = await page.locator(selector).evaluate(el=>{
-      const {x,y,width,height} = el.getBoundingClientRect();
-      return {x:x+window.scrollX,y:y+window.scrollY,width,height,scale:1.5};
-    });
-    const client = await page.context().newCDPSession(page);
-    const {data} = await client.send('Page.captureScreenshot',{
-      format:'webp',quality:94,captureBeyondViewport:true,clip
-    });
-    images.set(name,Buffer.from(data,'base64'));
-    await client.detach();
-  }
-  const address = await open('/workspace/',940,false,true,true);
-  await address.locator('#workspace-link-input').fill('https://malguard.site');
-  await address.locator('#workspace-link-form button').click();
-  assert.equal(await address.locator('#workspace-check-list li').count(),3);
-  await capture(address,'address','#links');
-  await address.close();
-
-  const file = await open('/workspace/',790,true,true,true);
-  await file.locator('#workspace-sample').click();
-  await file.locator('#workspace-file-result').filter({hasText:'SHA-256:'}).waitFor();
-  await capture(file,'hash','#files');
-  await file.close();
-
-  const gta = await open('/gta-guard.html',1200,true,true,true);
-  await gta.locator('#scan-button').click();
-  await gta.locator('#trace-progress').filter({hasText:'Finished'}).waitFor();
-  await capture(gta,'scanner','#scanner-app');
-  await gta.close();
-
-  const link = await open('/tools.html',788,false,true,true);
-  await link.locator('#urlInput').fill('http://example.invalid:8080/download');
-  await link.locator('#inspectButton').click();
-  await link.locator('#urlResult').filter({hasText:'example.invalid'}).waitFor();
-  await capture(link,'signals','#link-inspector');
-  await link.close();
-
-  const home = await open('/',1690,false,true,true);
-  for (const mode of await home.locator('#product-demo [data-mode]').all()) {
-    await mode.click();
-    await home.locator('[data-scan]').click();
-    await home.waitForSelector('[data-link-result]:visible');
-  }
-  await home.locator('[data-check-expand]').click();
-  await home.waitForSelector('#demo-check-list:visible');
-  await capture(home,'policy','#product-demo');
-  await home.locator('[data-demo-view=reports]:visible').first().click();
-  assert.equal(await home.locator('[data-demo-content] .demo-row').count(),4);
-  await capture(home,'history','#product-demo');
-  await home.close();
-  assert.deepEqual(errors,[]);
-  for (const [name,data] of images) {
-    writeFileSync(new URL('../assets/atlas/screens/'+name+'.webp',import.meta.url),data);
-  }
-  console.log('Six example screenshots refreshed. Build again to include them in the site.');
+  console.log('Motion, cancelled checks and report integrity passed.');
 }
 
 async function verify() {
@@ -319,9 +280,9 @@ async function verify() {
     await navigation(page);
     await fingerprint(page);
     await demo(page);
-    await gallery(page);
+    await followUp(page);
     await page.close();
-    console.log('Fingerprint, demo, gallery, charts and shell passed at',width);
+    console.log('Fingerprint, scanner, linked answers, coding example, charts and shell passed at',width);
   }
   for (const path of ['/docs.html','/game-scam-guard/learn/fa.html']) {
     const page = await open(path,390);
@@ -346,8 +307,7 @@ async function verify() {
 }
 
 try {
-  if (process.argv.includes('--refresh-screens')) await screenshots();
-  else await verify();
+  await verify();
 } finally {
   await browser.close();
 }
