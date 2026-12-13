@@ -158,6 +158,14 @@ html:has(.a-theater[open]) {overflow:hidden}
   .demo-phone-more nav button {padding-inline:12px;justify-content:start}
   .a-toolbar {padding:6px 8px}
   .demo-home > .eyebrow {display:none}
+  /* The pending waveform occupies the report slot until the local result arrives. */
+  .demo-home .scan-stage {display:grid;place-items:center;order:1;min-height:4rem}
+  @container demo (width < 304px) {
+    .demo-home .scan-stage {min-height:6.8rem}
+    .link-result-header {flex-direction:column;align-items:stretch}
+    .dashboard .checks-expand {grid-template-columns:auto auto;align-items:center;justify-content:space-between}
+    .dashboard[data-scan-state=running] .sample-status {min-height:2lh}
+  }
   .a-theater .dashboard {min-height:0}
   .a-theater .dashboard-main {padding:0 18px 34px}
   .a-theater .demo-home {margin-block-start:22px}

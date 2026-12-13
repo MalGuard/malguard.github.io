@@ -133,7 +133,7 @@
 }
 @media(max-width:364px) {
   .a-readout {display:grid;grid-template-columns:auto 14px;gap:0 8px}
-  .a-story .ctas {gap:14px}
-  .a-story .ctas .main {padding-inline:13px;gap:8px}
-  .a-story .ctas .btn {font-size:.81rem}
+  .a-story .ctas {gap:10px}
+  .a-story .ctas .main {padding-inline:12px;gap:7px}
+  .a-story .ctas .btn {font-size:.8rem}
 }

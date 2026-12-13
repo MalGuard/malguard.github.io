@@ -20,6 +20,8 @@ From another terminal, with Playwright's Chromium or local Chromium available, r
 - `evidence.mjs` uses the existing link review and workspace fingerprint modules. Each pass count applies only to its fixed sample. The SHA-256 comparison removes the final newline from the built-in sample. Neither view reports field performance.
 - Playback begins on request. The gallery uses eight seconds per image, pauses outside the viewport or in a hidden tab and stops at the last image. Selecting a view or opening its enlarged screenshot stops playback. Arrow keys move between views. Escape closes either dialog.
 
+The variable Manrope WOFF2 in `assets/fonts/` is the full local `manrope.ttf` face compressed losslessly with FontTools. It retains all 678 mapped characters and the 200–800 weight range. The existing OFL file accompanies both formats. No compressor runs during the site build. The home page preloads both lead fonts to keep the heading and actions stable while they load.
+
 ## File fingerprints
 
 `imprint.mjs` pairs two renders with the first eight characters of their SHA-256 digests. The build looks up the corresponding images and stops if one is missing. Both rendered images are static assets. A visitor can tap, press Space, or drag horizontally across the image. No fingerprint sensor, uploaded file, account or external service is involved.

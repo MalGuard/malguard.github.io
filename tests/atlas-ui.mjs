@@ -204,6 +204,12 @@ async function gallery(page) {
 
 async function timing() {
   const page = await open('/',1280,false,false);
+  // Reverse a live transition and verify that the cancelled frame can't overwrite it.
+  await page.locator('.a-switch button').last().click();
+  await page.waitForFunction(()=>document.querySelector('.a-sculpture').classList.contains('is-split'));
+  await page.locator('.a-switch button').first().click();
+  await page.waitForFunction(()=>document.querySelector('.a-sculpture').style.getPropertyValue('--split')==='0%');
+  assert.equal(await page.locator('.a-impression').getAttribute('aria-pressed'),'false');
   const play = page.locator('.a-play');
   await play.click();
   const state = type => page.waitForFunction(t=>document.querySelector('.a-track i').getAnimations()[0]?.playState===t,type);

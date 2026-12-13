@@ -68,7 +68,11 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   });
   if (home) {
     const art = await landing($);
-    $('head').find('title').after('<link rel="preload" as="image" href="'+art+'">');
+    $('head').find('title').after(
+      '<link rel="preload" as="image" href="'+art+'">',
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/manrope-variable.woff2">',
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/editorial/source-serif-4.woff2">'
+    );
   }
   $('head').append(css('foundation'),css('system'),css(home?'home':$('body').hasClass('a-motion')?'motion':'pages'));
   if (home) $('head').append(css('imprint'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/walkthrough.js"></script>');
