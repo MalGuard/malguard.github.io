@@ -124,9 +124,17 @@ export async function evidence($) {
 
 // Both states use the public Workspace sample, with a single, explicit change.
 // The diagram is baked into the document and does not read a visitor's files.
-export async function fingerprintChart($) {
+export async function samples() {
   if (!SAMPLE.endsWith('\n')) throw Error('Review the sample fingerprint illustration');
-  const chart = $(`<fieldset class="a-digest">
+  return Promise.all([SAMPLE,SAMPLE.slice(0,-1)].map(async text => {
+    const bytes = new TextEncoder().encode(text);
+    const hex = await fingerprint(bytes,webcrypto);
+    return {hex,size:bytes.length,art:'/assets/atlas/imprint-'+hex.slice(0,8)+'.webp'};
+  }));
+}
+
+export function fingerprintChart($,pair) {
+  const chart = $(`<fieldset class="a-digest" id="fingerprint-details">
     <legend>One line break changes the fingerprint.</legend>
     <p>Compare the workspace sample with a copy missing its final line break. Each bar shows one SHA-256 byte, from 0 to 255.</p>
     <div class="a-versions">
@@ -135,9 +143,7 @@ export async function fingerprintChart($) {
     </div>
     <div class="a-digests" aria-live="polite" aria-atomic="true"></div>
   </fieldset>`);
-  for (const data of [SAMPLE,SAMPLE.slice(0,-1)]) {
-    const bytes = new TextEncoder().encode(data);
-    const hex = await fingerprint(bytes,webcrypto);
+  for (const {hex} of pair) {
     const group = $('<div><svg aria-hidden="true" viewBox="0 0 382 90" preserveAspectRatio="none"></svg><code></code></div>');
     group.find('code').text(hex);
     const bars = Array.from(Buffer.from(hex, 'hex'), (value,i) => {

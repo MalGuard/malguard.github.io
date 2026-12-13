@@ -1,6 +1,8 @@
-import {walkthrough, evidence, fingerprintChart} from './evidence.mjs';
+import {fileImprint} from './imprint.mjs';
+import {walkthrough, evidence, fingerprintChart, samples} from './evidence.mjs';
 // Recompose the reviewed content and both simulations without duplicating their data.
 export async function landing($) {
+  const pair = await samples();
   const title = $('.home-intro h1').addClass('a-title');
   const [first, second] = $('.home-intro h2').text().split(/(?<=\.)\s+/, 2);
   if (!second) throw Error('Review the landing headline line breaks');
@@ -9,7 +11,7 @@ export async function landing($) {
   const ctas = $('.home-intro .ctas');
   const star = ctas.children('a[href^="https://github.com/"]').remove();
   const eyebrow = $('.home-intro .eyebrow');
-  const demo = $('#product-demo');
+  const demo = $('#product-demo').attr({role:'region','aria-label':'Interactive scan simulation'});
   const ticker = $('.ticker');
   const research = $('main > aside');
   const products = $('#products');
@@ -18,20 +20,24 @@ export async function landing($) {
   const demoHeader = $('<div class="a-section-head"></div>');
   const demoTitle = ticker.find('.ticker-head .eyebrow').text();
   ticker.find('.ticker-head').remove();
-  demoHeader.append($('<h2 id="sample-title">').text(demoTitle), star);
-  sample.children().append(demoHeader, walkthrough($), ticker);
-  const titleBlock = $('<div class="a-story"></div>').append(eyebrow, title, lead, ctas);
-  const stage = $(`<section class="a-hero" aria-labelledby="hero-title">
-    <div class="a-wrap">
-      <div class="a-landscape">
-        <div class="a-window"></div>
-        <dialog class="a-theater" aria-label="Interactive demo"></dialog>
-      </div>
-    </div>
-  </section>`);
-  stage.children().prepend(titleBlock);
-  stage.find('.a-window').append(demo);
-  ctas.find('a[href="#technology"]').text('Our approach').append('<span aria-hidden="true">↓</span>');
+  const [sentence,...context] = lead.text().split(/(?<=\.)\s+/);
+  lead.text(sentence);
+  const approach = ctas.children('a[href="#technology"]').remove().text('Our approach ↓');
+  ctas.append(`<a href="#product-demo" class="btn a-try">
+    <svg viewBox="0 0 28 28" aria-hidden="true" fill="none"><circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M11 8.7v10.6l8-5.3z"/></svg>Try the demo</a>`);
+  demoHeader.append($('<h2 id="sample-title">').text(demoTitle),approach);
+  const demoStage = $(`<div class="a-landscape">
+      <img class="a-horizon" src="/assets/atlas/horizon.webp" alt="" width="1696" height="1280" loading="lazy" decoding="async">
+      <div class="a-window"></div>
+      <dialog class="a-theater" aria-label="Interactive demo"></dialog>
+    </div>`);
+  demoStage.find('.a-window').append(demo);
+  const gallery = walkthrough($);
+  const tourTitle = $('<div class="a-section-head a-tour-head"><h2>Product walkthrough</h2></div>').append(star);
+  sample.children().append(eyebrow,demoHeader,demoStage,tourTitle,$('<p class="a-demo-lead">').text(context.join(' ')),gallery,ticker);
+  const titleBlock = $('<div class="a-story"></div>').append(title, lead, ctas);
+  const stage = $('<section class="a-hero" aria-labelledby="hero-title"><div class="a-wrap"></div></section>');
+  stage.children().append(titleBlock,fileImprint($,pair));
   const tools = demo.find('.demo-tools');
   const brand = demo.find('.demo-brand');
   const topline = demo.find('.demo-topline');
@@ -86,7 +92,8 @@ export async function landing($) {
   products.addClass('a-wrap a-products').append(ai, lineup);
   method.addClass('a-method a-wrap');
   const intro = $('<div class="a-method-copy"></div>').append(method.children(':not(ol,.section-note)'));
-  intro.append(await fingerprintChart($));
+  intro.append(fingerprintChart($,pair));
   method.prepend(intro);
   $('main').empty().append(stage, sample, products, await evidence($), method, research);
+  return pair[0].art;
 }

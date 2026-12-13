@@ -20,23 +20,25 @@
 }
 :root {
   color-scheme: light;
-  --paper: #faf9f6;
-  --ink: #19181a;
-  --text: #505054;
-  --quiet: #676467;
-  --rule: #dedbd6;
-  --keyline: #898587;
+  --paper: #f7f8f8;
+  --ink: #121416;
+  --text: #43484d;
+  --quiet: #61676b;
+  --rule: #dedfe1;
+  --keyline: #85888c;
   --surface: #fff;
-  --wash: #f0eeea;
-  --accent: #941b38;
-  --tint: #f7e6e9;
-  --focus: #af1743;
-  --shadow: 0 16px 58px #3e271911;
+  --wash: #eef0f1;
+  --accent: #006745;
+  --tint: #def3e8;
+  --focus: #087453;
+  --sunset: #8d1c38;
+  --blush: #f7e6e9;
+  --shadow: 0 16px 58px #1c242816;
   --sans: AtlasFA,Atlas,system-ui,sans-serif;
   --serif: AtlasFA,Editorial,Georgia,serif;
   --mono: AtlasFA,ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   --unit: 4px;
-  --space: clamp(20px,5.7vw,100px);
+  --space: clamp(20px,6.45vw,124px);
   --max: 1320px;
   --width: min(var(--max),100% - 2 * var(--space));
   --section: clamp(64px,8.5vw,142px);
@@ -48,22 +50,24 @@
   --small: .875rem;
   --ease: cubic-bezier(.2,.72,.24,1);
   --quick: 180ms var(--ease);
-  --bar: 84px;
+  --bar: 74px;
   scroll-padding-block-start: 24px;
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #111113;
-  --ink: #f8f6f3;
-  --text: #c8c5c6;
-  --quiet: #aca8ab;
-  --rule: #353438;
-  --keyline: #78767a;
-  --surface: #1c1b1e;
-  --wash: #242326;
-  --accent: #ff91a7;
-  --tint: #411e2a;
-  --focus: #ff99b3;
+  --paper: #080909;
+  --ink: #f6f7f8;
+  --text: #c3c6c8;
+  --quiet: #a7aaaf;
+  --rule: #303235;
+  --keyline: #787b7e;
+  --surface: #141516;
+  --wash: #1d1f20;
+  --accent: #82e4b7;
+  --tint: #17382b;
+  --focus: #a4ffd3;
+  --sunset: #ffa4b6;
+  --blush: #411e2a;
   --shadow: 0 20px 70px #0003;
 }
 :root:lang(fa) { --sans: AtlasFA,Tahoma,sans-serif; --serif: var(--sans) }
