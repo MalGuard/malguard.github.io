@@ -41,13 +41,23 @@
     background:var(--site-selection)!important;color:var(--site-accent)!important;
   }
   .g-app .g-nav {background:transparent!important;border-width:0 0 1px!important;border-radius:0!important;box-shadow:none!important;padding-block:10px!important}
-  .g-app .g-scan-card {padding:clamp(20px,4vw,54px)!important;margin-block:clamp(24px,6vh,80px) 24px!important}
+  .mg-theme-toggle {
+    color:var(--ink)!important;background:var(--surface)!important;border-color:var(--rule)!important;
+  }
+  .mg-theme-toggle:hover {background:var(--wash)!important}
+  .g-app .g-scan-card {background:var(--surface)!important;padding:clamp(20px,4vw,54px)!important;margin-block:clamp(24px,6vh,80px) 24px!important}
   .g-app .g-intro {display:block!important;margin-bottom:28px!important}
   .g-app .g-intro h1 {margin-bottom:14px!important}
   .g-app .g-intro p {font-size:.98rem!important;color:var(--site-muted)!important;text-align:start!important}
   .g-app .g-url-field {background:var(--site-canvas)!important;border-color:var(--keyline)!important}
   .g-app .primary-button {border-radius:12px!important;font-weight:650!important}
   .g-app .scan-tabs {margin-bottom:22px!important}
+  /* Reserve the full account labels between the phone and desktop layouts. */
+  @media(min-width:761px) and (max-width:920px) {
+    .mg-pro #experience-tabs .experience-tab {padding-inline:7px!important;min-width:50px!important}
+    .mg-pro #experience-tabs .experience-tab svg {display:none!important}
+    .mg-pro .header-actions :is(#sign-up,#account) {white-space:nowrap!important;padding-inline:10px!important;flex-shrink:0!important}
+  }
   @media(max-width:600px) {
     .g-app .g-scan-card {margin-block-start:18px!important;padding:16px!important}
     .g-app .g-intro {margin-bottom:16px!important}

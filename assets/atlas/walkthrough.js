@@ -6,23 +6,28 @@
   const progress = panel.querySelector('.a-track i');
   const play = panel.querySelector('.a-play');
   const zoom = panel.querySelector('dialog');
+  const slideDeck = panel.querySelector('.a-slides');
+  const magnify = zoom.querySelector('.a-magnify');
   const counter = panel.querySelector('.a-counter');
   const format = n => String(n).padStart(2, '0');
   // One clock drives the visible indicator and the advance, with no second timer.
   const interval = 8000;
+  panel.querySelector('.a-duration').textContent = interval/1000 + 's per view';
   let index = 0;
   let running = false;
-  let visible = true;
+  let complete = false;
+  let visible = !('IntersectionObserver' in window);
   let clock;
 
   function sync() {
-    if (!clock) return;
+    if (!clock || complete) return;
     if (running && visible && !document.hidden && !zoom.open) clock.play();
     else clock.pause();
   }
   function toggle(value) {
     running = value;
-    const label = value ? 'Pause walkthrough' : 'Play walkthrough';
+    const label = value ? 'Pause walkthrough' :
+      complete ? 'Replay walkthrough' : 'Play walkthrough';
     play.setAttribute('aria-pressed',String(value));
     play.setAttribute('aria-label',label);
     play.querySelector('span').textContent = label;
@@ -32,13 +37,17 @@
   function startClock() {
     clock = progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
       {duration:interval,fill:'both',easing:media.matches?'steps(8)':'linear'});
+    sync();
     clock.onfinish = () => {
       if (!running) return;
-      if (index === frames.length - 1) toggle(false);
-      else show(index + 1);
+      if (index === frames.length - 1) {
+        complete = true;
+        toggle(false);
+      } else show(index + 1);
     };
   }
   function show(next, manual = false) {
+    complete = false;
     if (manual) toggle(false);
     if (clock) {
       clock.onfinish = null;
@@ -47,7 +56,8 @@
     }
     index = (next + frames.length) % frames.length;
     frames.forEach((frame, i) => {
-      frame.hidden = i !== index;
+      frame.setAttribute('aria-hidden',String(i !== index));
+      frame.inert = i !== index;
       choices[i].setAttribute('aria-pressed',String(i === index));
     });
     counter.textContent = format(index+1)+' / '+format(frames.length);
@@ -57,7 +67,7 @@
   panel.querySelector('.a-next').addEventListener('click',() => show(index+1,true));
   panel.querySelector('.a-prev').addEventListener('click',() => show(index-1,true));
   play.addEventListener('click',() => {
-    if (!running && index === frames.length - 1) show(0);
+    if (complete) show(0);
     toggle(!running);
   });
   panel.addEventListener('keydown', e => {
@@ -66,13 +76,21 @@
     show(index + (e.key === 'ArrowRight' ? 1 : -1),true);
     choices[index].focus({preventScroll:true});
   });
-  panel.querySelector('.a-slides').addEventListener('focusin',() => toggle(false));
+  slideDeck.addEventListener('focusin',() => toggle(false));
+  function setZoom(on) {
+    zoom.classList.toggle('is-magnified',on);
+    magnify.setAttribute('aria-pressed',String(on));
+    magnify.textContent = on ? 'Fit image' : 'Zoom in';
+    zoom.querySelector('div').scrollTo(0,0);
+  }
+  magnify.addEventListener('click',() => setZoom(!zoom.classList.contains('is-magnified')));
   panel.querySelectorAll('.a-photo').forEach(button => {
     button.addEventListener('click', () => {
       toggle(false);
       const photo = button.querySelector('img').cloneNode();
       photo.loading = 'eager';
       zoom.querySelector('div').replaceChildren(photo);
+      setZoom(false);
       zoom.showModal();
     });
   });
@@ -80,9 +98,9 @@
   document.addEventListener('visibilitychange',sync);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.1;
       sync();
-    },{threshold:0.1}).observe(panel);
+    },{threshold:0.1}).observe(slideDeck);
   }
   show(0);
   panel.classList.add('is-ready');
@@ -92,15 +110,20 @@
   function select(index) {
     bars.forEach((bar,i) => {
       bar.setAttribute('aria-pressed',String(i === index));
-      traces[i].hidden = i !== index;
+      traces[i].setAttribute('aria-hidden',String(i !== index));
+      traces[i].inert = i !== index;
     });
   }
   bars.forEach((bar,i) => bar.addEventListener('click',() => select(i)));
   select(bars.length - 1);
-  document.querySelectorAll('[data-sample-mode]').forEach(link => {
+  document.querySelectorAll('[data-sample-mode],[data-demo-reports]').forEach(link => {
     link.addEventListener('click',e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const panel = document.getElementById('product-demo');
+      if (link.hasAttribute('data-demo-reports')) {
+        panel.querySelector('[data-demo-view="reports"]').click();
+        return;
+      }
       panel.querySelector('[data-demo-view="scan"]').click();
       const choice = Array.from(panel.querySelectorAll('[data-mode]')).find(el => el.dataset.mode === link.dataset.sampleMode);
       choice.click();

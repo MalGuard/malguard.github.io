@@ -1,4 +1,4 @@
-import {walkthrough, evidence} from './evidence.mjs';
+import {walkthrough, evidence, fingerprintChart} from './evidence.mjs';
 // Recompose the reviewed content and both simulations without duplicating their data.
 export async function landing($) {
   const title = $('.home-intro h1').addClass('a-title');
@@ -66,7 +66,13 @@ export async function landing($) {
     art.prepend($('<img class="a-object" width="640" height="640" alt="" loading="lazy">').attr('src', '/assets/atlas/'+kind+'.webp'));
     row.addClass('a-feature').removeClass('lux-product-card');
     const details = art.children('div');
-    if (details.length) {
+    if (kind === 'mods' && details.length) {
+      // The file caption has no additional detail. Link directly to the real walkthrough.
+      const link = $('<a class="a-spec" href="/gta-guard.html#scanner"></a>');
+      link.text(details.find('strong').text()).attr('aria-label',details.text().replace('GUARD','Guard · '));
+      row.find('.product-copy').append(link);
+      details.remove();
+    } else if (details.length) {
       // Preserve the original example text as an optional figure caption.
       const box = $('<details class="a-spec"><summary></summary></details>');
       box.find('summary').text(details.find('strong').first().text() || 'Example');
@@ -80,6 +86,7 @@ export async function landing($) {
   products.addClass('a-wrap a-products').append(ai, lineup);
   method.addClass('a-method a-wrap');
   const intro = $('<div class="a-method-copy"></div>').append(method.children(':not(ol,.section-note)'));
+  intro.append(await fingerprintChart($));
   method.prepend(intro);
   $('main').empty().append(stage, sample, products, await evidence($), method, research);
 }

@@ -1,8 +1,11 @@
 import {createRequire} from 'node:module';
+import {webcrypto} from 'node:crypto';
 
 // Run the same fixed local examples used by the home scanner. Never infer field
 // effectiveness from these counts. There is no network or user input at build time.
-const {review} = createRequire(import.meta.url)('../../assets/unified-web/link-check.js');
+const require = createRequire(import.meta.url);
+const {review} = require('../../assets/unified-web/link-check.js');
+const {fingerprint,SAMPLE} = require('../../assets/unified-web/workspace.js');
 
 const tour = [
   ['address','Address checks','Read a link before opening it.',
@@ -16,7 +19,7 @@ const tour = [
   ['policy','Agent policy','See why an action stops.',
     'The demonstration proposes reading outside the preview. The action fails the scope and approval checks. Agent Guard is in development.', '#product-demo','Open the demo'],
   ['history','Reports','Revisit the evidence.',
-    'These four entries come from a single demo session. The report list records the sample results for this visit only.', '#product-demo','Open the demo'],
+    'These four entries come from a single demo session. The report list records the sample results for this visit only.', '#product-demo','View session reports'],
 ];
 
 export function walkthrough($) {
@@ -26,18 +29,24 @@ export function walkthrough($) {
     <div class="a-transport">
       <button type="button" class="a-play" aria-pressed="false" aria-label="Play walkthrough"><span>Play walkthrough</span></button>
       <div class="a-track" aria-hidden="true"><i></i></div>
+      <span class="a-duration"></span>
       <span class="a-counter" aria-live="polite"></span>
       <button type="button" class="a-prev" aria-label="Previous screenshot">←</button>
       <button type="button" class="a-next" aria-label="Next screenshot">→</button>
     </div>
     <dialog class="a-zoom" aria-label="Enlarged product screenshot">
-      <form method="dialog"><button aria-label="Close screenshot" autofocus>×</button></form>
+      <form method="dialog">
+        <button type="button" class="a-magnify" aria-pressed="false">Zoom in</button>
+        <button aria-label="Close screenshot" autofocus>×</button>
+      </form>
       <div></div>
     </dialog>
   </section>`);
   for (const [id,label,heading,copy,path,cta] of tour) {
     const index = root.find('.a-tour-index');
-    index.append($('<button type="button">').attr('aria-controls','view-'+id).text(label));
+    const button = $('<button type="button"><span></span></button>').attr('aria-controls','view-'+id);
+    button.find('span').text(label);
+    index.append(button);
     const figure = $(`<figure class="a-frame" id="view-${id}">
        <figcaption>
         <span class="a-label"></span><h3></h3><p></p><a class="a-more"></a>
@@ -46,6 +55,9 @@ export function walkthrough($) {
          <img width="1120" height="800" loading="lazy" decoding="async" src="/assets/atlas/screens/${id}.webp" alt="">
        </button>
     </figure>`);
+    button.prepend(figure.find('img').clone().attr('fetchpriority','low'));
+    if (id === 'policy') figure.find('a').attr('data-sample-mode','Agent');
+    if (id === 'history') figure.find('a').attr('data-demo-reports','');
     figure.find('.a-label').text(label);
     figure.find('h3').text(heading);
     figure.find('p').text(copy);
@@ -108,4 +120,32 @@ export async function evidence($) {
     output.find('.a-traces').append(trace);
   }
   return output;
+}
+
+// Both states use the public Workspace sample, with a single, explicit change.
+// The diagram is baked into the document and does not read a visitor's files.
+export async function fingerprintChart($) {
+  if (!SAMPLE.endsWith('\n')) throw Error('Review the sample fingerprint illustration');
+  const chart = $(`<fieldset class="a-digest">
+    <legend>One line break changes the fingerprint.</legend>
+    <p>Compare the workspace sample with a copy missing its final line break. Each bar shows one SHA-256 byte, from 0 to 255.</p>
+    <div class="a-versions">
+      <label><input type="radio" name="digest" value="original" checked>Original</label>
+      <label><input type="radio" name="digest" value="shorter">Without line break</label>
+    </div>
+    <div class="a-digests" aria-live="polite" aria-atomic="true"></div>
+  </fieldset>`);
+  for (const data of [SAMPLE,SAMPLE.slice(0,-1)]) {
+    const bytes = new TextEncoder().encode(data);
+    const hex = await fingerprint(bytes,webcrypto);
+    const group = $('<div><svg aria-hidden="true" viewBox="0 0 382 90" preserveAspectRatio="none"></svg><code></code></div>');
+    group.find('code').text(hex);
+    const bars = Array.from(Buffer.from(hex, 'hex'), (value,i) => {
+      const height = Math.round(value/255*900)/10;
+      return `<rect x="${i*12}" y="${(90-height).toFixed(1)}" width="10" height="${height}" rx="1.5"/>`;
+    });
+    group.find('svg').html(bars.join(''));
+    chart.find('.a-digests').append(group);
+  }
+  return chart;
 }
