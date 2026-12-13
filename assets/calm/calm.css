@@ -256,10 +256,3 @@ html[data-theme]:not(#_):not(#_) body:not(.mg-pro) #navbar #navLinks:not([hidden
 }
 html[data-theme]:not(#_):not(#_) body:not(.mg-pro) #navbar #navLinks:not([hidden]) :is(a,button){color:var(--site-text)!important}
 html[data-theme]:not(#_):not(#_) body:not(.mg-pro) #navbar #navLinks:not([hidden]) :is(a,button):is(:hover,:focus-visible,[aria-current=page]){background:var(--site-selection)!important}
-
-@layer public-controls {
-  [data-theme=light] main .fact > dt,
-  [data-theme=light] .download-page main :is(.release-tags > span,details > summary) {
-    color:var(--site-text) !important;
-  }
-}
