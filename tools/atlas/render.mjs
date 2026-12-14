@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
+import { collect, connect, loadAssistant } from './concierge.mjs';
 import { landing } from './home.mjs';
 import { interior } from './pages.mjs';
 
@@ -45,13 +46,14 @@ function shell($, page) {
   }
 }
 
+const library = [];
 let count = 0;
 for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.html'))) {
   const file = join(root, page);
   const html = readFileSync(file, 'utf8');
   // Standalone app roots keep their own navigation and authentication controls.
   if (page === 'ai/index.html' || page === 'game-scam-guard/index.html') {
-    writeFileSync(file,html.replace('</head>',css('foundation')+css('apps')+'</head>'));
+    writeFileSync(file,html.replace('</head>',css('foundation')+css('apps')+loadAssistant+'</head>'));
     continue;
   }
   if (!html.includes('data-shared-header=')) continue;
@@ -79,7 +81,11 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   if (home) $('head').append(css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
+  collect($, page, library);
+  connect($, page);
   writeFileSync(file,$.html());
   count++;
 }
 console.log('Public design system:',count,'pages');
+
+writeFileSync(join(root,'assets/atlas/library.json'), JSON.stringify(library));
