@@ -307,7 +307,14 @@ async function verify() {
   await work.locator('.one-top a').click();
   await work.locator('.one-photo').first().click();
   await work.locator('.one-view[open] img').waitFor();
+  await work.locator('.one-zoom').click();
+  assert.equal(await work.locator('.one-zoom').getAttribute('aria-pressed'),'true');
   await work.keyboard.press('Escape');
+  const report = await work.evaluate(async()=> (await fetch('/release/malguard-current-release.json')).json());
+  const ledger = work.locator('#release-record');
+  await ledger.locator('summary').click();
+  assert.equal(await ledger.locator('code').innerText(),report.sha256);
+  assert.deepEqual(await ledger.locator('dd b').allInnerTexts(),['linux','windows'].map(os=>report.verification[os].passed.toLocaleString('en-US')));
   const sampleHash = await work.locator('.one-report samp').last().innerText();
   await work.locator('.one-run').last().click();
   await work.locator('#workspace-file-result').filter({hasText:sampleHash}).waitFor();

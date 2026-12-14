@@ -11,6 +11,15 @@
   const viewer = document.querySelector('.one-view');
   if (viewer?.showModal) {
     const image = viewer.querySelector('img');
+    const zoom = viewer.querySelector('.one-zoom');
+    function magnify(on) {
+      zoom.setAttribute('aria-pressed', String(on));
+      viewer.classList.toggle('one-large',on);
+      image.parentElement.scrollTo(0,0);
+    }
+    zoom.addEventListener('click',()=>magnify(!viewer.classList.contains('one-large')));
+    image.addEventListener('click',()=>zoom.click());
+    viewer.addEventListener('close',()=>magnify(false));
     document.querySelectorAll('.one-photo').forEach(link => link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();

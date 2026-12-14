@@ -1,10 +1,10 @@
-import { compose } from './one.mjs';
 /** Build static components from reviewed page fragments. No rendering dependency in the browser. */
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 import { collect, connect, loadAssistant } from './concierge.mjs';
 import { editorial } from './editorial.mjs';
+import { compose, releaseRecord } from './one.mjs';
 import { landing } from './home.mjs';
 import { interior } from './pages.mjs';
 
@@ -12,6 +12,10 @@ const root = process.argv[2];
 if (!root || !readFileSync(join(root, 'index.html'), 'utf8').includes('data-shared-header')) {
   throw Error('Run after the public header build');
 }
+const record = releaseRecord(
+  JSON.parse(readFileSync(join(root,'release/malguard-current-release.json'),'utf8')),
+  readFileSync(join(root,'release/MalGuard-Setup-x64.exe'))
+);
 const css = name => '<link rel="stylesheet" href="/assets/atlas/'+name+'.css">';
 const icon = (path) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">'+path+'</svg>';
 
@@ -86,7 +90,7 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   connect($, page);
   editorial($, page);
   $('head').append(css('edition'));
-  compose($,page);
+  compose($,page,record);
   $('head').append(css('one'),'<script defer src="/assets/atlas/one.js"></script>');
   writeFileSync(file,$.html());
   count++;

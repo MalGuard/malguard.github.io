@@ -81,12 +81,12 @@
     button.addEventListener('click', () => select(i));
     radios[i].addEventListener('change', () => select(i, false));
   });
-  // Decode the alternate after the lead image, before a visitor starts dragging.
-  const [original, alternate] = picture.querySelectorAll('img');
-  original.decode().then(() => alternate.decode()).catch(() => {
-    // The full digest remains usable even if an illustration fails to load.
-    scene.hidden = true;
-  });
+  // WebKit can reject decode() before a lazy image has started loading.
+  // Hide only on a real image error. The digest controls remain usable.
+  for (const image of picture.querySelectorAll('img')) {
+    image.addEventListener('error', () => { scene.hidden = true; }, {once:true});
+    if (image.complete && !image.naturalWidth) scene.hidden = true;
+  }
   picture.disabled = false;
   picture.addEventListener('click', event => {
     if (!dragged || !event.detail) select(1 - selected);

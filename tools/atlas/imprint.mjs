@@ -25,7 +25,7 @@ export function fileImprint($,pair) {
   for (const [i,{art,hex,size}] of pair.entries()) {
     if (!existsSync(new URL('../..'+art,import.meta.url))) throw Error('Render the new sample '+art);
     const img = $('<img alt="" width="1620" height="1320" decoding="async" draggable="false">');
-    img.attr('src',art).attr('fetchpriority',i?'low':'high');
+    img.attr('src',art).attr({fetchpriority:'low',loading:'lazy'});
     const short = hex.slice(0,7)+'…'+hex.slice(-6);
     view.find('.a-impression').append(img);
     view.find('.a-switch button').eq(i).attr({'data-summary':short,'data-bytes':size});

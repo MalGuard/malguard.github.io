@@ -37,7 +37,7 @@ function results(){
       </article>`).join('')}
     <div class="one-notes"><span>Captured in MalGuard Workspace with fixed samples.</span>
       <a href="/security-evidence.html">Public evidence ↗</a><a href="/trust.html#limitations">What results mean ↗</a></div>
-    <dialog class="one-view" aria-label="Workspace screenshot"><form method="dialog"><button aria-label="Close screenshot">×</button></form><img alt=""></dialog>
+    <dialog class="one-view" aria-label="Workspace screenshot"><form method="dialog"><button aria-label="Close screenshot">×</button><button type="button" class="one-zoom" aria-pressed="false">Zoom</button></form><div tabindex="0" role="region" aria-label="Screenshot"><img alt=""></div></dialog>
   </section>`;
 }
 
@@ -77,9 +77,14 @@ function workbench($){
   $('#workspace-link-form').after('<a class="one-example" href="#example-link">Try a sample address</a>');
   panel.find('h1').wrap('<div class="one-top"></div>').after('<a href="/#results">Sample results '+icon('arrow')+'</a>');
 }
-export function compose($,page){
+export function compose($,page,record){
+  if (page==='trust.html') $('.mg-verify').attr('id','compare-digests');
   $('body').addClass('one');
-  if(page==='index.html') home($);
+  if(page==='index.html'){
+    home($);
+    $('.one-proof').before($(record).addClass('a-wrap'));
+  }
+  if(page==='trust.html' || page==='security-evidence.html') $('.a-intro').after(record);
   if(page==='workspace/index.html') workbench($);
   $('.a-mast .home-menu nav a[href="/trust.html"],.a-mast .nav-links a[href="/trust.html"]').first().before('<a href="/#results">Sample results</a>');
   $('.a-footer nav a[href="/trust.html"]').first().after('<a href="/#results">Sample results</a>');
@@ -88,7 +93,35 @@ export function compose($,page){
     $('main h1').first().text('Inside MalGuard.').after(launch());
   }
   if(['trust.html','tools.html','docs.html','security-evidence.html','products.html','gta-guard.html','game-scam-guard.html','download.html'].includes(page)){
-    const slot=$('main .a-intro,main .a-app-spread,main h1').first();
+    const slot=page==='products.html' ? $('.a-collection') :
+      page==='trust.html'||page==='security-evidence.html' ? $('#release-record') :
+      $('main .a-intro,main .a-app-spread,main h1').first();
     slot.after('<aside class="one-discover"><a href="/#results"><img src="/assets/atlas/result-link.webp" alt="" width="208" height="127" loading="lazy"><span>Sample results<strong>See how MalGuard checks a link and a file.</strong></span>'+icon('arrow')+'</a></aside>');
   }
+}
+
+// Counts are reported by the versioned project manifest. Only the file size
+// and checksum are verified again by this build. No scanner is executed here.
+export function releaseRecord(release, bytes){
+  const {version, verification, sha256, size, authenticodeSigned} = release;
+  if (!/^\d+(\.\d+){2}$/.test(version) || typeof authenticodeSigned!=='boolean'
+      || bytes.length !== size || createHash('sha256').update(bytes).digest('hex') !== sha256)
+    throw Error('Cannot publish an inconsistent release record');
+  const tests = ['Linux','Windows'].map(platform=>{
+    const {passed, skipped}=verification[platform.toLowerCase()];
+    if (![passed,skipped].every(n=>Number.isSafeInteger(n) && n>=0)) throw Error('Invalid release test counts');
+    return `<div><dt>${platform}</dt><dd><b>${passed.toLocaleString('en-US')}</b> passed<span>${skipped} skipped</span></dd></div>`;
+  }).join('');
+  return `<section class="one-ledger" id="release-record" aria-labelledby="record-heading">
+    <div><p class="eyebrow">Project report / v${version}</p>
+      <h2 id="record-heading">Release checks.</h2>
+      <p>MalGuard’s engineering tests cover the software build. They do not measure malware detection accuracy.</p>
+      <a href="/release/malguard-current-release.json">View source data ↗</a>
+    </div>
+    <div><dl>${tests}</dl>
+      <details><summary>Windows installer · ${authenticodeSigned?'Signed':'Unsigned preview'}</summary>
+      <p>The site build checked the installer size (${size.toLocaleString('en-US')} bytes) and SHA-256 against the release record. A matching hash confirms file integrity, not publisher identity.</p>
+      <code>${sha256}</code><a href="/trust.html#compare-digests">Compare fingerprints →</a>
+      </details>
+    </div></section>`;
 }

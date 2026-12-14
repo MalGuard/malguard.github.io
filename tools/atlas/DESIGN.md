@@ -28,7 +28,7 @@ The variable Manrope WOFF2 in `assets/fonts/` is the full local `manrope.ttf` fa
 
 `imprint.mjs` pairs two renders with the first eight characters of their SHA-256 digests. The build looks up the corresponding images and stops if one is missing. Both rendered images are static assets. A visitor can tap, press Space, or drag horizontally across the image. No fingerprint sensor, uploaded file, account or external service is involved.
 
-`imprint.js` synchronizes the opening comparison and the byte chart. The final line feed is the only change between the inputs. A range input selects the same byte position in either SHA-256 output. The chart and the hexadecimal string show the actual digest. The ridge patterns are an artistic interpretation seeded by that digest. The illustration conveys no security verdict.
+`imprint.js` synchronizes the interactive comparison and the byte chart. The final line feed is the only change between the inputs. A range input selects the same byte position in either SHA-256 output. The chart and the hexadecimal string show the actual digest. The ridge patterns are an artistic interpretation seeded by that digest. The illustration conveys no security verdict.
 
 If the workspace sample changes, regenerate both WebP files from the updated sample before rebuilding. The optional art source in the handoff archive runs offline and is independent of the web build.
 
@@ -46,3 +46,11 @@ The opening fingerprint and the inspector use separate samples. The latter is `s
 - `concierge.mjs` indexes public prose during the build. Site guides in `answers.mjs` use local matching and retrieval, with no external inference. A local inspection can share its three check flags and mode with the guide, never the entered address. Only the displayed hostname and scheme are derived from that input.
 - `assistant.js` serves the guest dialog at `#ask-ai`. It reuses the app’s on-device model loader and anonymous chat client. Model use requires explicit selection and submission. No chat is persisted by this dialog. The local model requires WebGPU and downloads about 985 MB on first use. The static review does not supply online model, account or live scan services.
 - Run `node tests/atlas-assistant.mjs` with the same loopback environment as the UI suite. Only this test stubs the remote chat transport. It checks the anonymous request body and verifies no address or earlier question can enter it.
+
+## Reproducible results
+
+The last public composition step lives in `one.mjs`. The landing page, trust center and security evidence reference share one release record. The build compares the Windows installer bytes against the public release manifest and fails on any discrepancy. Linux and Windows test counts come from that manifest and include skipped checks. They describe engineering tests only.
+
+Workspace uses the original handlers. The only shortcuts that run examples are `#example-link` for the literal HTTP example and `#example-file` for the bundled text. No address, file or command is taken from a query string. Direct panel links work with the other workspace fragments.
+
+The two report pictures are captures of `.one-console` in Chromium at 1194 × 1000 CSS pixels and double device scale. Use the dark theme for the example address and light for the example file. Wait for fonts and results. Regenerate the WebPs when changing the tool or sample, update dimensions in the template, and run both browser suites again. The optional handoff includes the capture script. The hero is a separately rendered decorative surface.
