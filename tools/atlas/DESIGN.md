@@ -54,3 +54,17 @@ The last public composition step lives in `one.mjs`. The landing page, trust cen
 Workspace uses the original handlers. The only shortcuts that run examples are `#example-link` for the literal HTTP example and `#example-file` for the bundled text. No address, file or command is taken from a query string. Direct panel links work with the other workspace fragments.
 
 The two report pictures are captures of `.one-console` in Chromium at 1194 × 1000 CSS pixels and double device scale. Use the dark theme for the example address and light for the example file. Wait for fonts and results. Regenerate the WebPs when changing the tool or sample, update dimensions in the template, and run both browser suites again. The optional handoff includes the capture script. The hero is a separately rendered decorative surface.
+
+## Local check and gallery
+
+The first action reads only the address in the browser. A bare domain is parsed with an assumed HTTPS scheme, recorded as a reason to review. Never count that assumption as proof of encryption. The advanced inspector and GTA VI page have additional, explicitly separate rules.
+
+For review, run these against the local build in addition to the existing suites. The journeys use six exact viewport sizes in light and dark. They block remote calls and simulate an unavailable model. Set CAPTURE_DIR to a local folder to save screenshots. Use a secure loopback origin for WebKit if required by Web Crypto.
+
+```sh
+node --test tests/unified-workspace-local.test.cjs
+node tests/atlas-journeys.mjs
+node tests/atlas-journeys.mjs --webkit
+```
+
+Refresh the eight complete browser captures with `node tests/atlas-captures.mjs` after building, then rebuild. The capture script uses ImageMagick 7. Gallery and sample results share the same sources and read the encoded dimensions when rendering.

@@ -1,0 +1,129 @@
+/** Browser checks with disposable local data. External requests are blocked. */
+import assert from 'node:assert/strict';
+import {chromium,webkit} from 'playwright';
+import {existsSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import workspace from '../assets/unified-web/workspace.js';
+const {SAMPLE}=workspace;
+const sizes=[[390,844],[834,1194],[1194,834],[1280,800],[1440,900],[1920,1080]];
+const useWebKit=process.argv.includes('--webkit');
+const base=new URL(process.env.ATLAS_URL || 'http://localhost:8112');
+assert(['localhost','127.0.0.1'].includes(base.hostname));
+const browser=useWebKit?await webkit.launch({executablePath:webkit.executablePath()}):await chromium.launch({executablePath:process.env.CHROMIUM || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
+const folder=process.env.CAPTURE_DIR;
+if(folder)mkdirSync(folder,{recursive:true});
+try {
+ for(const [width,height] of sizes)for(const theme of ['light','dark']){
+  const name=width+'x'+height+'-'+theme;
+  const touch=width<=1194;
+  const p=await browser.newPage({viewport:{width,height},colorScheme:theme,hasTouch:touch,reducedMotion:'reduce',ignoreHTTPSErrors:process.env.ATLAS_LOCAL_TLS==='1'});
+  p.setDefaultTimeout(7500);
+  const errors=[];
+  let step='';
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(t=>{if(window===top)localStorage.setItem('malguard-theme',t)},theme);
+  await p.route('**/*',r=>{
+    const url=new URL(r.request().url());
+    if(url.pathname.startsWith('/api/'))return r.abort();
+    if(url.origin===base.origin)return r.continue();
+    if(url.hostname==='example.org')errors.push('Contacted sample host');
+    return r.abort();
+  });
+  const l=s=>p.locator(s).first();
+  const act=async s=>touch?l(s).tap():l(s).click();
+  async function check(id,selector,photo=true){
+    step=id;
+    if(selector)await l(selector).evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await p.evaluate(()=>document.fonts.ready);
+    const issues=await p.evaluate(()=>{
+      const bad=[];
+      if(document.documentElement.scrollWidth>innerWidth+1)bad.push('horizontal overflow');
+      const boxes=[...document.querySelectorAll('button,.mg-ask,.one-run,.gta6-steps li>span,.gta6-actions a')].filter(el=>el.offsetWidth&&!el.closest('[hidden],dialog:not([open])'));
+      for(const el of boxes)if(el.scrollWidth>el.clientWidth+4 && el.clientWidth>0)bad.push(el.className+' overflow '+el.textContent.slice(0,22));
+      return bad;
+    });
+    assert.deepEqual(issues,[],id+': '+issues);
+    if(folder&&photo&&touch) await p.waitForTimeout(170);
+    if(folder&&photo)await p.screenshot({path:folder+'/'+name+'-'+id+'.jpg',quality:85});
+  }
+  async function go(url){
+    step=url;
+    await p.goto(new URL(url,base).href);
+    await p.evaluate(async()=>{await document.fonts.ready;});
+    assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
+  }
+  try{
+    await go('/');await check('home');
+    await act('#quick-sample');await check('sample');
+    assert.match(await l('#quick-output').innerText(),/2 of 3/);
+    await l('#quick-url').fill('bad link');await l('#quick-url').press('Enter');
+    assert.equal(await l('#quick-url').getAttribute('aria-invalid'),'true');
+    await l('#quick-url').fill('https://example.org');await l('#quick-url').press('Enter');
+    assert.match(await l('#quick-output').innerText(),/3 of 3/);
+    await act('.check-index a[href="#results"]');await check('results','.one-report');
+    await act('.one-run');await l('#workspace-check-list [data-outcome=review]').waitFor();await check('workspace');
+    await act('.workspace-jumps [href="#files"]');
+    await act('#workspace-fingerprint');assert.match(await l('#workspace-file-result').textContent(),/Choose a file/);
+    for(const [button,data] of [['#workspace-sample',SAMPLE],['#workspace-short',SAMPLE.slice(0,-1)],['','hello']]){
+      if(button)await act(button);
+      else{
+        await l('#workspace-file').setInputFiles({name:'hello.txt',mimeType:'text/plain',buffer:Buffer.from(data)});
+        await act('#workspace-fingerprint');
+      }
+      const digest=createHash('sha256').update(data).digest('hex');
+      await p.locator('#workspace-file-result').filter({hasText:digest}).waitFor();
+      if(button==='#workspace-short')await check('files','#workspace-file-result');
+    }
+    await go('/tools.html');await act('#tools-example');assert.match(await l('#urlResult').textContent(),/HTTP provides/);
+    await l('#urlInput').fill('example.org');await l('#urlInput').press('Enter');
+    assert.match(await l('#urlResult').textContent(),/assumed/);await check('tools','#link-inspector');
+    await go('/docs.html');await check('docs');
+    await l('#mg-filter').fill('zzz-no-match');assert.equal(await p.locator('[data-topic]:visible').count(),0);
+    await l('#mg-filter').fill('Browser tools');assert(await p.locator('[data-topic]:visible').count()>0);
+    await go('/trust.html');await check('trust');
+    const inputs=p.locator('.mg-verify input');
+    await inputs.first().fill('a'.repeat(64));await inputs.last().fill('b'.repeat(64));assert.match(await l('.mg-verify output').innerText(),/differ/);
+    await inputs.last().fill('a'.repeat(64));assert.match(await l('.mg-verify output').innerText(),/match/);
+    await go('/gallery.html');await p.locator('.gallery-shot img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode()})));
+    assert.equal(await p.locator('.gallery-shot img').count(),4);await check('gallery','.gallery-shot');
+    await go('/gta6-security.html');await check('gta');
+    const rect=await l('.gta6-ring').boundingBox(),actions=await l('.gta6-actions').boundingBox();
+    assert(Math.abs(rect.width-rect.height)<3);
+    assert(rect.x>actions.x+actions.width||rect.y>actions.y+actions.height+14);
+    await act('.gta6-actions .primary');
+    const field=l('#gta6-url-input');
+    for(const [id,value,expect] of [['domain','example.org',/HTTPS assumed/],['full','https://example.org',/No obvious/],['invalid','oops !',/No checks ran/],['empty','',/Enter a domain/]]){
+      await field.fill(value);await act('#gta6-url-form [type=submit]');
+      assert.match(await l('#gta6-url-result').innerText(),expect);await check(id,'#gta6-url-result',id!=='empty');
+    }
+    await act('#gta-example');assert.match(await l('#gta6-url-result').innerText(),/gta6.example.org/);
+    await check('checklist','.gta6-steps');await check('research','.gta6-research');
+    await check('bottom','.mg-help');
+    for(const selector of ['.mg-help .mg-ask','#navbar .mg-ask']){
+      step=selector;
+      const btn=l(selector);assert.equal((await btn.innerText()).trim(),'Ask AI');
+      assert(await btn.evaluate(e=>{const s=getComputedStyle(e);return s.color!==s.backgroundColor&&s.visibility==='visible'&&s.opacity!=='0'}));
+      await act(selector);await p.waitForSelector('.ask-panel[open] textarea:focus');
+      assert.equal(await l('.ask-panel select').inputValue(),'guides');
+      if(selector.startsWith('.')){
+        await l('.ask-panel textarea').fill('چطور یک ماد را بررسی کنم؟');await p.keyboard.press('Enter');
+        await l('.ask-answer[dir=rtl] a').waitFor();await check('ask');
+        await p.keyboard.press('Escape');
+      }else{
+        await l('.ask-panel select').selectOption('cloud');await l('.ask-panel textarea').fill('Test retry');
+        await p.keyboard.press('Enter');await p.waitForSelector('.ask-answer:has-text("unavailable")');
+        assert.equal(await l('.ask-panel textarea').inputValue(),'Test retry');await check('retry');
+        await l('.ask-panel select').selectOption('guides');await act('.ask-box button');
+        await p.waitForSelector('.ask-panel textarea:not([readonly])');
+        assert.equal(await l('.ask-panel textarea').inputValue(),'');
+        await act('.ask-exit');
+      }
+      await p.waitForSelector('.ask-panel',{state:'hidden'});
+      assert(await btn.evaluate(e=>e===document.activeElement),'return focus');
+    }
+    step='Menu';await act('#menuBtn');await p.waitForSelector('#navLinks a[href="/gallery.html"]:visible');await act('#menuBtn');
+    assert.deepEqual(errors,[]);console.log('PASS',name);
+  }catch(e){console.error('FAIL',name,step,e.message.slice(0,245),e.stack.split('\n').find(x=>x.includes('journeys')));process.exitCode=1;}
+  finally{await p.close()}
+ }
+}finally{await browser.close()}

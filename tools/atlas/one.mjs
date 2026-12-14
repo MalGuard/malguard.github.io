@@ -79,6 +79,7 @@ function home($){
   $('.a-introduction .a-scene-lead').text('Review an address in this device preview. The site guide explains the rules in English or Persian.');
   $('.a-toolbar .demo-brand span').text('Sample checks');
   $('.a-console .chiprow').after('<small class="policy-label" hidden>Policy simulation · no action runs</small>');
+  $('.search-links').prepend('<a href="/gallery.html" data-search-terms="gallery screenshots تصاویر"><strong>Product gallery</strong><span>Link and file examples</span></a><a href="/#results" data-search-terms="sample results نتایج"><strong>Sample results</strong><span>Repeat a local check</span></a>');
   $('.one-notes').append('<a href="/gallery.html">Product gallery</a>');
 }
 function workbench($){

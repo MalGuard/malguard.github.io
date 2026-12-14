@@ -43,11 +43,11 @@
     offer.form.requestSubmit();
   };
   const advanced=document.querySelector('#urlInput');
-  if(advanced){
-    const button=document.querySelector('#inspectButton');
+  const inspectButton=document.querySelector('#inspectButton,#scanUrl');
+  if(advanced && inspectButton){
     advanced.addEventListener('input',()=>document.querySelector('#urlResult').textContent='Ready to inspect.');
-    advanced.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();button.click();}});
-    document.querySelector('#tools-example').onclick=()=>{advanced.value='http://example.org';button.click();};
+    advanced.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inspectButton.click();}});
+    document.querySelector('#tools-example')?.addEventListener('click',()=>{advanced.value='http://example.org';inspectButton.click();});
   }
   const desk = document.querySelector('.one-work');
   if (!desk) return;
