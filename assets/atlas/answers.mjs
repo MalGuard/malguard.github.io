@@ -37,8 +37,8 @@ export async function answer(question,page) {
     const body=new Set(tokens(text)), header=new Set(tokens(title+' '+heading));
     let rank=0;
     for(const word of words) rank+=(body.has(word)?2:0)+(header.has(word)?1:0);
-    if(rank>=Math.max(2,words.size*.8) && rank+(here?.5:0)>score) {
-      score=rank+(here?.5:0);best=[text,path];
+    if(rank>=Math.max(2,words.size*.8) && rank+(here ? 0.5 : 0)>score) {
+      score=rank+(here ? 0.5 : 0);best=[text,path];
     }
   }
   if (best) return best;

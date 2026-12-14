@@ -1,5 +1,4 @@
-/* Each answer is written for a fixed demonstration, never a request to a model.
-   The only state shared with the scanner is the latest completed local check. */
+// Local explanations use inspection data. Ask AI is separate and receives only typed questions.
 (() => {
   const panel = document.querySelector('#product-demo');
   const scene = document.querySelector('#malguard-ai-preview');
@@ -85,6 +84,43 @@
     'AI Action': [['Draft','Scope','Approval'],['پیش‌نویس','محدوده','تأیید']],
     Agent: [['Read','Scope','Approval'],['خواندن','محدوده','تأیید']]
   };
+  // Only the parsed host is shown. Never copy a path, query, password or user input into Ask AI.
+  const test = chat.querySelector('.a-test-address');
+  const field = test.querySelector('input');
+  const status = test.querySelector('output');
+  const device = scene.querySelector('.a-display');
+  const choices = scene.querySelectorAll('[data-device]');
+  choices.forEach(button => button.addEventListener('click',()=>{
+    const pad = button.dataset.device === 'pad';
+    choices.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+    device.classList.toggle('is-pad',pad);
+    device.querySelector('.a-device-label').textContent=pad?'iPad Pro 13″ (M5) · Silver':'iPhone 18 Pro Max · Silver';
+  }));
+  function addressQuestions() {
+    const n=checks.filter(check=>check.ok).length;
+    const reasons = ['Unencrypted HTTP','Embedded sign-in details','Unusual hostname'];
+    const persian = ['اتصال رمزگذاری‌نشده','اطلاعات ورود در نشانی','نام میزبان غیرمعمول'];
+    const issues = list=>list.filter((_,i)=>!checks[i].ok);
+    return [
+      ['What did the address show?',n+' of 3 checks passed. '+(n===3?'No structural warnings. Page content was not checked.':issues(reasons).join(' · ')),
+       'نتیجهٔ بررسی نشانی چیست؟',n+' مورد از ۳ بررسی قبول شد. '+(n===3?'در ساختار نشانی هشداری نبود. محتوای سایت بررسی نشد.':issues(persian).join('، '))],
+      ['What was checked?',checks.map(c=>c.detail).join(' '),'چه چیزهایی بررسی شد؟','نوع اتصال، وجود اطلاعات ورود و ساختار نام میزبان بررسی شد.'],
+      ['Did you visit the site?','No. This check parsed the address in your browser. It did not load a page or verify a certificate.',
+       'سایت را باز کردی؟','خیر. نشانی در مرورگر خودت بررسی شد. صفحه باز نشد و گواهی آن هم بررسی نشد.']
+    ];
+  }
+  test.addEventListener('submit',e=>{
+    e.preventDefault();
+    const output=window.MalGuardLinkPreview.inspect(field.value);
+    if (!output.checks.length) {
+      status.textContent=fa?'نشانی را با http:// یا https:// وارد کن.':output.heading;
+      return;
+    }
+    const url=new URL(field.value.trim());
+    field.value='';
+    explain({mode:'Link',sample:url.origin,output,personal:true});
+    chat.querySelector('.a-conversation').scrollTop=0;
+  });
   let checks = [];
   let fa = false;
   let topic = 'Link';
@@ -93,7 +129,7 @@
   let attachment = '';
   function show(index) {
     turn = index;
-    const q = questions[topic];
+    const q = topic==='Personal' ? addressQuestions() : questions[topic];
     const start = fa ? 2 : 0;
     chat.lang = fa ? 'fa' : 'en';
     chat.dir = fa ? 'rtl' : 'ltr';
@@ -130,15 +166,20 @@
       button.textContent = q[options[i]][start];
     });
     chat.querySelector('.a-follow-ups').setAttribute('aria-label',fa ? 'سؤال بعدی' : 'Ask a follow-up');
-    chat.querySelector('.a-script-note').textContent = fa ?
-      'پاسخ‌های نمونه، بدون اتصال به مدل' : 'Sample answers · No model connected';
+    test.querySelector('label').textContent=fa?'بررسی نشانی دیگر':'Check another address';
+    test.querySelector('button').textContent=fa?'بررسی':'Check';
+    chat.querySelector('.ask-inline input').placeholder=fa?'سؤالت را بنویس…':'Ask a question…';
+    chat.querySelector('.a-script-note').textContent=topic==='Personal' ?
+      (fa?'بررسی محلی نشانی':'Local address check') : (fa?'توضیح نمونه':'Sample explanation');
   }
   function explain(detail) {
+    status.textContent='';
     checks = detail.output.checks;
     mode = detail.mode;
     topic = mode;
     if (mode === 'Link' && detail.sample.startsWith('http:')) topic = 'HTTP';
     if (mode === 'File' && !detail.output.checks[2]?.ok) topic = 'NoHash';
+    if(detail.personal) topic='Personal';
     const visual = Array.from(panel.querySelectorAll('[data-object]')).find(el=>el.dataset.object===mode);
     thread.querySelector('img').src = visual.getAttribute('src');
     attachment = detail.sample;

@@ -81,13 +81,18 @@ export function assistant($, ai) {
     <div class="a-wrap">
       <div class="a-introduction">
         <p class="a-ai-label"><img width="30" height="30" src="/assets/unified-web/malguard.svg" alt="">MalGuard AI</p>
-        <h2 id="ai-title">What does it <br><em>really mean?</em></h2>
-        <p class="a-scene-lead">Choose a follow-up to see what your last check tells you and what it leaves out.</p>
-        <div class="a-ai-actions"></div>
+        <h2 id="ai-title">One question.<br><em>A closer look.</em></h2>
+        <p class="a-scene-lead">Check a link here, then ask about the result. The address stays in your browser.</p>
+        <div class="a-device-choice" role="group" aria-label="Screen preview">
+          <button type="button" data-device="phone" aria-pressed="true">iPhone</button>
+          <button type="button" data-device="pad" aria-pressed="false">iPad</button>
+        </div><div class="a-ai-actions"></div>
         <details class="a-platforms"><summary>About MalGuard AI</summary></details>
         <button type="button" class="a-build-open a-external" aria-haspopup="dialog">Explore the coding demo</button>
       </div>
-      <div class="a-handset">
+      <div class="a-display">
+        <div class="a-handset">
+        <div class="a-rail" aria-hidden="true"></div>
         <div class="a-glass" role="region" aria-label="Sample conversation" tabindex="-1">
           <div class="a-camera" aria-hidden="true"></div>
           <div class="a-chat-bar">
@@ -97,6 +102,13 @@ export function assistant($, ai) {
             <span dir="ltr">MalGuard AI</span>
             <button type="button" class="a-language" lang="fa">فارسی</button>
           </div>
+          <div class="a-conversation" role="region" aria-label="Address check and explanation" tabindex="0">
+          <form class="a-test-address" autocomplete="off">
+            <label for="device-url">Check a different address</label>
+            <div><input id="device-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="2048" placeholder="https://example.com" dir="ltr" required>
+              <button type="submit">Check</button></div>
+            <output aria-live="polite"></output>
+          </form>
           <div class="a-thread" aria-live="polite" aria-atomic="true">
             <div class="a-message">
               <div class="a-attachment"><img alt="" width="40" height="36" loading="lazy" src="/assets/atlas/studio/link.webp"><bdi dir="ltr"></bdi></div>
@@ -112,13 +124,20 @@ export function assistant($, ai) {
             <button type="button"></button><button type="button"></button>
           </div>
           <p class="a-script-note"></p>
+          </div>
+          <form class="ask-inline" autocomplete="off">
+            <input maxlength="1200" aria-label="Ask about MalGuard" dir="auto" placeholder="Ask a question…" required>
+            <button type="submit" aria-haspopup="dialog">Ask AI</button>
+          </form>
           <noscript>Follow-up questions require JavaScript.</noscript>
         </div>
+        </div>
+        <p class="a-device-label">iPhone 18 Pro Max · Silver</p>
       </div>
     </div>
   </section>`);
   const actions = scene.find('.a-ai-actions');
-  actions.append(ai.find('.mg-ai-open'),ai.find('.mg-ai-download').addClass('a-external').text('Platform options'));
+  actions.append(ai.find('.mg-ai-open').attr({'data-ask':'','aria-haspopup':'dialog'}).text('Ask AI'), $('<a href="/ai/">Full assistant</a>'));
   scene.find('.a-platforms').append(ai.find('.product-copy > p'),ai.find('.mg-ai-spec-list'));
   const code = $(`<dialog class="a-example" aria-labelledby="coding-demo">
     <header><h2 id="coding-demo">Coding example</h2><form method="dialog">
