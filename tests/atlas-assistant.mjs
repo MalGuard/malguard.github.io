@@ -88,6 +88,10 @@ try {
     await get('#mg-filter').fill('Browser tools');
     assert(await page.locator('[data-topic]:visible').count()>0);
     await go('/workspace/');
+    await click('.one-example');
+    await page.waitForSelector('#workspace-check-list [data-outcome=review]');
+    assert.equal(await page.locator('#workspace-check-list [data-outcome=pass]').count(),2);
+    await click('.workspace-jumps a[href="#files"]');
     await click('#workspace-sample');
     await page.waitForSelector('.mg-hex:visible');
     assert.equal(await page.locator('.mg-hex i').count(),32);

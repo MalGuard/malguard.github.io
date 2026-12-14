@@ -1,3 +1,4 @@
+import { compose } from './one.mjs';
 /** Build static components from reviewed page fragments. No rendering dependency in the browser. */
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,10 +71,9 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
         (home && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','product-cards.css','sitewide.css'].includes(file))) $(node).remove();
   });
   if (home) {
-    const art = await landing($);
+    await landing($);
     $('script[src^="/assets/unified-web/site.js"]').attr('src','/assets/unified-web/site.js?v=studio1');
     $('head').find('title').after(
-      '<link rel="preload" as="image" href="'+art+'">',
       '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/manrope-variable.woff2">',
       '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/editorial/source-serif-4.woff2">'
     );
@@ -86,6 +86,8 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   connect($, page);
   editorial($, page);
   $('head').append(css('edition'));
+  compose($,page);
+  $('head').append(css('one'),'<script defer src="/assets/atlas/one.js"></script>');
   writeFileSync(file,$.html());
   count++;
 }
