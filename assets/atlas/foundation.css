@@ -1,14 +1,21 @@
 /* One public surface, type scale and interaction contract. */
 @font-face {
   font-family: Atlas;
-  src: url("../fonts/manrope-variable.woff2") format("woff2");
-  font-weight: 200 800;
+  src: url("../editorial/source-sans-3.woff2") format("woff2");
+  font-weight: 200 900;
   font-display: swap;
 }
 @font-face {
   font-family: Editorial;
   src: url("../editorial/source-serif-4.woff2") format("woff2");
   font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Editorial;
+  src: url("../editorial/source-serif-4-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -20,16 +27,16 @@
 }
 :root {
   color-scheme: light;
-  --paper: #f7f8f8;
-  --ink: #121416;
-  --text: #43484d;
-  --quiet: #61676b;
-  --rule: #dedfe1;
-  --keyline: #85888c;
+  --paper: #faf8f2;
+  --ink: #122822;
+  --text: #3e504a;
+  --quiet: #58665e;
+  --rule: #d8dcd3;
+  --keyline: #7a857c;
   --surface: #fff;
-  --wash: #eef0f1;
-  --accent: #006745;
-  --tint: #def3e8;
+  --wash: #f0eee6;
+  --accent: #115e49;
+  --tint: #dfefe6;
   --focus: #087453;
   --sunset: #8d1c38;
   --blush: #f7e6e9;
@@ -55,15 +62,15 @@
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #080909;
-  --ink: #f6f7f8;
-  --text: #c3c6c8;
-  --quiet: #a7aaaf;
-  --rule: #303235;
-  --keyline: #787b7e;
-  --surface: #141516;
-  --wash: #1d1f20;
-  --accent: #82e4b7;
+  --paper: #081613;
+  --ink: #faf5e9;
+  --text: #c3cec6;
+  --quiet: #abb9b3;
+  --rule: #293f39;
+  --keyline: #768881;
+  --surface: #10221f;
+  --wash: #192f2a;
+  --accent: #9fdfc7;
   --tint: #17382b;
   --focus: #a4ffd3;
   --sunset: #ffa4b6;

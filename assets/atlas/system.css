@@ -65,7 +65,7 @@
   }
   .atlas .a-brand {
     display:inline-flex!important;align-items:center!important;gap:7px!important;
-    font:785 1.39rem/1 var(--sans)!important;letter-spacing:-.055em!important;
+    font:735 1.52rem/1 var(--sans)!important;letter-spacing:-.055em!important;
     text-decoration:none!important;color:var(--ink)!important;white-space:nowrap!important;
     background:none!important;padding:0!important;border:none!important;
   }
@@ -79,7 +79,7 @@
   }
   .a-mast .a-actions {gap:4px!important}
   .a-mast :is(.primary-live,.mg-primary-links) a {
-    display:block!important;font:565 .88rem/1.5 var(--sans)!important;
+    display:block!important;font:555 1rem/1.5 var(--sans)!important;
     color:var(--ink)!important;padding:10px 0!important;text-decoration:none!important;
     background:none!important;letter-spacing:-.012em!important;transition:color var(--quick);
   }

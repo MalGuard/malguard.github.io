@@ -24,7 +24,10 @@
       output.querySelector('p').textContent=summary;
       output.querySelector('ul').replaceChildren(...checks.map(check=>{
         const row=document.createElement('li');
-        row.textContent=(check.ok?'Pass · ':'Review · ')+check.detail;
+        const status=document.createElement('span');
+        status.textContent=check.ok?'Pass':'Review';
+        row.toggleAttribute('data-review',!check.ok);
+        row.append(status,' '+check.detail);
         return row;
       }));
       output.querySelectorAll('p:last-of-type,a').forEach(el=>el.hidden=!checks.length);

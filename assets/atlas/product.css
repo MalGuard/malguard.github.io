@@ -143,6 +143,10 @@
   .a-product-page.gta6-center main :is(h1,h2,h3,h4,b,strong,.gta6-type-line,.gta6-center-symbol,summary,label) {
     color:var(--ink)!important;font-family:var(--sans)!important;
   }
+  .a-product-page.gta6-center main :is(h1,h2,.gta6-type-line) {
+    font-family:var(--serif)!important;letter-spacing:-.041em!important;font-weight:470!important;
+  }
+  .a-product-page.gta6-center main .gta6-type-line:nth-child(2) {font-style:italic!important;font-weight:400!important}
   .a-product-page.gta6-center main :is(p,li,dt,dd,.gta6-breadcrumb,.gta6-visual-foot,.gta6-center-caption,.gta6-case-label) {color:var(--text)!important}
   .a-product-page.gta6-center main :is(.gta6-type-line:nth-child(2),a:not(.gta6-button)) {color:var(--accent)!important}
   .a-product-page.gta6-center main :is(.gta6-release,.gta6-case,.gta6-review,.gta6-roadmap-grid article,.gta6-steps li,.gta6-release-facts div) {

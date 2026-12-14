@@ -14,15 +14,15 @@ From another terminal, with Playwright's Chromium or local Chromium available, r
 
 ## Structure
 
-- `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Manrope, Source Serif 4 and Vazirmatn are served locally. A green accent identifies links and local comparisons. The scanner uses the same accent for passing checks, with explicit text and symbols for warnings.
+- `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Source Sans 3, Source Serif 4 and Vazirmatn are served locally. A green accent identifies links and local comparisons. The scanner uses the same accent for passing checks, with explicit text and symbols for warnings.
 - `render.mjs` composes the shared shell in the public build. `home.mjs` and `pages.mjs` reuse the original content, forms, routes, IDs and scanner handlers. The two app entries keep their native controls and use `apps.css`.
-- The home page opens with an interactive illustration of the sample file’s fingerprint. The demo link moves to a page-scale view of the existing scanner. The scanner moves into its dialog on expand, keeping the same controls and session.
+- The home page opens with the local link checker. The watchtower illustration changes with the theme. The file fingerprint remains interactive below the sample results. The demo link moves to a page-scale view of the existing scanner. The scanner moves into its dialog on expand, keeping the same controls and session.
 - `evidence.mjs` uses the existing link review and workspace fingerprint modules. Each pass count applies only to its fixed sample. The SHA-256 comparison removes the final newline from the built-in sample. Neither view reports field performance.
 - `studio.mjs` composes the sample controls, conversation and optional coding dialog. `assets/atlas/studio.css` handles layout, type, motion and the handset frame. The CSS illustrations use the 78 × 163.4 mm and 215.5 × 281.6 mm aspect ratios published for iPhone 18 Pro Max and iPad Pro 13-inch (M5). They are original responsive drawings. No Apple marketing assets are shipped.
 - `assets/unified-web/site.js` dispatches a local report only after the current check completes. `studio.js` uses that report’s checks, asset and sample text to render a scripted conversation. Both languages use the same result. No prompt or external AI request is sent. The APEX example opens separately in its original sandbox.
 - Press Escape to return from either dialog. Hidden samples do not participate in keyboard focus. The laptop and phone layouts keep the action in place on completion. Tabs, reports and the detailed list use real controls.
 
-The variable Manrope WOFF2 in `assets/fonts/` is the full local `manrope.ttf` face compressed losslessly with FontTools. It retains all 678 mapped characters and the 200–800 weight range. The existing OFL file accompanies both formats. No compressor runs during the site build. The home page preloads both lead fonts to keep the heading and actions stable while they load.
+The variable Manrope WOFF2 in `assets/fonts/` is the full local `manrope.ttf` face compressed losslessly with FontTools. It retains all 678 mapped characters and the 200–800 weight range. The existing OFL file accompanies both formats. No compressor runs during the site build. The home page preloads the local Source Sans 3 and Source Serif 4 faces. The Latin italic face is the 400 weight from Fontsource, covered by the accompanying Source Serif 4 OFL.
 
 ## File fingerprints
 
@@ -53,7 +53,7 @@ The last public composition step lives in `one.mjs`. The landing page, trust cen
 
 Workspace uses the original handlers. The only shortcuts that run examples are `#example-link` for the literal HTTP example and `#example-file` for the bundled text. No address, file or command is taken from a query string. Direct panel links work with the other workspace fragments.
 
-The two report pictures are captures of `.one-console` in Chromium at 1194 × 1000 CSS pixels and double device scale. Use the dark theme for the example address and light for the example file. Wait for fonts and results. Regenerate the WebPs when changing the tool or sample, update dimensions in the template, and run both browser suites again. The optional handoff includes the capture script. The hero is a separately rendered decorative surface.
+Run `ATLAS_URL=http://localhost:8112 node tests/atlas-captures.mjs` after building and serving the site locally. It captures the workspace and GTA VI checks at 1194 and 390 CSS pixels in Chromium at double device scale. Rebuild to read dimensions from the WebPs. The guide illustrations are separate from product captures.
 
 ## Local check and gallery
 

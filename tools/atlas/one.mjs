@@ -4,6 +4,7 @@ import workspace from '../../assets/unified-web/workspace.js';
 import links from '../../assets/unified-web/link-check.js';
 
 const paths={
+  example:'M9 3h6M10 3v6l-6 10q-.6 2 2 2h12q2.6 0 2-2L14 9V3M7 14h10',
   links:'M10 14l4-4m-6 0 4-4a4.25 4.25 0 1 1 6 6l-2 2m0 0-4 4a4.25 4.25 0 1 1-6-6l2-2',
   files:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4',
   mods:'M7 6h10q3 0 4 8t-6 2H9q-7 6-6-2t4-8zM6 11h4m-2-2v4m7-1h.3m2-2h.3',
@@ -27,7 +28,7 @@ const reports=[
 
 function results(){
   return `<section class="one-results a-wrap" id="results" aria-labelledby="results-title">
-    <header><p class="eyebrow">Workspace / Sample results</p><h2 id="results-title">Read a sample result.</h2></header>
+    <header><p class="eyebrow">Sample results</p><h2 id="results-title">What a check reveals.</h2></header>
     ${reports.map(([key,name,title,metric,text,alt])=>`<article class="one-report">
       <figure class="one-photo">
         ${capture(key,alt)}
@@ -50,26 +51,26 @@ function home($){
   const print=$('.a-print').remove(),digest=$('.a-digest').remove();
   $('title').text('MalGuard — Check gaming links and file fingerprints');
   $('.a-title').html('Check a link <em>before you click.</em>');
-  $('.a-story .lede').text('Spot warning signs in a game or mod link without opening the website.');
+  $('.a-story .lede').text('Spot warning signs in a gaming link. MalGuard checks the address in your browser without opening the site.');
   $('.a-story .ctas').replaceWith(`
     <form class="quick-check" novalidate>
       <label class="a-sr" for="quick-url">Domain or web address</label>
       <div>${icon('links')}<input id="quick-url" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Paste a link or domain" aria-describedby="quick-hint">
-      <button type="submit">Check link</button></div>
-      <small id="quick-hint">Only the address text is checked, in this browser.</small>
-      <div class="quick-options"><button type="button" id="quick-sample">Try a sample link</button><a href="/workspace/#files">Check a file ${icon('arrow')}</a></div>
+      <button type="submit">Check link ${icon('arrow')}</button></div>
+      <small id="quick-hint" class="a-sr">Only the address is checked, in your browser.</small>
+      <div class="quick-options"><button type="button" id="quick-sample">${icon('example')}Try a sample link</button><a href="/workspace/#files">${icon('files')}Check a file</a></div>
       <section id="quick-output" aria-live="polite" aria-label="Address result" hidden>
         <h2></h2><p></p><ul></ul>
         <p>Page contents, redirects and reputation are unknown. Confirm the domain with the publisher before downloading.</p>
         <a href="/trust.html#limitations">How to interpret this result</a>
       </section>
     </form>`);
-  $('.a-story').after('<img class="check-art" src="/assets/atlas/links.webp" alt="" width="720" height="720" fetchpriority="high">');
   $('.a-hero').after('<nav class="check-index a-wrap" aria-label="Explore checks"><a href="#results">Sample results</a><a href="#sample-art">File comparison</a><a class="a-try" href="#product-demo">Interactive demo</a><a href="/gta6-security.html">GTA VI Security</a></nav>');
+  $('.check-index a').append(icon('arrow'));
   $('.check-index').after(results());
   $('#results').after($('<div class="one-proof a-wrap"></div>').append(print,digest));
-  $('.a-sample').before('<div class="one-heading a-wrap"><p class="eyebrow">Interactive demo</p><h2>Follow a check.</h2><p>Run a built-in sample and open View checks to see each rule. AI draft and Agent are policy simulations. Agent Guard is in development.</p></div>');
-  $('.a-products h2').text('Which tool do you need?');
+  $('.a-sample').before('<div class="one-heading a-wrap"><p class="eyebrow">Interactive demo</p><h2>See how each check works.</h2><p>Run a sample and select “View checks” to read the rules. AI draft and Agent simulate policies. Agent Guard is in development.</p></div>');
+  $('.a-products h2').text('More ways to check.');
   $('.a-method h2').text('How to read a scan.');
   $('.a-method .live-section-summary').text('Check what the tool inspected and what it could not read.');
   $('.a-research .eyebrow').text('Game security');
@@ -109,6 +110,28 @@ function workbench($){
 export function compose($,page,record){
   if (page==='trust.html') $('.mg-verify').attr('id','compare-digests');
   $('body').addClass('one');
+  // The field guide illustrations are decorative. Keep actual screenshots in results.
+  const plates = {link:'links',file:'mods'};
+  $('.a-illustration img,.a-feature-art img,.mg-symbol').each((_,img)=>{
+    const name=$(img).attr('src')?.split('/').pop()?.split('.')[0];
+    if(!['links','agent','mods','pages','lens','orbit',...Object.keys(plates)].includes(name))return;
+    $(img).addClass('plate').attr({src:'/assets/atlas/figures/'+(plates[name]||name)+'.webp',width:512,height:512});
+  });
+  const headings={
+    'about.html':'About MalGuard.',
+    'app.html':'Get the Windows scanner.',
+    'security-evidence.html':'Security evidence.',
+    'privacy.html':'What stays on your device?',
+    'download.html':'Before you install.',
+    'support.html':'Get help with MalGuard.',
+    'labs.html':'Gaming security research.',
+    'press.html':'MalGuard press kit.',
+    'start.html':'Start with a security check.'
+  };
+  if(headings[page]) $('main h1').first().text(headings[page]);
+  if(page==='security-evidence.html') $('.a-lead > p').first().text('Compare published project records with independent checks. Each section explains what the evidence covers and where it stops.');
+  if(page==='about.html') $('.a-lead > p').first().text('MalGuard is an open-source security project for players. Check links and compare files in your browser, or inspect GTA V mods with the Windows preview.');
+
   if(page==='index.html'){
     home($);
     $('.one-proof').before($(record).addClass('a-wrap'));
