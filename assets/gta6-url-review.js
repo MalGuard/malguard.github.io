@@ -42,41 +42,30 @@
       output.append(list);
     }
     const limit = document.createElement("p");
-    limit.textContent = "LIMITATION: This is a URL-format and claim check only. The website, file contents, reputation, permissions, and user accounts have NOT been scanned. No result here certifies a site as safe or malicious.";
-    output.append(limit);
+    limit.textContent = "Only the address text was checked. No page, redirect, reputation or file was inspected. Verify the offer on Rockstar’s site before you download.";
+    if(host) output.append(limit);
     output.hidden = false;
   }
 
+  field.addEventListener("input", () => {
+    output.hidden = true;
+    field.removeAttribute("aria-invalid");
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     const raw = field.value.trim();
-    if (!raw) {
-      display("Enter a URL to review", "Paste a complete https:// or http:// address. No connection to the destination will be made.", "", []);
+    const address = window.MalGuardLinkPreview.parseAddress(raw);
+    field.setAttribute('aria-invalid',String(!address));
+    if (!address) {
+      display(raw ? "Check the address" : "Enter a domain or link",
+        "Try example.org or https://example.org without spaces. No checks ran.", "", []);
+      field.focus();
       return;
     }
-    if (raw.length > 2048 || /[\r\n\u0000-\u001F]/.test(raw)) {
-      display("Cannot evaluate this input", "The input includes invalid characters or exceeds the supported length.", "", []);
-      return;
-    }
-    // Explicit scheme avoids the URL constructor silently treating another
-    // spelling as a relative URL. Host identity, not label text, is assessed.
-    if (!/^https?:\/\//i.test(raw)) {
-      display("Unsupported or incomplete address", "Use an absolute HTTP or HTTPS URL. Other schemes and text-only names are not inspected.", "", []);
-      return;
-    }
-    let parsed;
-    try {
-      parsed = new URL(raw);
-    } catch (_) {
-      display("Unable to parse URL", "The address is malformed. No reputation or safety conclusion is possible.", "", []);
-      return;
-    }
-    if (!["https:", "http:"].includes(parsed.protocol) || !parsed.hostname || /\s/.test(parsed.hostname)) {
-      display("Unsupported URL", "Only conventional HTTP and HTTPS URLs with a readable hostname can be inspected.", "", []);
-      return;
-    }
+    const {url:parsed, assumed} = address;
     const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
     const signals = [];
+    if (assumed) signals.push("HTTPS assumed for parsing. Paste the complete link to check its actual protocol.");
 
     if (parsed.protocol === "http:") {
       signals.push("The address uses HTTP rather than HTTPS. Transport encryption is absent; HTTPS itself would not prove the site's legitimacy.");
@@ -114,7 +103,7 @@
       : "No obvious structural warning found";
     const description = signals.length
       ? "These are clues to investigate, not a malware verdict. An ordinary-looking URL can still be unsafe."
-      : "This review found no warning in its limited rules. It did NOT verify ownership, inspect the page, follow redirects, or check the destination against threat feeds.";
+      : "No rule matched this address. An ordinary-looking link can still lead to an unsafe page.";
     display(title, description, host, signals);
   });
 

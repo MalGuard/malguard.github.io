@@ -17,3 +17,13 @@ test('fingerprint is bounded and fails closed if cryptography is unavailable',as
  await assert.rejects(fingerprint(new Uint8Array(MAX_BYTES+1),webcrypto),/20 MiB/);
  await assert.rejects(fingerprint(new Uint8Array(),null),/unavailable/);
 });
+test('bare domains disclose the assumption, malformed input has no verdict',()=>{
+ for(const value of ['example.org','example.org/path','example.org:8080/a']) {
+  const result=inspect(value);
+  assert.match(result.checks[0].detail,/assumed/);
+  assert.equal(result.checks[0].ok,false);
+ }
+ for(const value of ['', 'oops !','example..org','https:///example.org','ftp://example.org','javascript:alert(1)','name@example.org','https://-bad.com','some words']) {
+  assert.deepEqual(inspect(value).checks,[],value);
+ }
+});

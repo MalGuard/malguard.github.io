@@ -13,9 +13,15 @@
  const select=s=>box.querySelector(s);
  const linkForm=select('#workspace-link-form'), linkOutput=select('#workspace-link-result'), checkList=select('#workspace-check-list');
  linkForm.querySelector('button').disabled=false;
+ const address=select('#workspace-link-input');
+ address.addEventListener('input',()=>{
+  linkOutput.textContent='';checkList.replaceChildren();address.removeAttribute('aria-invalid');
+ });
  linkForm.addEventListener('submit',e=>{
   e.preventDefault();
   const result=window.MalGuardLinkPreview.inspect(select('#workspace-link-input').value);
+  address.setAttribute('aria-invalid',String(!result.checks.length));
+  if(!result.checks.length)address.focus();
   linkOutput.textContent=result.heading+'. '+result.summary;
   checkList.replaceChildren(...result.checks.map(check=>{
    const item=document.createElement('li');
@@ -40,5 +46,11 @@
   if(selected.size>MAX_BYTES){++attempt;fileOutput.textContent='Choose a file up to 20 MiB.';return;}
   void show(()=>selected.arrayBuffer(),selected.name);
  });
- fileSample.addEventListener('click',()=>void show(()=>new TextEncoder().encode(SAMPLE),'Sample file'));
+ function sample(shorter){
+  file.value='';
+  const bytes=new TextEncoder().encode(shorter?SAMPLE.slice(0,-1):SAMPLE);
+  void show(()=>bytes,'Sample · '+bytes.length+' bytes');
+ }
+ fileSample.addEventListener('click',()=>sample(false));
+ select('#workspace-short')?.addEventListener('click',()=>sample(true));
 })();

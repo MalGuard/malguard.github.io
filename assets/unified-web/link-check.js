@@ -1,14 +1,25 @@
 /* A local URL structure check. It never navigates, resolves, or contacts a host. */
 (()=>{
-function inspect(value){
- const input=String(value??'').trim();
- if(!/^https?:\/\//i.test(input)||/[\s\\]/u.test(input)){
-  return {heading:'Use a full HTTP or HTTPS address',summary:'No web address could be checked.',checks:[]};
- }
+// Parse text only. An inferred protocol is a convenience, never evidence of TLS.
+function parseAddress(value){
+ const text=String(value??'').trim();
+ if(!text || text.length>2048 || /[\s\\\u0000-\u001f]/u.test(text))return null;
+ const assumed=!/^https?:\/\//i.test(text);
+ if(assumed && !/^[^@:/?#]+\.[^@:/?#]+(?::\d+)?(?:[/?#]|$)/u.test(text))return null;
+ if(!assumed && !/^https?:\/\/[^/?#]/i.test(text))return null;
  let url;
- try{url=new URL(input)}catch{return {heading:'Address could not be parsed',summary:'No web address could be checked.',checks:[]};}
+ try{url=new URL(assumed?'https://'+text:text)}catch{return null;}
+ const host=url.hostname.replace(/\.$/,'');
+ if(!host.startsWith('[') && host!=='localhost' && (!host.includes('.') ||
+   host.split('.').some(part=>!/^([a-z0-9]|[a-z0-9][a-z0-9-]{0,61}[a-z0-9])$/i.test(part))))return null;
+ return {url,assumed};
+}
+function inspect(value){
+ const parsed=parseAddress(value);
+ if(!parsed)return {heading:'Enter a domain or full HTTP or HTTPS address',summary:'Try example.org without spaces.',checks:[]};
+ const {url,assumed}=parsed;
  const checks=[
-  {label:'Uses HTTPS',ok:url.protocol==='https:',detail:url.protocol==='https:'?'The address specifies HTTPS.':'The address specifies HTTP without encryption.'},
+  {label:assumed?'Protocol supplied':'Uses HTTPS',ok:!assumed&&url.protocol==='https:',detail:assumed?'HTTPS assumed for parsing. Paste the full link to check its protocol.':url.protocol==='https:'?'The address specifies HTTPS.':'The address specifies HTTP without encryption.'},
   {label:'No username or password in the address',ok:!url.username&&!url.password,detail:!url.username&&!url.password?'No username or password was found in the address.':'The address contains credentials before the hostname.'},
   {label:'Uses an ordinary domain name',ok:!/^(?:\[|\d+\.\d+\.\d+\.\d+$)/.test(url.hostname)&&url.hostname.includes('.')&&!url.hostname.split('.').some(p=>p.startsWith('xn--')),detail:'Hostname: '+url.hostname}
  ];
@@ -54,7 +65,7 @@ function inspect(value){
   if(mode==='Agent')return checkProposal(agentProposal,true);
   throw new Error('Unsupported demo mode');
  }
- const api={inspect,checkFile,checkProposal,review};
+ const api={parseAddress,inspect,checkFile,checkProposal,review};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else window.MalGuardLinkPreview=Object.freeze(api);
 })();

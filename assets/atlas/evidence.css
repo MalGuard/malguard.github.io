@@ -43,7 +43,7 @@
 .a-sources h3 {font:450 clamp(1.7rem,2.6vw,2.6rem)/1.2 var(--serif)}
 .a-sources > div {display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px}
 .a-sources a {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;color:var(--text);border-bottom:1px solid var(--rule);font-size:.93rem}
-.a-sources a::after {content:"↗";color:var(--accent)}
+.a-sources a::after {content:"";background:var(--accent);mask:url(arrow.svg) center/contain no-repeat;width:16px;height:16px;rotate:-45deg;flex:none}
 .a-sources a:hover {color:var(--accent)}
 @media(max-width:980px) {
   .a-evidence .a-wrap {gap:32px}

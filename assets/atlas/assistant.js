@@ -10,7 +10,7 @@
     <div class="ask-scroll" tabindex="0" aria-label="Conversation">
       <div class="ask-start">
         <h2>How can I help?</h2>
-        <p>Ask in English or Persian. No account needed.</p>
+        <p>Guest guide · Ask about MalGuard in English or Persian.</p>
         <div class="ask-prompts"></div>
       </div>
       <div role="log" aria-label="Answers"></div>
@@ -64,7 +64,7 @@
     if (!dialog.open) dialog.showModal();
     input.focus({preventScroll:true});
     if (message && !pending) {
-      mode.value='guides';notice();input.value=message;
+      mode.value='guides';notice();input.setCustomValidity('');input.value=message;
       el('form').requestSubmit();
     }
   }
@@ -96,6 +96,7 @@
     e.preventDefault();
     const parent=button.closest('details.home-menu');
     if(parent)parent.open=false;
+    button.focus({preventScroll:true});
     open();
   });
   document.querySelectorAll('.ask-inline').forEach(form=>form.onsubmit=e=>{
@@ -142,10 +143,12 @@
     if(!text)throw Error('unavailable');
     return [text];
   }
+  input.addEventListener('input',()=>input.setCustomValidity(''));
   el('form').onsubmit=async e=>{
     e.preventDefault();
     const question=input.value.trim();
-    if(!question || pending)return;
+    if(pending)return;
+    if(!question){input.setCustomValidity('Enter a question.');input.reportValidity();return;}
     const job=pending=new AbortController();
     const source=mode.value;
     const locale=/[؀-ۿ]/.test(question)?'fa':'en';

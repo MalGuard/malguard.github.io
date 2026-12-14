@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import { createHash } from 'node:crypto';
 import workspace from '../../assets/unified-web/workspace.js';
 import links from '../../assets/unified-web/link-check.js';
@@ -8,7 +9,7 @@ const paths={
   mods:'M7 6h10q3 0 4 8t-6 2H9q-7 6-6-2t4-8zM6 11h4m-2-2v4m7-1h.3m2-2h.3',
   assistant:'M11 3q0 8-8 9 8 0 8 9 1-9 9-9-8-1-9-9zM19 2v5m-2.5-2.5h5',
   'agent-guard':'M4 5l8-3 8 3v6q0 6-8 11-8-5-8-11zM9 12l2 2 4-5',
-  arrow:'M5 12h14m-6-6 6 6-6 6',zoom:'M5 10V5h5m4 0h5v5m0 4v5h-5m-4 0H5v-5'
+  arrow:'M5 12h14m-6-6 6 6-6 6'
 };
 function icon(key){
   return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[key]+'"/></svg>';
@@ -26,18 +27,17 @@ const reports=[
 
 function results(){
   return `<section class="one-results a-wrap" id="results" aria-labelledby="results-title">
-    <header><p class="eyebrow">Workspace / Sample results</p><h2 id="results-title">Results you can reproduce.</h2></header>
+    <header><p class="eyebrow">Workspace / Sample results</p><h2 id="results-title">Read a sample result.</h2></header>
     ${reports.map(([key,name,title,metric,text,alt])=>`<article class="one-report">
-      <a class="one-photo" href="/assets/atlas/result-${key}.webp" aria-label="Enlarge screenshot of ${name.toLowerCase()}" aria-haspopup="dialog">
-        <img src="/assets/atlas/result-${key}.webp" alt="${alt}" width="2080" height="${key==='link'?1274:1290}"  loading="lazy">
-        <span>${icon('zoom')}</span></a>
+      <figure class="one-photo">
+        ${capture(key,alt)}
+      </figure>
       <div><p class="eyebrow">${name}</p><h3>${title}</h3>
         <samp>${metric}</samp><p>${text}</p>
         <a class="one-run" href="/workspace/#example-${key}">Repeat this check ${icon('arrow')}</a></div>
       </article>`).join('')}
     <div class="one-notes"><span>Captured in MalGuard Workspace with fixed samples.</span>
-      <a href="/security-evidence.html">Public evidence ↗</a><a href="/trust.html#limitations">What results mean ↗</a></div>
-    <dialog class="one-view" aria-label="Workspace screenshot"><form method="dialog"><button aria-label="Close screenshot">×</button><button type="button" class="one-zoom" aria-pressed="false">Zoom</button></form><div tabindex="0" role="region" aria-label="Screenshot"><img alt=""></div></dialog>
+      <a href="/security-evidence.html">Public evidence</a><a href="/trust.html#limitations">What results mean</a></div>
   </section>`;
 }
 
@@ -48,19 +48,47 @@ function launch(){
 }
 function home($){
   const print=$('.a-print').remove(),digest=$('.a-digest').remove();
-  $('.a-hero').prepend('<img class="one-art" width="2560" height="1280" fetchpriority="high" alt="" src="/assets/atlas/ridge-2560.webp" srcset="/assets/atlas/ridge-1200.webp 1200w, /assets/atlas/ridge-2560.webp 2560w" sizes="100vw">');
-  $('.a-title em').before(' ');
-  $('.a-story .lede').text('Check links, fingerprint files and inspect game mods before you play.');
-  $('.a-story .main').text('Open workspace');
-  $('.a-story').after(launch());
-  $('.a-hero').after(results());
+  $('title').text('MalGuard — Check gaming links and file fingerprints');
+  $('.a-title').html('Check a link <em>before you click.</em>');
+  $('.a-story .lede').text('Spot warning signs in a game or mod link without opening the website.');
+  $('.a-story .ctas').replaceWith(`
+    <form class="quick-check" novalidate>
+      <label class="a-sr" for="quick-url">Domain or web address</label>
+      <div>${icon('links')}<input id="quick-url" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Paste a link or domain" aria-describedby="quick-hint">
+      <button type="submit">Check link</button></div>
+      <small id="quick-hint">Only the address text is checked, in this browser.</small>
+      <div class="quick-options"><button type="button" id="quick-sample">Try a sample link</button><a href="/workspace/#files">Check a file ${icon('arrow')}</a></div>
+      <section id="quick-output" aria-live="polite" aria-label="Address result" hidden>
+        <h2></h2><p></p><ul></ul>
+        <p>Page contents, redirects and reputation are unknown. Confirm the domain with the publisher before downloading.</p>
+        <a href="/trust.html#limitations">How to interpret this result</a>
+      </section>
+    </form>`);
+  $('.a-story').after('<img class="check-art" src="/assets/atlas/links.webp" alt="" width="720" height="720" fetchpriority="high">');
+  $('.a-hero').after('<nav class="check-index a-wrap" aria-label="Explore checks"><a href="#results">Sample results</a><a href="#sample-art">File comparison</a><a class="a-try" href="#product-demo">Interactive demo</a><a href="/gta6-security.html">GTA VI Security</a></nav>');
+  $('.check-index').after(results());
   $('#results').after($('<div class="one-proof a-wrap"></div>').append(print,digest));
-  $('.a-sample').before('<div class="one-heading a-wrap"><p class="eyebrow">Interactive demo</p><h2>Try a scan.</h2><p>Explore each decision with built-in samples, then open the reports to see why.</p></div>');
-  $('.a-products h2').text('One workspace. More ways to check.');
+  $('.a-sample').before('<div class="one-heading a-wrap"><p class="eyebrow">Interactive demo</p><h2>Follow a check.</h2><p>Run a built-in sample and open View checks to see each rule. AI draft and Agent are policy simulations. Agent Guard is in development.</p></div>');
+  $('.a-products h2').text('Which tool do you need?');
+  $('.a-method h2').text('How to read a scan.');
+  $('.a-method .live-section-summary').text('Check what the tool inspected and what it could not read.');
+  $('.a-research .eyebrow').text('Game security');
+  $('.a-research h2').text('Check a GTA VI download claim.');
+  $('.a-introduction h2').text('Ask about your result.');
+  $('.a-introduction .a-ai-label').text('Guest guide');
+  $('.a-introduction .a-scene-lead').text('Review an address in this device preview. The site guide explains the rules in English or Persian.');
+  $('.a-toolbar .demo-brand span').text('Sample checks');
+  $('.a-console .chiprow').after('<small class="policy-label" hidden>Policy simulation · no action runs</small>');
+  $('.one-notes').append('<a href="/gallery.html">Product gallery</a>');
 }
 function workbench($){
   const panel=$('.mg-workspace');
   panel.addClass('one-work');
+  $('#workspace-link-form').attr('novalidate','');
+  $('#workspace-link-input').attr({placeholder:'example.org or a full link','aria-describedby':'workspace-link-result'});
+  $('#workspace-sample').text('Sample · 49 bytes').after('<button type="button" class="btn a-action" id="workspace-short">Remove line break · 48 bytes</button>');
+  $('#workspace-file-result').attr('aria-live','polite');
+  $('#files .mg-hex').after('<p class="file-note">Compare both samples. Removing the last line break changes the hash. For your own file, compare with a trusted source.</p><a class="workspace-deep" href="/trust.html#compare-digests">Compare two fingerprints</a>');
   panel.find('> .eyebrow,> .lede').remove();
   panel.find('h1').text('Workspace');
   const grid=panel.find('.workspace-grid');
@@ -92,12 +120,34 @@ export function compose($,page,record){
   if(page==='products.html'){
     $('main h1').first().text('Inside MalGuard.').after(launch());
   }
-  if(['trust.html','tools.html','docs.html','security-evidence.html','products.html','gta-guard.html','game-scam-guard.html','download.html'].includes(page)){
-    const slot=page==='products.html' ? $('.a-collection') :
-      page==='trust.html'||page==='security-evidence.html' ? $('#release-record') :
-      $('main .a-intro,main .a-app-spread,main h1').first();
-    slot.after('<aside class="one-discover"><a href="/#results"><img src="/assets/atlas/result-link.webp" alt="" width="208" height="127" loading="lazy"><span>Sample results<strong>See how MalGuard checks a link and a file.</strong></span>'+icon('arrow')+'</a></aside>');
+  $('.a-footer nav a[href="/trust.html"]').first().after('<a href="/gallery.html">Product gallery</a>');
+  $('.a-mast .home-menu nav,.a-mast #navLinks').first().append('<a href="/gallery.html">Product gallery</a>');
+  if (page==='docs.html'){
+    $('.a-lead h1').text('Find a guide.');
+    $('.a-lead > p').first().text('Search by task, tool or warning. Start with a link, a file or a scan result.');
+    $('#mg-filter').attr('placeholder','Search guides');
   }
+  if(page==='tools.html'){
+    $('.a-lead h1').text('Inspect a link or file.');
+    $('.a-lead > p').first().text('Review domain names, ports and brand lookalikes, or calculate a file fingerprint. Both tools run in this browser.');
+    $('.a-lead').append('<div class="ctas"><a class="btn main" href="#link-inspector">Inspect a link</a><a class="btn" href="#file-fingerprint">Fingerprint a file</a></div>');
+    $('#inspectButton').after('<button type="button" class="btn a-action" id="tools-example">Try a sample</button>');
+    $('#urlInput').attr('placeholder','example.org or a full link');
+    $('#urlResult,#hashResult').attr('aria-live','polite');
+  }
+  if (page==='trust.html'){
+    $('.a-lead h1').text('Verify a download.');
+    $('.a-lead > p').first().text('Review the release record and compare the published SHA-256 with the fingerprint of your copy.');
+    $('.a-lead').append('<div class="ctas"><a class="btn main" href="#compare-digests">Compare fingerprints</a></div>');
+  }
+  if (page==='gta6-security.html') gameGuide($);
+  // A diagonal arrow can fall back to a colored emoji or a missing glyph.
+  $('a,button').find('*').addBack().not('svg,path,script,style').contents().each((_,node)=>{
+    if(node.type!=='text' || !node.data.includes('↗'))return;
+    node.data=node.data.replaceAll('↗','').trimEnd();
+    $(node).after('<svg class="out-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg>');
+  });
+
 }
 
 // Counts are reported by the versioned project manifest. Only the file size
@@ -116,7 +166,7 @@ export function releaseRecord(release, bytes){
     <div><p class="eyebrow">Project report / v${version}</p>
       <h2 id="record-heading">Release checks.</h2>
       <p>MalGuard’s engineering tests cover the software build. They do not measure malware detection accuracy.</p>
-      <a href="/release/malguard-current-release.json">View source data ↗</a>
+      <a href="/release/malguard-current-release.json">View source data</a>
     </div>
     <div><dl>${tests}</dl>
       <details><summary>Windows installer · ${authenticodeSigned?'Signed':'Unsigned preview'}</summary>
@@ -124,4 +174,64 @@ export function releaseRecord(release, bytes){
       <code>${sha256}</code><a href="/trust.html#compare-digests">Compare fingerprints →</a>
       </details>
     </div></section>`;
+}
+
+function gameGuide($){
+  const copy=$('.gta6-hero-copy');
+  copy.find('h1').html('<span class="gta6-type-line">GTA VI.</span> <span class="gta6-type-line">Check the source.</span>');
+  copy.find('.gta6-lead').text('Check the link behind a download offer, then compare the claim with Rockstar’s official listing.');
+  copy.find('.primary').text('Check a link');
+  copy.find('.secondary').text('Read the research');
+  $('.gta6-review').insertAfter('.gta6-hero');
+  $('.gta6-review-heading .gta6-section-kicker').text('01 / Link check');
+  $('#url-review-title').text('What does the address reveal?');
+  $('.gta6-review-heading p:not(.gta6-section-kicker)').text('Inspect the hostname, protocol and wording for signs of impersonation.');
+  $('#gta6-url-form label').text('Domain or web address');
+  $('#gta6-url-form button').text('Check link');
+  $('#gta6-url-help').text('The address stays in this browser. MalGuard does not visit the page.');
+  $('#gta6-url-help').after('<button type="button" id="gta-example">Try a sample offer</button>');
+  $('#gta6-url-result').attr({'aria-live':'polite',role:'status'});
+  const release=$('.gta6-release');
+  release.find('.gta6-section-kicker').text('02 / Publisher information');
+  release.find('h2').text('Check the platform and release.');
+  release.find('> div:first-child > p:last-child').html('Rockstar’s launch notice is dated <time datetime="2026-11-19">19 November 2026</time>. Check the publisher for changes since that notice.');
+  release.find('.gta6-release-facts').html('<div><span>Release date</span><strong>19 Nov 2026</strong></div><div><span>Platforms in the notice</span><strong>PS5 · Xbox Series X|S</strong></div><div><span>PC or demo offers</span><strong>Verify separately</strong></div>');
+  release.find('.gta6-inline-note').html('<a href="https://www.rockstargames.com/VI/out-now">Rockstar launch notice</a> · <a href="https://www.rockstargames.com/VI">Current official listing</a>');
+  $('.gta6-incidents .gta6-section-kicker').text('03 / Documented incidents');
+  $('#incidents-title').text('Reported download scams');
+  $('#research-title').text('How fake offers earn trust');
+  $('#checklist-title').text('Before you download');
+  $('#roadmap-title').text('Available tools and planned work');
+  $('.gta6-main .mg-jump nav').empty().append($('.gta6-main section h2[id]').map((_,el)=>$('<a>').attr('href','#'+el.attribs.id).text($(el).text())[0]).get());
+}
+
+// Capture the complete control at both breakpoints, keeping the pixels and
+// aspect ratio of each real session. The text equivalent stays on the page.
+export function gallery($) {
+  $('title').text('Product gallery · MalGuard');
+  $('meta[property^="og:"],script[type="application/ld+json"],meta[name^="twitter:"]').remove();
+  $('link[rel=canonical]').attr('href','https://malguard.site/gallery.html');
+  $('meta[name=description]').attr('content','See and repeat local checks in MalGuard.');
+  $('a[aria-current]').removeAttr('aria-current');
+  $('main').removeClass('directory').html(`<div class="gallery-page a-wrap">
+    <p class="eyebrow">Product gallery</p><h1>Inside a check.</h1>
+    <p>These screenshots show local checks on sample data. Follow each link to try the same tool.</p>
+    ${[
+      ['link','Read an HTTP warning','The address uses HTTP. Two other checks passed, but the destination was never opened.','/workspace/#example-link','Repeat the link check'],
+      ['file','Fingerprint 49 bytes','The browser calculates a SHA-256 digest and plots its 32 bytes.','/workspace/#example-file','Calculate the fingerprint'],
+      ['short','Remove the last line break','The 48-byte version has a different hash. This shows a change in content, not whether the file is safe.','/workspace/#files','Compare both samples'],
+      ['offer','Question a download offer','The sample uses HTTP and puts a game name in an unrelated domain. Verify the offer with the publisher.','/gta6-security.html#url-review','Review a sample offer']
+    ].map(([key,title,desc,href,label])=>`<figure class="gallery-shot"><h2>${title}</h2>
+      ${capture(key,title)}<figcaption>${desc} <a href="${href}">${label}</a></figcaption></figure>`).join('')}
+  </div>`);
+}
+function capture(key,alt){
+  const size=src=>{
+    const data=readFileSync(new URL('../../assets/atlas/'+src,import.meta.url));
+    if(data.toString('ascii',12,16)!=='VP8 ') throw Error('Expected lossy WebP capture '+src);
+    return 'width="'+(data.readUInt16LE(26)&16383)+'" height="'+(data.readUInt16LE(28)&16383)+'"';
+  };
+  const full='result-'+key+'.webp', mobile='result-'+key+'-mobile.webp';
+  return `<picture><source media="(max-width:760px)" srcset="/assets/atlas/${mobile}" ${size(mobile)}>
+    <img alt="${alt}" loading="lazy" src="/assets/atlas/${full}" ${size(full)}></picture>`;
 }

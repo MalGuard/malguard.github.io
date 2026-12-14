@@ -116,7 +116,7 @@
       status.textContent=fa?'نشانی را با http:// یا https:// وارد کن.':output.heading;
       return;
     }
-    const url=new URL(field.value.trim());
+    const {url}=window.MalGuardLinkPreview.parseAddress(field.value);
     field.value='';
     explain({mode:'Link',sample:url.origin,output,personal:true});
     chat.querySelector('.a-conversation').scrollTop=0;

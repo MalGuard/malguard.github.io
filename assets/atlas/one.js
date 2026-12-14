@@ -8,26 +8,46 @@
     link.textContent = 'Results';
     nav.querySelector('[href="/trust.html"]')?.before(link);
   });
-  const viewer = document.querySelector('.one-view');
-  if (viewer?.showModal) {
-    const image = viewer.querySelector('img');
-    const zoom = viewer.querySelector('.one-zoom');
-    function magnify(on) {
-      zoom.setAttribute('aria-pressed', String(on));
-      viewer.classList.toggle('one-large',on);
-      image.parentElement.scrollTo(0,0);
-    }
-    zoom.addEventListener('click',()=>magnify(!viewer.classList.contains('one-large')));
-    image.addEventListener('click',()=>zoom.click());
-    viewer.addEventListener('close',()=>magnify(false));
-    document.querySelectorAll('.one-photo').forEach(link => link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      image.src = link.href;
-      image.alt = link.querySelector('img').alt;
-      viewer.showModal();
-    }));
-    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+  const quick=document.querySelector('.quick-check');
+  if (quick) {
+    const input=quick.querySelector('input'), output=document.querySelector('#quick-output');
+    input.oninput=()=>{output.hidden=true;input.removeAttribute('aria-invalid');};
+    document.querySelector('#quick-sample').onclick=()=>{
+      input.value='http://example.org';
+      quick.requestSubmit();
+    };
+    quick.addEventListener('submit',e=>{
+      e.preventDefault();
+      const {heading,summary,checks}=window.MalGuardLinkPreview.inspect(input.value);
+      output.hidden=false;
+      output.querySelector('h2').textContent=heading;
+      output.querySelector('p').textContent=summary;
+      output.querySelector('ul').replaceChildren(...checks.map(check=>{
+        const row=document.createElement('li');
+        row.textContent=(check.ok?'Pass · ':'Review · ')+check.detail;
+        return row;
+      }));
+      output.querySelectorAll('p:last-of-type,a').forEach(el=>el.hidden=!checks.length);
+      input.setAttribute('aria-invalid',String(!checks.length));
+      if(!checks.length)input.focus();
+      else if(output.getBoundingClientRect().bottom>innerHeight)quick.scrollIntoView({block:'start'});
+    });
+    const panel=document.querySelector('#product-demo');
+    const sync=()=>{panel.querySelector('.policy-label').hidden=!['AI Action','Agent'].includes(panel.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode);};
+    new MutationObserver(sync).observe(panel,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+    sync();
+  }
+  const offer=document.getElementById('gta-example');
+  if(offer)offer.onclick=()=>{
+    document.getElementById('gta6-url-input').value='http://gta6.example.org/demo';
+    offer.form.requestSubmit();
+  };
+  const advanced=document.querySelector('#urlInput');
+  if(advanced){
+    const button=document.querySelector('#inspectButton');
+    advanced.addEventListener('input',()=>document.querySelector('#urlResult').textContent='Ready to inspect.');
+    advanced.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();button.click();}});
+    document.querySelector('#tools-example').onclick=()=>{advanced.value='http://example.org';button.click();};
   }
   const desk = document.querySelector('.one-work');
   if (!desk) return;

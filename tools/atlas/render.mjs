@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { load } from 'cheerio';
 import { collect, connect, loadAssistant } from './concierge.mjs';
 import { editorial } from './editorial.mjs';
-import { compose, releaseRecord } from './one.mjs';
+import { compose, releaseRecord, gallery } from './one.mjs';
 import { landing } from './home.mjs';
 import { interior } from './pages.mjs';
 
@@ -86,13 +86,18 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   if (home) $('head').append(css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
-  collect($, page, library);
+
   connect($, page);
   editorial($, page);
   $('head').append(css('edition'));
   compose($,page,record);
+  collect($, page, library);
   $('head').append(css('one'),'<script defer src="/assets/atlas/one.js"></script>');
   writeFileSync(file,$.html());
+  if(page==='docs.html'){
+    gallery($);
+    writeFileSync(join(root,'gallery.html'),$.html());
+  }
   count++;
 }
 console.log('Public design system:',count,'pages');

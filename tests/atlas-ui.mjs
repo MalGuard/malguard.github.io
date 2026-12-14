@@ -305,11 +305,10 @@ async function verify() {
   await work.locator('#workspace-sample').click();
   await work.locator('#workspace-file-result').filter({hasText:createHash('sha256').update(workspace.SAMPLE).digest('hex')}).waitFor();
   await work.locator('.one-top a').click();
-  await work.locator('.one-photo').first().click();
-  await work.locator('.one-view[open] img').waitFor();
-  await work.locator('.one-zoom').click();
-  assert.equal(await work.locator('.one-zoom').getAttribute('aria-pressed'),'true');
-  await work.keyboard.press('Escape');
+  assert.equal(await work.locator('.one-photo img').count(),2);
+  assert.equal(await work.locator('.one-zoom, a.one-photo').count(),0);
+  await work.locator('.one-photo').first().scrollIntoViewIfNeeded();
+  await work.waitForFunction(()=>document.querySelector('.one-photo img').naturalWidth>0);
   const report = await work.evaluate(async()=> (await fetch('/release/malguard-current-release.json')).json());
   const ledger = work.locator('#release-record');
   await ledger.locator('summary').click();
