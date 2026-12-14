@@ -142,6 +142,7 @@ export function compose($,page,record){
     $('.a-lead').append('<div class="ctas"><a class="btn main" href="#compare-digests">Compare fingerprints</a></div>');
   }
   if (page==='gta6-security.html') gameGuide($);
+  finishShell($,page);
   // A diagonal arrow can fall back to a colored emoji or a missing glyph.
   $('a,button').find('*').addBack().not('svg,path,script,style').contents().each((_,node)=>{
     if(node.type!=='text' || !node.data.includes('↗'))return;
@@ -235,4 +236,46 @@ function capture(key,alt){
   const full='result-'+key+'.webp', mobile='result-'+key+'-mobile.webp';
   return `<picture><source media="(max-width:760px)" srcset="/assets/atlas/${mobile}" ${size(mobile)}>
     <img alt="${alt}" loading="lazy" src="/assets/atlas/${full}" ${size(full)}></picture>`;
+}
+
+// Keep route-specific footer links while giving compact pages a usable site map.
+function finishShell($,page){
+  const grid=$('.a-footer .mg-footer-grid');
+  const fa=$('html').attr('lang')==='fa';
+  const ask='<a href="/ai/" data-ask aria-haspopup="dialog">Ask AI</a>';
+  if(grid.is('.a-compact-footer')){
+    const context=$('<div class="foot-context"></div>').append(grid.contents());
+    grid.removeClass('a-compact-footer').addClass('site-index').append(
+      '<div><a class="a-brand" href="/"><img src="/assets/unified-web/malguard.svg" width="36" height="36" alt="">MalGuard</a><p>'+
+      (fa?'راهنمای بررسی لینک‌ها و فایل‌های بازی':'Link and file checks for players.')+'</p></div>',
+      '<nav><strong>'+(fa?'ابزارها':'Checks')+'</strong><a href="/workspace/">'+(fa?'فضای کار':'Workspace')+'</a><a href="/tools.html">'+(fa?'ابزارهای محلی':'Local tools')+'</a><a href="/#results">'+(fa?'نتایج نمونه':'Sample results')+'</a>'+ask+'</nav>',
+      '<nav><strong>'+(fa?'راهنما':'Learn')+'</strong><a href="/docs.html">'+(fa?'مستندات':'Documentation')+'</a><a href="/gallery.html">'+(fa?'گالری':'Product gallery')+'</a><a href="/support.html">'+(fa?'پشتیبانی':'Support')+'</a></nav>',context);
+    context.find('a[href="/gallery.html"],a[href="/#results"]').remove();
+  }else if(!grid.find('nav').length){
+    grid.find('a[href="/tools.html"]').first().before('<a href="/workspace/">Workspace</a>');
+    grid.find('a[href="/trust.html"]').first().after('<a href="/#results">Sample results</a>');
+    grid.find('a[href="/docs.html"]').first().after('<a href="/gallery.html">Product gallery</a>');
+    grid.children().first().find('p').slice(1).text('Review the evidence before downloading.').slice(1).remove();
+  }
+  if(page==='index.html'){
+    $('.a-poster').html(capture('offer','Sample review of an HTTP link that uses a game name on an unrelated domain.'));
+    $('.a-research .btn').text('Open GTA VI Security');
+    $('.a-dusk').remove();
+    $('.a-platforms > p').text('The guest guide uses public MalGuard pages. Model options depend on your device or an available service.');
+    $('.a-device-label').prepend('Browser preview · ');
+  }
+  if(page==='trust.html'){
+    const links=$('.a-lead > .actions');
+    links.find('a').removeClass('btn primary main secondary a-action');
+    links.addClass('reference-links').appendTo('.a-lead');
+  }
+  if(page==='docs.html'){
+    $('.a-lead .mg-jump').before($('.mg-finder'));
+  }
+  if(page==='ai-product.html'){
+    $('.ai-product-hero-copy p:not(.eyebrow)').text('Ask about a warning or find the right tool. The guest guide uses public MalGuard pages, in English or Persian.');
+    $('.a-orbit figcaption').remove();
+    $('.ai-product-note > a').text('Review security and privacy');
+    $('.ai-section-title h2').first().text('Where can I use it?');
+  }
 }

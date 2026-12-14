@@ -266,3 +266,35 @@
  .one .a-story .lede {margin:20px auto 28px;text-wrap:balance;font-size:1.22rem}
  .one .quick-options {justify-content:center}
 }
+
+/* Keep the site guide legible in both themes and the live device at true proportions. */
+.one .a-assistant {background:var(--wash);color:var(--ink)}
+.one .a-assistant::before {display:none}
+.one .a-introduction {--accent:inherit;--focus:inherit}
+.one .a-assistant :is(.a-device-label,.a-scene-lead,.a-platforms) {color:var(--text);text-shadow:none;border-color:var(--rule)}
+.one .a-assistant .a-device-choice {background:var(--surface);border-color:var(--rule)}
+.one .a-assistant .a-device-choice button {color:var(--text)}
+.one .a-assistant .a-device-choice button[aria-pressed=true],.one .a-ai-actions .mg-ai-open {background:var(--ink);color:var(--paper)}
+.one .a-assistant .a-ai-actions .mg-ai-open:hover {background:var(--accent)}
+.one .a-assistant .a-platforms summary:hover,.one .a-assistant .a-build-open:hover {color:var(--accent)}
+.one .a-research .a-poster {align-self:center;background:#e8f1ef;padding:14px}
+.one .a-research .a-poster img {width:100%;height:auto;border-radius:0;object-fit:contain}
+.one .a-research .a-poster picture {display:block}
+.one .a-lead .reference-links {display:flex;flex-flow:row wrap;gap:8px 26px;margin:12px 0}
+.one .a-lead .reference-links a {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.96rem}
+.a-page.one .a-lead .mg-finder {border:0;gap:10px 20px;margin-top:24px;padding:0}
+.a-page.one .a-lead .mg-finder label {font-size:1rem}
+.a-page.one .a-lead .mg-finder #mg-filter {order:3;width:100%;height:56px}
+.one .foot-context .container {width:100%;margin:0;padding:0;border:none}
+.one .foot-context nav {padding:0;margin:0}
+.one .foot-context span {font:620 .9rem/1.6 var(--sans);color:var(--text)}
+.one .site-index .foot-context {gap:8px}
+.one .interior-preview .one-dock {background:var(--surface);box-shadow:none;border-color:var(--rule);backdrop-filter:none;--focus:inherit}
+.one main .interior-preview .one-dock a:not(.a-action) {color:var(--ink)}
+.one .interior-preview .one-dock svg {color:var(--accent)}
+.one .interior-preview .one-dock a+a::before {background:var(--rule)}
+.one .interior-preview .one-dock a:hover {background:var(--wash)}
+@media(max-width:760px){
+ .one .a-research .a-poster {order:1;max-width:390px;margin:auto}
+ .one .a-research .btn {order:2}
+}
