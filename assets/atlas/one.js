@@ -11,14 +11,20 @@
   const quick=document.querySelector('.quick-check');
   if (quick) {
     const input=quick.querySelector('input'), output=document.querySelector('#quick-output');
-    input.oninput=()=>{output.hidden=true;input.removeAttribute('aria-invalid');};
-    document.querySelector('#quick-sample').onclick=()=>{
-      input.value='http://example.org';
+    input.oninput=()=>{
+      if(!output.hidden)quick.dispatchEvent(new CustomEvent('address-result'));
+      output.hidden=true;
+      input.removeAttribute('aria-invalid');
+    };
+    document.querySelector('#quick-sample').onclick=event=>{
+      input.value=event.currentTarget.dataset.addressExample||'http://example.org';
       quick.requestSubmit();
     };
     quick.addEventListener('submit',e=>{
       e.preventDefault();
-      const {heading,summary,checks}=window.MalGuardLinkPreview.inspect(input.value);
+      const result=window.MalGuardLinkPreview.inspect(input.value);
+      quick.dispatchEvent(new CustomEvent('address-result',{detail:result}));
+      const {heading,summary,checks}=result;
       output.hidden=false;
       output.querySelector('h2').textContent=heading;
       output.querySelector('p').textContent=summary;
@@ -33,7 +39,7 @@
       output.querySelectorAll('p:last-of-type,a').forEach(el=>el.hidden=!checks.length);
       input.setAttribute('aria-invalid',String(!checks.length));
       if(!checks.length)input.focus();
-      else if(output.getBoundingClientRect().bottom>innerHeight)quick.scrollIntoView({block:'start'});
+      else if(!document.activeElement?.matches('[data-step]') && output.getBoundingClientRect().bottom>innerHeight)output.scrollIntoView({block:'nearest'});
     });
     const panel=document.querySelector('#product-demo');
     const sync=()=>{panel.querySelector('.policy-label').hidden=!['AI Action','Agent'].includes(panel.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode);};

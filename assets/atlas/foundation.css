@@ -1,5 +1,11 @@
 /* One public surface, type scale and interaction contract. */
 @font-face {
+  font-family: Display;
+  src: url("../fonts/manrope-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
   font-family: Atlas;
   src: url("../editorial/source-sans-3.woff2") format("woff2");
   font-weight: 200 900;
@@ -27,21 +33,22 @@
 }
 :root {
   color-scheme: light;
-  --paper: #faf8f2;
-  --ink: #122822;
-  --text: #3e504a;
+  --paper: #fafaf8;
+  --ink: #161918;
+  --text: #49504e;
   --quiet: #58665e;
   --rule: #d8dcd3;
   --keyline: #7a857c;
   --surface: #fff;
-  --wash: #f0eee6;
-  --accent: #115e49;
+  --wash: #eff1ef;
+  --accent: #00684e;
   --tint: #dfefe6;
   --focus: #087453;
   --sunset: #8d1c38;
   --blush: #f7e6e9;
   --shadow: 0 16px 58px #1c242816;
   --sans: AtlasFA,Atlas,system-ui,sans-serif;
+  --display: AtlasFA,Display,system-ui,sans-serif;
   --serif: AtlasFA,Editorial,Georgia,serif;
   --mono: AtlasFA,ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   --unit: 4px;
@@ -62,14 +69,14 @@
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #081613;
-  --ink: #faf5e9;
+  --paper: #0d1010;
+  --ink: #f8faf9;
   --text: #c3cec6;
   --quiet: #abb9b3;
   --rule: #293f39;
   --keyline: #768881;
-  --surface: #10221f;
-  --wash: #192f2a;
+  --surface: #161b1a;
+  --wash: #202625;
   --accent: #9fdfc7;
   --tint: #17382b;
   --focus: #a4ffd3;

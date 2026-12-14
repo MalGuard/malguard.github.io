@@ -15,27 +15,26 @@ const paths={
 function icon(key){
   return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[key]+'"/></svg>';
 }
-const link=links.inspect('http://example.org');
-const hex=createHash('sha256').update(workspace.SAMPLE).digest('hex');
 const reports=[
-  ['link','Address inspection',link.heading,link.summary,
-    'The sample uses HTTP. MalGuard reads the address without contacting the destination. This check cannot tell you what the page contains.',
+  ['link','Address inspection',links.inspect('http://example.org').summary,
+    'This example uses HTTP. Inspect the protocol, hostname and embedded credentials without opening the page. Its contents remain unknown.',
     'The link checker marks HTTP for review and passes the domain and credential checks.'],
-  ['file','File fingerprint',Buffer.byteLength(workspace.SAMPLE)+' bytes. One fingerprint.',hex,
-    'The workspace calculates SHA-256 in your browser. Compare it with a trusted copy to catch changes. A match alone cannot establish safety.',
+  ['file','File fingerprint',createHash('sha256').update(workspace.SAMPLE).digest('hex'),
+    'Remove the last line break from a sample file and watch its SHA-256 change. Compare your own file with a trusted copy, right in your browser.',
     'A sample file in the workspace with its full SHA-256 value and a chart of all 32 bytes.']
 ];
 
 function results(){
   return `<section class="one-results a-wrap" id="results" aria-labelledby="results-title">
-    <header><p class="eyebrow">Sample results</p><h2 id="results-title">What a check reveals.</h2></header>
-    ${reports.map(([key,name,title,metric,text,alt])=>`<article class="one-report">
+    <header><h2 class="a-sr" id="results-title">Sample results</h2></header>
+    ${reports.map(([key,name,metric,text,alt])=>`<article class="one-report">
       <figure class="one-photo">
         ${capture(key,alt)}
       </figure>
-      <div><p class="eyebrow">${name}</p><h3>${title}</h3>
-        <samp>${metric}</samp><p>${text}</p>
-        <a class="one-run" href="/workspace/#example-${key}">Repeat this check ${icon('arrow')}</a></div>
+      <div><p class="signal-label">${name}</p><h3>${key==='link'?'See why a link needs review':'One byte changes the fingerprint'}</h3>
+        <p>${text}</p>
+        <div class="sample-actions"><a class="one-run" href="/workspace/#example-${key}">${key==='link'?'Run the link check':'Compare files'} ${icon('arrow')}</a><a href="${key==='link'?'/tools.html#link-inspector':'/trust.html#compare-digests'}">${key==='link'?'More checks':'Verify a hash'}</a></div>
+        <details><summary>${key==='link'?'Sample result':'Sample SHA-256'}</summary><samp>${metric}</samp></details></div>
       </article>`).join('')}
     <div class="one-notes"><span>Captured in MalGuard Workspace with fixed samples.</span>
       <a href="/security-evidence.html">Public evidence</a><a href="/trust.html#limitations">What results mean</a></div>
@@ -50,8 +49,8 @@ function launch(){
 function home($){
   const print=$('.a-print').remove(),digest=$('.a-digest').remove();
   $('title').text('MalGuard — Check gaming links and file fingerprints');
-  $('.a-title').html('Check a link <em>before you click.</em>');
-  $('.a-story .lede').text('Spot warning signs in a gaming link. MalGuard checks the address in your browser without opening the site.');
+  $('.a-title').html('Check a link<br>before you <em>click.</em>').before('<p class="signal-label">Local link checker</p>');
+  $('.a-story .lede').text('Inspect a game or mod link in your browser without opening the destination.');
   $('.a-story .ctas').replaceWith(`
     <form class="quick-check" novalidate>
       <label class="a-sr" for="quick-url">Domain or web address</label>
@@ -65,6 +64,19 @@ function home($){
         <a href="/trust.html#limitations">How to interpret this result</a>
       </section>
     </form>`);
+  $('.a-story').after(`<figure class="terrain" aria-label="Interactive address checks">
+    <div class="peaks">
+      <canvas width="1360" height="988" aria-hidden="true"></canvas>
+      <span class="a-sr">Select a label to read its rule. Peak heights are illustrative. They do not measure risk.</span>
+      ${['Protocol','Hostname','Credentials'].map(name=>'<button type="button" aria-pressed="false" data-peak>'+name+'<span></span></button>').join('')}
+    </div>
+    <figcaption>
+      <button type="button" aria-label="Previous example" data-step="-1">${icon('arrow')}</button>
+      <output aria-live="polite"></output>
+      <button type="button" aria-label="Next example" data-step="1">${icon('arrow')}</button>
+    </figcaption>
+  </figure>`);
+  $('head').append('<script defer src="/assets/atlas/terrain.js"></script>');
   $('.a-hero').after('<nav class="check-index a-wrap" aria-label="Explore checks"><a href="#results">Sample results</a><a href="#sample-art">File comparison</a><a class="a-try" href="#product-demo">Interactive demo</a><a href="/gta6-security.html">GTA VI Security</a></nav>');
   $('.check-index a').append(icon('arrow'));
   $('.check-index').after(results());
@@ -110,13 +122,6 @@ function workbench($){
 export function compose($,page,record){
   if (page==='trust.html') $('.mg-verify').attr('id','compare-digests');
   $('body').addClass('one');
-  // The field guide illustrations are decorative. Keep actual screenshots in results.
-  const plates = {link:'links',file:'mods'};
-  $('.a-illustration img,.a-feature-art img,.mg-symbol').each((_,img)=>{
-    const name=$(img).attr('src')?.split('/').pop()?.split('.')[0];
-    if(!['links','agent','mods','pages','lens','orbit',...Object.keys(plates)].includes(name))return;
-    $(img).addClass('plate').attr({src:'/assets/atlas/figures/'+(plates[name]||name)+'.webp',width:512,height:512});
-  });
   const headings={
     'about.html':'About MalGuard.',
     'app.html':'Get the Windows scanner.',

@@ -53,13 +53,33 @@ try {
     assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
   }
   try{
-    await go('/');await check('home');
+    await go('/');
+    step='Interactive address rules';
+    assert.equal(await p.locator('[data-peak]').count(),3);
+    assert.match(await l('.terrain output').innerText(),/http:\/\/example.org/);
+    const sample=await l('#quick-sample').boundingBox();
+    assert(sample.y>=0 && sample.y+sample.height<=height,'Sample control below fold');
+    await check('home');
+    await act('[data-peak]');
+    assert.match(await l('.terrain output').innerText(),/without encryption/);
+    await act('[data-step="1"]');
+    assert.equal(await p.locator('[data-peak].review').count(),0);
+    await act('[data-step="1"]');
+    assert.match(await l('[data-peak].review').innerText(),/Credentials/);
+    await act('[data-step="1"]');
+    assert.match(await l('[data-peak].review').innerText(),/Hostname/);
+    await act('[data-step="1"]');
+    assert.match(await l('[data-peak].review').innerText(),/Protocol/);
     await act('#quick-sample');await check('sample');
     assert.match(await l('#quick-output').innerText(),/2 of 3/);
-    await l('#quick-url').fill('bad link');await l('#quick-url').press('Enter');
+    assert.equal(await p.locator('#quick-output [data-review]').count(),1);
+    await l('#quick-url').fill('bad link');
+    assert(await l('#quick-output').isHidden(),'Result from the previous address still visible');
+    await l('#quick-url').press('Enter');
     assert.equal(await l('#quick-url').getAttribute('aria-invalid'),'true');
     await l('#quick-url').fill('https://example.org');await l('#quick-url').press('Enter');
     assert.match(await l('#quick-output').innerText(),/3 of 3/);
+    assert.equal(await p.locator('[data-peak].review').count(),0);
     await act('.check-index a[href="#results"]');await check('results','.one-report');
     await act('.one-run');await l('#workspace-check-list [data-outcome=review]').waitFor();await check('workspace');
     await act('.workspace-jumps [href="#files"]');
@@ -85,7 +105,12 @@ try {
     await inputs.first().fill('a'.repeat(64));await inputs.last().fill('b'.repeat(64));assert.match(await l('.mg-verify output').innerText(),/differ/);
     await inputs.last().fill('a'.repeat(64));assert.match(await l('.mg-verify output').innerText(),/match/);
     await go('/gallery.html');await p.locator('.gallery-shot img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode()})));
-    assert.equal(await p.locator('.gallery-shot img').count(),4);await check('gallery','.gallery-shot');
+    assert.equal(await p.locator('.gallery-shot img').count(),4);
+    assert(await p.locator('.gallery-shot img').evaluateAll(imgs=>imgs.every(img=>{
+      const ratio=img.naturalWidth/img.naturalHeight;
+      return Math.abs(img.clientWidth/img.clientHeight-ratio)<.01 && parseFloat(getComputedStyle(img).padding)===0;
+    })),'Unexpected framing or distorted screenshot');
+    await check('gallery','.gallery-shot');
     await go('/gta6-security.html');await check('gta');
     const rect=await l('.gta6-ring').boundingBox(),actions=await l('.gta6-actions').boundingBox();
     assert(Math.abs(rect.width-rect.height)<3);
