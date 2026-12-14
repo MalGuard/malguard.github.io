@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 import { collect, connect, loadAssistant } from './concierge.mjs';
+import { editorial } from './editorial.mjs';
 import { landing } from './home.mjs';
 import { interior } from './pages.mjs';
 
@@ -83,6 +84,8 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
   collect($, page, library);
   connect($, page);
+  editorial($, page);
+  $('head').append(css('edition'));
   writeFileSync(file,$.html());
   count++;
 }

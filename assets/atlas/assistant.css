@@ -82,3 +82,7 @@ dialog.ask-panel {
 .ask-panel .ask-box textarea:focus {outline:0!important;box-shadow:none!important}
 .intro button.mg-ask {margin:1rem auto 0}
 @media(max-width:365px) {.g-header .g-brand b {font-size:0}.g-header .g-brand b span {font-size:.88rem}}
+@layer navigation {
+  .atlas dialog.ask-panel .ask-box textarea:focus-visible {outline:none!important}
+}
+.ask-prompts:has([data-last-check]) button:last-child {display:none}

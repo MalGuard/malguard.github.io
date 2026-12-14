@@ -35,9 +35,21 @@
     local:'Ask AI starts Qwen3 on this device. First use downloads about 985 MB. Requires WebGPU.',
     cloud:'Ask AI sends this question to the configured model provider. Do not include private data.'
   };
-  const page = location.pathname;
+  let inspection;
+  document.addEventListener('malguard:inspection',event=>{
+    // A bit for each check is sufficient. No entered address, filename or other visitor data.
+    inspection=event.detail;
+    if (inspection && !el('[data-last-check]')) {
+      const button=document.createElement('button');
+      button.type='button';button.dataset.lastCheck='';
+      button.textContent='Explain my last check';
+      button.onclick=()=>open(button.textContent);
+      el('.ask-prompts').prepend(button);
+    }
+  });
+  const page = location.pathname.replace(/\/index\.html$/, '/');
   const suggestions = ['How do I check a link?', 'What does SHA-256 tell me?', 'چطور یک ماد را بررسی کنم؟'];
-  if (page!=='/' && !/^(\/ai\/|\/game-scam-guard\/|\/report.html|\/404.html|\/index.html)$/.test(page)) suggestions.unshift('Summarize this page');
+  if (page!=='/' && !['/ai/','/game-scam-guard/','/report.html','/404.html','/ai-product.html'].includes(page) && !page.startsWith('/release/')) suggestions.unshift('Summarize this page');
   for(const text of suggestions){
     const button=document.createElement('button');
     button.type='button';button.dir='auto';button.textContent=text;
@@ -56,6 +68,11 @@
       el('form').requestSubmit();
     }
   }
+  function fromHash(){
+    if(location.hash==='#ask-ai'&&!dialog.open) open();
+  }
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
   function finish(){
     pending=null;mode.disabled=false;submit.textContent='Ask AI';input.readOnly=false;
   }
@@ -69,7 +86,10 @@
     cancel();log.replaceChildren();intro.hidden=false;input.value='';input.focus();
   };
   el('.ask-exit').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{cancel();local?.stop();});
+  dialog.addEventListener('close',()=>{
+    cancel();local?.stop();
+    if(location.hash==='#ask-ai') history.replaceState(history.state,'',location.pathname+location.search);
+  });
   document.addEventListener('click',e=>{
     const button=e.target.closest('[data-ask]');
     if(!button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
@@ -79,7 +99,9 @@
     open();
   });
   document.querySelectorAll('.ask-inline').forEach(form=>form.onsubmit=e=>{
-    e.preventDefault();open(form.querySelector('input').value.trim());
+    e.preventDefault();
+    const field=form.querySelector('input');
+    if (!pending && field.value.trim()) {open(field.value.trim());field.value='';} else open();
   });
   // Dedicated apps have independent toolbars and retain their own session controls.
   const toolbar = page.startsWith('/game-scam-guard/')?'.g-header-actions':'.intro';
@@ -137,7 +159,7 @@
       let message,link;
       if(source==='guides'){
         const {answer}=await import('./answers.mjs');
-        [message,link]=await answer(question,page);
+        [message,link]=await answer(question,page,inspection);
       }else if(source==='local'){
         const {createLocalChat,localCapability}=await import('/ai/local-models.mjs');
         if(!await localCapability()||job.signal.aborted)throw Error('webgpu');
@@ -152,6 +174,7 @@
         const a=document.createElement('a');a.href=link;
         a.textContent=link==='/ai/'?'Full assistant':(locale==='fa'?'مشاهدهٔ منبع':'View source');
         response.append(a);
+        if (link.startsWith('#')) a.addEventListener('click',()=>dialog.close());
       }
       input.value='';
     }catch{

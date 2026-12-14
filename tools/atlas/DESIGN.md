@@ -18,7 +18,7 @@ From another terminal, with Playwright's Chromium or local Chromium available, r
 - `render.mjs` composes the shared shell in the public build. `home.mjs` and `pages.mjs` reuse the original content, forms, routes, IDs and scanner handlers. The two app entries keep their native controls and use `apps.css`.
 - The home page opens with an interactive illustration of the sample file’s fingerprint. The demo link moves to a page-scale view of the existing scanner. The scanner moves into its dialog on expand, keeping the same controls and session.
 - `evidence.mjs` uses the existing link review and workspace fingerprint modules. Each pass count applies only to its fixed sample. The SHA-256 comparison removes the final newline from the built-in sample. Neither view reports field performance.
-- `studio.mjs` composes the sample controls, conversation and optional coding dialog. `assets/atlas/studio.css` handles layout, type, motion and the handset frame. At 740 CSS pixels or narrower the conversation uses the available screen width with no second set of device controls.
+- `studio.mjs` composes the sample controls, conversation and optional coding dialog. `assets/atlas/studio.css` handles layout, type, motion and the handset frame. The CSS illustrations use the 78 × 163.4 mm and 215.5 × 281.6 mm aspect ratios published for iPhone 18 Pro Max and iPad Pro 13-inch (M5). They are original responsive drawings. No Apple marketing assets are shipped.
 - `assets/unified-web/site.js` dispatches a local report only after the current check completes. `studio.js` uses that report’s checks, asset and sample text to render a scripted conversation. Both languages use the same result. No prompt or external AI request is sent. The APEX example opens separately in its original sandbox.
 - Press Escape to return from either dialog. Hidden samples do not participate in keyboard focus. The laptop and phone layouts keep the action in place on completion. Tabs, reports and the detailed list use real controls.
 
@@ -40,4 +40,9 @@ On desktop, pointer movement reveals the mesh under a circular lens. During a ch
 
 The opening fingerprint and the inspector use separate samples. The latter is `sample-note.txt` from the existing link-check module. The HTTP comparison uses that module’s existing address parser and never resolves or opens the address. It deliberately tests a different scheme on the same host.
 
-The static preview cannot provide server-side sessions, live AI, live scan services or the private iPhone preview.
+## Guest assistant and live controls
+
+- `editorial.mjs` applies page-specific reading, directory, trust and workspace layouts. The comparison accepts two 64-character hexadecimal strings. The byte chart is drawn from the existing local digest.
+- `concierge.mjs` indexes public prose during the build. Site guides in `answers.mjs` use local matching and retrieval, with no external inference. A local inspection can share its three check flags and mode with the guide, never the entered address. Only the displayed hostname and scheme are derived from that input.
+- `assistant.js` serves the guest dialog at `#ask-ai`. It reuses the app’s on-device model loader and anonymous chat client. Model use requires explicit selection and submission. No chat is persisted by this dialog. The local model requires WebGPU and downloads about 985 MB on first use. The static review does not supply online model, account or live scan services.
+- Run `node tests/atlas-assistant.mjs` with the same loopback environment as the UI suite. Only this test stubs the remote chat transport. It checks the anonymous request body and verifies no address or earlier question can enter it.

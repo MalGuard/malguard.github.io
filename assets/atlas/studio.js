@@ -183,6 +183,9 @@
     const visual = Array.from(panel.querySelectorAll('[data-object]')).find(el=>el.dataset.object===mode);
     thread.querySelector('img').src = visual.getAttribute('src');
     attachment = detail.sample;
+    document.dispatchEvent(new CustomEvent('malguard:inspection',{
+      detail:{mode,passed:checks.map(check=>check.ok)}
+    }));
     show(0);
   }
   function reset() {

@@ -21,8 +21,20 @@ const guides = [
 ];
 let library;
 const tokens = s => s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)?.filter(t=>!['the','how','does','can','for','and','with','what','that','this','are','you','why','about','from','where','which','malguard'].includes(t)) || [];
-export async function answer(question,page) {
+export async function answer(question,page,inspection) {
   const fa=/[؀-ۿ]/.test(question);
+  if (inspection && /last check|my (?:scan|result)|why.*fail|what failed|this (?:scan|result)|نتیجه.{0,8}(?:من|آخر)|بررسی آخر|چرا.*رد/i.test(question)) {
+    const {mode,passed}=inspection;
+    const labels={
+      Link:[['HTTPS','sign-in details','hostname'],['HTTPS','مشخصات ورود','میزبان']],
+      File:[['content','UTF-8','SHA-256'],['محتوا','UTF-8','SHA-256']],
+      Agent:[['action','scope','approval'],['نوع درخواست','محدوده','مجوز']],
+      'AI Action':[['draft','scope','approval'],['پیش‌نویس','محدوده','مجوز']]
+    }[mode];
+    const missing=labels[fa?1:0].filter((_,i)=>!passed[i]);
+    if (fa) return [missing.length?'در آخرین بررسی این موارد نیاز به بازبینی داشتند: '+missing.join('، ')+'.':'هر سه مورد بررسی‌شده قبول شدند. این نتیجه تضمین ایمنی نیست.','#malguard-ai-preview'];
+    return [missing.length?'The last check flagged '+missing.join(' and ')+'. '+(mode==='Link'?'The browser inspected the address without visiting the site.':'Review the details before proceeding.'):'All three checks passed. This only describes the checks shown, not overall safety.','#malguard-ai-preview'];
+  }
   const words=new Set(tokens(question));
   const summary=/summari[sz]e|this page|خلاصه|این صفحه/i.test(question);
   const guide=guides.find(([r])=>r.test(question));

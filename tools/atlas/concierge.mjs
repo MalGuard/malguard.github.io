@@ -58,7 +58,7 @@ export function connect($, page) {
     const lead=heading.next('p');
     (lead.length ? lead : heading).after(wrap);
   }
-  if (page!=='index.html') {
+  if (!['index.html','products.html','ai-product.html'].includes(page)) {
     const help=$('<aside class="mg-help a-wrap"><div><strong>MalGuard AI</strong><p></p></div>'+ask+'</aside>');
     help.attr('dir',fa?'rtl':'ltr').find('p').text(fa?'دربارهٔ این صفحه سؤال دارید؟':'Questions about this page?');
     main.after(help);
