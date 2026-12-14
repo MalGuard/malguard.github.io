@@ -85,4 +85,4 @@ dialog.ask-panel {
 @layer navigation {
   .atlas dialog.ask-panel .ask-box textarea:focus-visible {outline:none!important}
 }
-.ask-prompts:has([data-last-check]) button:last-child {display:none}
+.ask-panel .ask-answer[dir=rtl],.ask-panel .ask-query[dir=rtl] {text-align:right;font-size:1.07rem;line-height:1.85;letter-spacing:normal}

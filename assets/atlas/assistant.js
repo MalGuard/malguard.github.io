@@ -125,7 +125,7 @@
   });
   submit.addEventListener('click',e=>{if(pending){e.preventDefault();cancel();input.focus();}});
   function line(text,kind){
-    const item=document.createElement('div');item.dir='auto';item.className=kind;item.textContent=text;
+    const item=document.createElement('div');item.dir=/[؀-ۿ]/.test(text)?'rtl':'auto';item.className=kind;item.textContent=text;
     log.append(item);scroll.scrollTop=scroll.scrollHeight;return item;
   }
   async function online(message,locale,signal){
@@ -169,6 +169,8 @@
         message=result.text;
       }else [message]=await online(question,locale,job.signal);
       if(job.signal.aborted)throw Error('stopped');
+      response.lang=/[؀-ۿ]/.test(message)?'fa':'en';
+      response.dir=response.lang==='fa'?'rtl':'ltr';
       response.textContent=message;
       if(link){
         const a=document.createElement('a');a.href=link;

@@ -39,6 +39,7 @@ try {
     await click('.mg-ask');
     await ask('چطور یک ماد را بررسی کنم؟');
     assert.equal(await get('.ask-answer a').getAttribute('href'),'/gta-guard.html');
+    assert.equal(await get('.ask-answer').getAttribute('dir'),'rtl');
     assert.equal(calls.length,0);
     await click('.ask-reset');
     await ask('What does SHA-256 tell me?');
