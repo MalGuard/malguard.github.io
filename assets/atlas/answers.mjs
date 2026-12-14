@@ -1,5 +1,8 @@
 // Brief bilingual answers link to the public pages that describe each limitation.
 const guides = [
+  [/\bagent[\s-]*guard\b|ایجنت[\s‌-]*گارد|محافظت از ایجنت/i,'/workspace/#agent-guard',
+    'Agent Guard is in development. Its workspace preview describes action boundaries and approvals; it does not control live agents.',
+    'Agent Guard در دست توسعه است. پیش‌نمایش فضای کار محدودیت عملیات و نیاز به تأیید را توضیح می‌دهد، اما هنوز ایجنت‌های واقعی را کنترل نمی‌کند.'],
   [/sha[ -]?256|fingerprint|hash|هش|اثر انگشت/i,'/workspace/#files',
     'Choose a file up to 20 MiB in Workspace and select Calculate SHA-256. Compare the entire result with the publisher’s digest. A match identifies the bytes, not whether they are safe.',
     'در بخش فایل‌های فضای کار، فایلی تا ۲۰ مگابایت انتخاب کنید و SHA-256 را محاسبه کنید. تمام هش را با مقدار منتشرشده توسط ناشر مقایسه کنید. تطابق فقط یکسان بودن بایت‌ها را نشان می‌دهد.'],
@@ -40,9 +43,17 @@ export async function answer(question,page,inspection) {
   const guide=guides.find(([r])=>r.test(question));
   if (!summary && guide) return [guide[fa?3:2],guide[1]];
   if (!summary && /^(hi|hello|hey|سلام|what is malguard|مالگارد چیست|malguard)[!?.؟\s]*$/i.test(question)) return [fa?'سلام! برای بررسی فایل، لینک یا ماد بازی و فهمیدن نتیجه‌ها کمکتان می‌کنم.':'MalGuard helps you inspect files, game mods and web addresses. Ask about a tool or a check result.','/docs.html'];
-  library ??= await fetch('/assets/atlas/library.json',{credentials:'omit'}).then(r=>r.json());
+  if(!library) {
+    try {
+      const result=await fetch(new URL('./library.json',import.meta.url),{credentials:'omit'});
+      if(result.ok) {
+        const index=await result.json();
+        if(Array.isArray(index)) library=index;
+      }
+    } catch { /* Static topic answers still work if the larger index is temporarily unreachable. */ }
+  }
   let best,score=0;
-  for (const [title,heading,text,path] of library) {
+  for (const [title,heading,text,path] of library ?? []) {
     const here=page===path.split('#')[0];
     if(summary && here) return [text,path];
     if(fa!==/[؀-ۿ]/.test(text)) continue;

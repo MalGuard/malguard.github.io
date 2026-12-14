@@ -196,9 +196,9 @@ function gameGuide($){
   const release=$('.gta6-release');
   release.find('.gta6-section-kicker').text('02 / Publisher information');
   release.find('h2').text('Check the platform and release.');
-  release.find('> div:first-child > p:last-child').html('Rockstar’s launch notice is dated <time datetime="2026-11-19">19 November 2026</time>. Check the publisher for changes since that notice.');
+  release.find('> div:first-child > p:last-child').html('Reviewed 14 December 2026. Rockstar’s launch notice is dated <time datetime="2026-11-19">19 November 2026</time>. Check the publisher for changes since that notice.');
   release.find('.gta6-release-facts').html('<div><span>Release date</span><strong>19 Nov 2026</strong></div><div><span>Platforms in the notice</span><strong>PS5 · Xbox Series X|S</strong></div><div><span>PC or demo offers</span><strong>Verify separately</strong></div>');
-  release.find('.gta6-inline-note').html('<a href="https://www.rockstargames.com/VI/out-now">Rockstar launch notice</a> · <a href="https://www.rockstargames.com/VI">Current official listing</a>');
+  release.find('.gta6-inline-note').html('<a href="https://www.rockstargames.com/VI/out-now">Launch notice</a> · <a href="https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available">Rockstar Newswire</a> · <a href="https://www.rockstargames.com/VI">Current official listing</a>');
   $('.gta6-incidents .gta6-section-kicker').text('03 / Documented incidents');
   $('#incidents-title').text('Reported download scams');
   $('#research-title').text('How fake offers earn trust');

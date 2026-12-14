@@ -22,13 +22,15 @@
           <option value="guides">Site guides</option>
           <option value="local">On-device AI</option>
           <option value="cloud">Online AI</option>
-        </select><button type="submit">Ask AI</button></div>
+        </select><button type="submit">Send</button></div>
       </div>
-      <p class="ask-info"></p><a class="ask-more" href="/ai/">Full assistant</a>
+      <p class="ask-info"></p><a class="ask-more" href="/ai/">Open full chat</a>
     </form>`;
   document.body.append(dialog);
   const el = s=>dialog.querySelector(s);
   const input = el('textarea'), mode=el('select'), submit=el('[type=submit]');
+  const submitLabel=()=>/[؀-ۿ]/.test(input.value)?'ارسال':'Send';
+  input.addEventListener('input',()=>{if(!pending)submit.textContent=submitLabel();});
   const log = el('[role=log]'), scroll=el('.ask-scroll'), intro=el('.ask-start');
   const instructions = {
     guides:'Answers from public MalGuard pages. Your question stays in this browser.',
@@ -48,6 +50,11 @@
     }
   });
   const page = location.pathname.replace(/\/index\.html$/, '/');
+  const fullChat=/^\/ai\/?$/.test(page);
+  if(fullChat) el('.ask-more').remove();
+  document.querySelectorAll('[data-ask]').forEach(control=>{
+    if (!control.hasAttribute('aria-label')) control.setAttribute('aria-label','Ask AI — open site assistant');
+  });
   const suggestions = ['How do I check a link?', 'What does SHA-256 tell me?', 'چطور یک ماد را بررسی کنم؟'];
   if (page!=='/' && !['/ai/','/game-scam-guard/','/report.html','/404.html','/ai-product.html'].includes(page) && !page.startsWith('/release/')) suggestions.unshift('Summarize this page');
   for(const text of suggestions){
@@ -74,7 +81,7 @@
   window.addEventListener('hashchange',fromHash);
   fromHash();
   function finish(){
-    pending=null;mode.disabled=false;submit.textContent='Ask AI';input.readOnly=false;
+    pending=null;mode.disabled=false;submit.textContent=submitLabel();input.readOnly=false;
   }
   function cancel(){
     if (!pending) return;
@@ -83,7 +90,7 @@
     if(last)last.textContent='Stopped.';
   }
   el('.ask-reset').onclick=()=>{
-    cancel();log.replaceChildren();intro.hidden=false;input.value='';input.focus();
+    cancel();log.replaceChildren();intro.hidden=false;input.value='';submit.textContent=submitLabel();input.focus();
   };
   el('.ask-exit').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
@@ -157,7 +164,7 @@
     const response=line(source==='guides'?'Reading guides…':'Connecting…','ask-answer');
     const retry=()=>{if(pending===job)job.abort();};
     const timer=source==='cloud'?setTimeout(retry,45000):null;
-    mode.disabled=true;submit.textContent='Stop';input.readOnly=true;
+    mode.disabled=true;submit.textContent=locale==='fa'?'توقف':'Stop';input.readOnly=true;
     try{
       let message,link;
       if(source==='guides'){
@@ -177,13 +184,14 @@
       response.textContent=message;
       if(link){
         const a=document.createElement('a');a.href=link;
-        a.textContent=link==='/ai/'?'Full assistant':(locale==='fa'?'مشاهدهٔ منبع':'View source');
+        a.textContent=link==='/ai/'?(locale==='fa'?'باز کردن گفت‌وگوی کامل':'Open full chat'):(locale==='fa'?'مشاهدهٔ منبع':'View source');
         response.append(a);
         if (link.startsWith('#')) a.addEventListener('click',()=>dialog.close());
       }
       input.value='';
     }catch{
-      if(pending===job)response.textContent=source==='guides'?'The guide library could not load. Please try again.':
+      if(pending===job && locale==='fa'){response.lang='fa';response.dir='rtl';response.textContent=source==='guides'?'راهنمای سایت بارگیری نشد. لطفاً دوباره امتحان کنید.':source==='local'?'مدل روی دستگاه به سخت‌افزار سازگار و دانلود مدل نیاز دارد.':'مدل آنلاین در این پیش‌نمایش در دسترس نیست. حالت راهنمای سایت را امتحان کنید.';}
+      else if(pending===job)response.textContent=source==='guides'?'The guide library could not load. Please try again.':
         (source==='local'?'On-device AI needs a compatible GPU and a model download.':'Online AI is unavailable here.')+
         ' Your question is still in the box. Try Site guides.';
     }finally{

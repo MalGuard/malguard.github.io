@@ -37,6 +37,11 @@ try {
     };
     await go('/');
     await click('.mg-ask');
+    await get('.ask-panel textarea').fill('ایجنت گارد');
+    assert.equal(await get('.ask-box button').textContent(),'ارسال');
+    await ask('ایجنت گارد');
+    assert.match(await get('.ask-answer').textContent(),/در دست توسعه/);
+    await click('.ask-reset');
     await ask('چطور یک ماد را بررسی کنم؟');
     assert.equal(await get('.ask-answer a').getAttribute('href'),'/gta-guard.html');
     assert.equal(await get('.ask-answer').getAttribute('dir'),'rtl');

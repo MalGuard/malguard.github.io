@@ -86,3 +86,18 @@ dialog.ask-panel {
   .atlas dialog.ask-panel .ask-box textarea:focus-visible {outline:none!important}
 }
 .ask-panel .ask-answer[dir=rtl],.ask-panel .ask-query[dir=rtl] {text-align:right;font-size:1.07rem;line-height:1.85;letter-spacing:normal}
+
+/* Keep the assistance label legible instead of squeezing it into an icon slot. */
+@layer navigation {
+  .a-mast .a-actions .mg-ask {flex:0 0 auto!important;inline-size:auto!important;min-inline-size:max-content!important;white-space:nowrap!important}
+  @media(max-width:480px) {
+    .a-mast .a-actions .mg-ask {min-height:44px!important}
+    .a-mast .a-actions :is(button,.tone),.a-mast .web-theme-control {min-inline-size:34px!important;flex-basis:34px!important;inline-size:34px!important}
+    .a-mast .a-actions .mg-ask {flex:0 0 auto!important;inline-size:auto!important;min-inline-size:max-content!important}
+  }
+}
+.ask-panel .ask-box {position:relative}
+.ask-panel .ask-box:focus-within {outline:0!important;box-shadow:none}
+.ask-panel .ask-box textarea {overflow:auto;scrollbar-width:thin}
+.ask-panel .ask-box textarea:focus-visible {outline:2px solid var(--focus)!important;outline-offset:2px;border-radius:10px}
+.ask-panel .ask-box button {flex:none;white-space:nowrap;min-block-size:44px}

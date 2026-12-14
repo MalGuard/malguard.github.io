@@ -168,6 +168,7 @@
     chat.querySelector('.a-follow-ups').setAttribute('aria-label',fa ? 'سؤال بعدی' : 'Ask a follow-up');
     test.querySelector('label').textContent=fa?'بررسی نشانی دیگر':'Check another address';
     test.querySelector('button').textContent=fa?'بررسی':'Check';
+    chat.querySelector('.ask-inline button').textContent=fa?'ارسال':'Send';
     chat.querySelector('.ask-inline input').placeholder=fa?'سؤالت را بنویس…':'Ask a question…';
     chat.querySelector('.a-script-note').textContent=topic==='Personal' ?
       (fa?'بررسی محلی نشانی':'Local address check') : (fa?'توضیح نمونه':'Sample explanation');
