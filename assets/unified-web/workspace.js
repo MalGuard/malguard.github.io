@@ -22,10 +22,16 @@
   const result=window.MalGuardLinkPreview.inspect(select('#workspace-link-input').value);
   address.setAttribute('aria-invalid',String(!result.checks.length));
   if(!result.checks.length)address.focus();
-  linkOutput.textContent=result.heading+'. '+result.summary;
+  const title=document.createElement('strong');
+  title.textContent=result.heading;
+  linkOutput.dataset.outcome=!result.checks.length?'invalid':result.checks.every(check=>check.ok)?'pass':'review';
+  linkOutput.replaceChildren(title,' '+result.summary);
   checkList.replaceChildren(...result.checks.map(check=>{
    const item=document.createElement('li');
-   item.textContent=(check.ok?'Pass: ':'Review: ')+check.label+'. '+check.detail;
+   item.dataset.outcome=check.ok?'pass':'review';
+   const tag=document.createElement('span');
+   tag.textContent=check.ok?'Pass':'Review';
+   item.append(tag,' '+check.detail);
    return item;
   }));
  });
@@ -37,7 +43,10 @@
   const current=++attempt;fileOutput.textContent='Calculating SHA-256…';
   try{
    const hex=await fingerprint(await getBytes());
-   if(current===attempt)fileOutput.textContent=label+' · SHA-256: '+hex;
+   if(current!==attempt)return;
+   const digest=document.createElement('code');
+   digest.textContent=hex;
+   fileOutput.replaceChildren(label+' · SHA-256 ',digest);
   }catch(e){if(current===attempt)fileOutput.textContent=e instanceof RangeError?e.message:'Could not fingerprint this file in this browser.';}
  }
  fileButton.addEventListener('click',()=>{

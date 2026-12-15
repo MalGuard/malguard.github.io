@@ -56,20 +56,6 @@
 .a-page .directory [data-topic] h3 {margin:0;font:630 clamp(1.32rem,1.86vw,1.9rem)/1.23 var(--sans);letter-spacing:-.04em}
 .a-page .directory [data-topic] p {margin:0!important}
 .directory [data-topic] :is(p,ul):nth-child(n+4) {grid-column:2/-1}
-.a-page .workbench .a-tools>:is(.tool,.workspace-pane):nth-child(-n+2) {
-  border-radius:var(--edge);box-shadow:none;padding:clamp(24px,3vw,52px);
-  border:1px solid var(--rule);background:var(--surface);min-width:0
-}
-.a-page .workbench .workspace-jumps {gap:8px;display:flex;flex-wrap:wrap}
-.a-page .workbench .workspace-jumps a {padding:8px 15px;border-radius:24px;text-decoration:none;background:var(--wash);font-size:.95rem}
-.mg-symbol {float:inline-end;width:clamp(76px,8.5vw,130px);height:auto;margin:-10px -8px 5px 12px}
-.workbench .a-tools :is(form,label) {clear:both}
-.mg-hex {margin-top:20px}
-.mg-hex div {display:flex;gap:3px;height:76px;align-items:end}
-.mg-hex div i {flex:1;background:var(--accent);border-radius:2px 2px 0 0}
-.mg-hex div .picked {background:var(--ink);outline:1px solid var(--ink)}
-.mg-hex label {font-size:.88rem}
-.mg-hex input {accent-color:var(--accent);padding:0!important;width:100%;display:block}
 .a-page .edition section.mg-verify {
   display:grid;gap:var(--gutter);grid-template-columns:1fr 1fr;align-items:center;
   padding:clamp(24px,5vw,80px);background:var(--wash);border:0;border-radius:var(--edge)

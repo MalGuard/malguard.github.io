@@ -106,9 +106,27 @@ try {
       await p.locator('#workspace-file-result').filter({hasText:digest}).waitFor();
       if(button==='#workspace-short')await check('files','#workspace-file-result');
     }
+    await act('.copy-digest');
+    await p.waitForFunction(()=>document.querySelector('.mg-hex output').textContent.length>0);
+    if(await l('.mg-hex output').innerText()!=='Copied'){
+      assert.equal(await p.evaluate(()=>getSelection().toString()),createHash('sha256').update('hello').digest('hex'));
+    }
     await go('/tools.html');await act('#tools-example');assert.match(await l('#urlResult').textContent(),/HTTP provides/);
     await l('#urlInput').fill('example.org');await l('#urlInput').press('Enter');
     assert.match(await l('#urlResult').textContent(),/assumed/);await check('tools','#link-inspector');
+    assert.equal(await l('.tool-loupe bdi').textContent(),'example.org');
+    await l('#urlInput').fill('invalid input');await act('#inspectButton');
+    assert.equal(await l('#urlInput').getAttribute('aria-invalid'),'true');
+    assert.match(await l('#urlResult').textContent(),/No checks ran/);
+    const host='a'.repeat(60)+'.example.org';
+    await l('#urlInput').fill('https://'+host+'/download');await act('#inspectButton');
+    assert.equal(await l('.tool-loupe bdi').textContent(),'See result');
+    assert.equal(await l('#urlResult .fact dd').textContent(),host);
+    await l('#hashFile').setInputFiles({name:'data'.repeat(25)+'.txt',mimeType:'text/plain',buffer:Buffer.from('sample')});
+    await p.locator('#hashResult').filter({hasText:createHash('sha256').update('sample').digest('hex')}).waitFor();
+    await act('.mg-hex summary');
+    assert.equal(await p.locator('.mg-hex i').count(),32);
+    await check('long-inputs','#hashResult',false);
     await go('/docs.html');await check('docs');
     await l('#mg-filter').fill('zzz-no-match');assert.equal(await p.locator('[data-topic]:visible').count(),0);
     await l('#mg-filter').fill('Browser tools');assert(await p.locator('[data-topic]:visible').count()>0);

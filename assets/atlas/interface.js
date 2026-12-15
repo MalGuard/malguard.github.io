@@ -65,34 +65,6 @@
       else output.textContent=values[0]===values[1]?'The fingerprints match.':'The fingerprints differ.';
     });
   }
-  const chart=document.querySelector('.mg-hex');
-  if (chart) {
-    const result=chart.previousElementSibling;
-    const range=chart.querySelector('input'), bars=chart.querySelector('div');
-    let bytes;
-    function inspect() {
-      const i=range.valueAsNumber-1;
-      const text='Byte '+(i+1)+' of 32 · '+bytes[i].toUpperCase()+' · '+parseInt(bytes[i],16);
-      range.setAttribute('aria-valuetext',text);
-      chart.querySelector('span').textContent=text;
-      Array.from(bars.children).forEach((el,k)=>el.classList.toggle('picked',i===k));
-    }
-    function render() {
-      const hex=result.textContent.match(/\b[\da-f]{64}\b/ig)?.at(-1);
-      chart.hidden=!hex;
-      if (!hex) return;
-      bytes=hex.match(/../g);
-      bars.replaceChildren(...bytes.map(b=>{
-        const bar=document.createElement('i');
-        bar.style.height=Math.max(2,100*parseInt(b,16)/255)+'%';
-        return bar;
-      }));
-      inspect();
-    }
-    range.addEventListener('input',inspect);
-    new MutationObserver(render).observe(result,{subtree:true,characterData:true,childList:true});
-    render();
-  }
   document.querySelectorAll('.mg-jump a').forEach(a=>a.addEventListener('click',()=>{
     a.closest('details').open=false;
   }));

@@ -29,16 +29,6 @@ export function editorial($, page) {
     main.find('.a-intro').after(finder);
     main.find('.a-list article').attr('data-topic','');
   }
-  if (name==='tools'||name==='workspace/index') {
-    main.addClass('workbench');
-    main.find('.a-tools').children().slice(0,2).each((_,e)=>{
-      const card=$(e);
-      const file=card.find('input[type=file]').length;
-      const image=$('<img loading="lazy" alt="" class="mg-symbol" width="160" height="144">');
-      card.prepend(image.attr('src','/assets/atlas/studio/'+(file?'file':'link')+'.webp'));
-    });
-    main.find('#workspace-file-result,#hashResult').after('<div hidden class="mg-hex" dir="ltr"><div aria-hidden="true"></div><label>SHA-256 · <span></span><input type="range" min="1" max="32" value="1" aria-label="Inspect a fingerprint byte"></label></div>');
-  }
   if(name==='workspace/index') {
     $('#assistant .eyebrow').text('Site assistant');
     $('#assistant p:not(.eyebrow)').text('Ask about your next step in English or Persian. No account needed.');

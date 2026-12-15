@@ -15,7 +15,7 @@ try {
       await p.goto(new URL(id==='offer'?'/gta6-security.html':'/workspace/#example-'+(id==='short'?'file':id),base).href);
       if(id==='short')await p.locator('#workspace-short').click();
       if(id==='offer')await p.locator('#gta-example').click();
-      await p.locator(id==='link'?'#workspace-check-list [data-outcome=review]':id==='offer'?'#gta6-url-result:visible':'.mg-hex i').first().waitFor();
+      await p.locator(id==='link'?'#workspace-check-list [data-outcome=review]':id==='offer'?'#gta6-url-result:visible':'.mg-hex i').first().waitFor({state:'attached'});
       await p.evaluate(async()=>{for(const i of document.images)i.loading='eager';await document.fonts.ready});
       await p.mouse.move(0,0);
       const target=p.locator(id==='offer'?'#url-review':'.one-console');

@@ -9,52 +9,7 @@
 .one :is(.ctas .btn,.a-action).main:hover {background:var(--accent)}
 .one .a-footer {padding-top:clamp(46px,6vw,96px)}
 .one .a-tail {margin-block-start:var(--block)}
-.one .one-work {padding-block:clamp(20px,3.6vw,58px) var(--section);max-width:1160px;scroll-margin:16px}
-.one .one-top {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(16px,2vw,28px)}
-.one .one-work .one-top h1 {font:660 clamp(2rem,3.2vw,3.4rem)/1.12 var(--sans);letter-spacing:-.06em;margin:0}
-.one-top a,.one-example,.one-run {display:inline-flex;align-items:center;gap:10px;color:var(--accent);font-size:.92rem;font-weight:660;min-height:44px;text-decoration:none}
-.one .one-console {display:grid;grid-template-columns:clamp(200px,20vw,260px) minmax(0,1fr);border:1px solid var(--rule);border-radius:var(--edge);background:var(--surface);box-shadow:0 24px 60px -30px #00191330;isolation:isolate;overflow:clip}
-.one .one-console .workspace-jumps {display:flex;align-items:stretch;justify-content:start;flex-flow:column nowrap;margin:0;padding:24px 14px;gap:6px;background:var(--wash);border-right:1px solid var(--rule)}
-.one .one-work .one-console .workspace-jumps a {display:flex;align-items:center;gap:14px;min-height:50px;padding:10px 15px;border-radius:13px;font-weight:610;color:var(--text);background:none;transition:background .18s}
-.one .one-work .one-console .workspace-jumps a:hover {background:var(--paper);color:var(--ink)}
-.one .one-work .one-console a[aria-current] {background:var(--surface);color:var(--accent);box-shadow:0 2px 6px #0001,inset 0 0 0 1px var(--rule)}
-.one .one-console .workspace-jumps svg {flex:none}
-.one .one-work .a-tools {display:block;min-width:0;margin:0}
-.one .one-work .one-console .a-tools > .workspace-pane:nth-child(n) {min-height:460px;margin:0;box-shadow:none;padding:clamp(24px,3.4vw,56px);background:none;border:0;scroll-margin:130px}
-.one .one-work .workspace-pane[tabindex]:focus-visible {outline-offset:-5px!important}
-.one .one-work .workspace-pane .mg-symbol {width:clamp(72px,9vw,124px)}
-.one .one-work .workspace-pane h2 {font-size:clamp(1.8rem,3vw,3.25rem);margin:8px 0 10px}
-.one .one-work .workspace-pane p:not(.eyebrow,.workspace-result) {max-width:60ch;font-size:1rem;line-height:1.55;margin:0 0 16px}
-.one #workspace-link-form {display:grid;grid-template-columns:1fr auto;gap:8px 10px;clear:both}
-.one #workspace-link-form label {margin:0;grid-column:1/-1}
-.one #workspace-link-form button {margin:0}
-.one .one-console .one-example {margin:0;text-decoration:none;min-height:36px;font-size:.86rem}
-.one .one-console .workspace-result:not(:empty) {margin-top:12px;border-radius:12px;padding:15px 20px;line-height:1.55}
-.one .one-console #workspace-link-result:not(:empty) {font:650 1rem/1.55 var(--sans)}
-.one #workspace-check-list {margin:8px 0}
-.one #workspace-check-list li {display:flex;align-items:baseline;gap:10px;font-size:.9rem;line-height:1.5;padding:11px 0;color:var(--text)}
-.one #workspace-check-list li:first-child {border:0}
-.one #workspace-check-list li::before {content:"✓";flex:none;font:700 .86rem/22px var(--sans);width:22px;text-align:center;border-radius:50%;background:var(--tint);color:var(--accent)}
-.one #workspace-check-list [data-outcome=review]::before {content:"!";background:var(--blush);color:var(--sunset)}
-.one .one-console .workspace-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.one .one-console .mg-hex {margin-top:18px}
-@media(max-width:820px){
- .one .one-console {grid-template-columns:100%}
- .one .one-console .workspace-jumps {display:grid;grid-template-columns:repeat(5,1fr);padding:9px;border-right:0;border-bottom:1px solid var(--rule);gap:3px}
- .one .one-work .one-console .workspace-jumps a {padding:9px 1px;gap:6px;flex-direction:column;justify-content:start;text-align:center;font-size:clamp(.78rem,2vw,.92rem);line-height:1.2}
- .one .one-work .one-console .a-tools > .workspace-pane:nth-child(n) {min-height:330px;padding:clamp(16px,4vw,32px)}
- .one .one-work .workspace-pane p:not(.eyebrow,.workspace-result){font-size:.95rem}
-}
-@media(max-width:600px){
- .one #workspace-link-form {grid-template-columns:100%}
- .one .one-console .one-example {min-height:44px}
- .one .one-console .workspace-actions {gap:8px}
- .one .one-top {gap:0 16px}
- .one .one-work .workspace-pane .mg-symbol {width:62px;margin:0 0 8px 8px}
- .one .one-work .workspace-pane h2 {font-size:1.65rem}
- .one .one-console .workspace-result:not(:empty) {padding:14px}
-}
-
+.one-run {display:inline-flex;align-items:center;gap:10px;font-size:.92rem;font-weight:550;text-decoration:none}
 .one-dock {--focus:#a6ecda;display:flex;justify-content:center;align-items:center;padding:7px;border-radius:26px;background:#061011e3;color:white;border:1px solid #ffffff40;box-shadow:0 14px 50px #0005,inset 0 1px #ffffff17;backdrop-filter:blur(24px);width:fit-content;max-width:100%;margin-inline:auto}
 .one main .one-dock a:not(.a-action) {display:flex;align-items:center;justify-content:center;gap:11px;position:relative;font:600 .95rem/1 var(--sans);text-decoration:none;letter-spacing:-.02em;padding:0 clamp(22px,2.5vw,42px);min-height:60px;border-radius:19px;color:#f9fffd;transition:background .22s}
 .one-dock svg {color:#a6ecda;flex:none}
@@ -135,13 +90,6 @@
 .one .mg-help p {color:var(--ink)}
 .one .mg-help a.mg-ask {background:var(--ink);color:var(--paper);text-decoration:none;min-width:106px;min-height:50px}
 .one .mg-help a.mg-ask:hover {background:var(--accent)}
-.one .one-console .file-note {margin:20px 0 0;font-size:.94rem}
-.one .one-console :is(.workspace-result,#workspace-check-list) {max-width:none;overflow-wrap:anywhere}
-.one .workspace-pane :is(h2,.eyebrow) {overflow-wrap:normal}
-.one .one-console #workspace-check-list li {overflow-wrap:anywhere}
-.one .one-console :is(input,button) {max-width:100%}
-.one .one-work .workspace-pane:not([hidden]) {scroll-margin-top:100px}
-.one .one-console .workspace-pane:focus-visible {outline-offset:-6px!important}
 .one .a-illustration:not(.macro) img {filter:none}
 .one .a-lead .ctas {margin-top:24px}
 .one .a-lead .ctas .btn {text-decoration:none}

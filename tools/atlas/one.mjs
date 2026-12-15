@@ -1,3 +1,4 @@
+import {workbench, tools} from './workbench.mjs';
 import { createHash } from 'node:crypto';
 import {capture} from './capture.mjs';
 import {icon} from './icons.mjs';
@@ -6,30 +7,6 @@ function launch(){
   return `<nav aria-label="Open a workspace tool" class="one-dock">${['links','files','mods','assistant'].map((key,i)=>
     '<a '+(i===3?'data-ask aria-haspopup="dialog" href="/ai/"':'href="/workspace/#'+key+'"')+'>'+icon(key)+['Links','Files','Mods','Ask AI'][i]+'</a>'
   ).join('')}</nav>`;
-}
-function workbench($){
-  const panel=$('.mg-workspace');
-  panel.addClass('one-work');
-  $('#workspace-link-form').attr('novalidate','');
-  $('#workspace-link-input').attr({placeholder:'example.org or a full link','aria-describedby':'workspace-link-result'});
-  $('#workspace-sample').text('Sample · 49 bytes').after('<button type="button" class="btn a-action" id="workspace-short">Remove line break · 48 bytes</button>');
-  $('#workspace-file-result').attr('aria-live','polite');
-  $('#files .mg-hex').after('<p class="file-note">Compare both samples. Removing the last line break changes the hash. For your own file, compare with a trusted source.</p><a class="workspace-deep" href="/trust.html#compare-digests">Compare two fingerprints</a>');
-  panel.find('> .eyebrow,> .lede').remove();
-  panel.find('h1').text('Workspace');
-  const grid=panel.find('.workspace-grid');
-  grid.append($('#agent-guard').addClass('workspace-pane'));
-  const nav=panel.find('.workspace-jumps');
-  nav.find('a').each((_,a)=>{
-    const key=$(a).attr('href').slice(1);
-    $(a).prepend(icon(key)).attr('aria-controls',key);
-    $('#'+key).attr({'aria-labelledby':key+'-heading',tabindex:'-1'}).find('h2').attr('id',key+'-heading');
-  });
-  nav.find('[href="#assistant"]').html(icon('assistant')+'Ask AI');
-  nav.find('[href="#agent-guard"]').html(icon('agent-guard')+'Agent Guard');
-  nav.add(grid).wrapAll('<div class="one-console"></div>');
-  $('#workspace-link-form').after('<a class="one-example" href="#example-link">Try a sample address</a>');
-  panel.find('h1').wrap('<div class="one-top"></div>').after('<a href="/#results">Sample results '+icon('arrow')+'</a>');
 }
 export function compose($,page,record){
   if (page==='trust.html') $('.mg-verify').attr('id','compare-digests');
@@ -51,6 +28,7 @@ export function compose($,page,record){
 
   if(page==='trust.html' || page==='security-evidence.html') $('.a-intro').after(record);
   if(page==='workspace/index.html') workbench($);
+  if(page==='tools.html') tools($);
   $('.a-mast .home-menu nav a[href="/trust.html"],.a-mast .nav-links a[href="/trust.html"]').first().before('<a href="/#results">Sample results</a>');
   $('.a-footer nav a[href="/trust.html"]').first().after('<a href="/#results">Sample results</a>');
   $('.a-footer nav a[href="/tools.html"]').slice(1).remove();
@@ -63,14 +41,6 @@ export function compose($,page,record){
     $('.a-lead h1').text('Find a guide.');
     $('.a-lead > p').first().text('Search by task, tool or warning. Start with a link, a file or a scan result.');
     $('#mg-filter').attr('placeholder','Search guides');
-  }
-  if(page==='tools.html'){
-    $('.a-lead h1').text('Inspect a link or file.');
-    $('.a-lead > p').first().text('Review domain names, ports and brand lookalikes, or calculate a file fingerprint. Both tools run in this browser.');
-    $('.a-lead').append('<div class="ctas"><a class="btn main" href="#link-inspector">Inspect a link</a><a class="btn" href="#file-fingerprint">Fingerprint a file</a></div>');
-    $('#inspectButton').after('<button type="button" class="btn a-action" id="tools-example">Try a sample</button>');
-    $('#urlInput').attr('placeholder','example.org or a full link');
-    $('#urlResult,#hashResult').attr('aria-live','polite');
   }
   if (page==='trust.html'){
     $('.a-lead h1').text('Verify a download.');

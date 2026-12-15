@@ -1,5 +1,7 @@
 const paths={
   close:'M6 6l12 12M18 6 6 18',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  copy:'M8 8h13v13H8zM15 4V3H3v12h1',
   compare:'M8 3v18M16 3v18M4 8h16M4 16h16',
   receipt:'M8 4H5q-1 0-1 1v16h16V5q0-1-1-1h-3M9 2h6v4H9zM8 13l3 3 5-6',
   workspace:'M2 4h20v16H2zM8 4v16M8 10h14',

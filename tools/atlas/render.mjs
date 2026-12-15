@@ -99,6 +99,9 @@ for (const page of ['examples.html', ...routes]) {
   compose($,page,record);
   collect($, page, library);
   $('head').append(css('one'),'<script defer src="/assets/atlas/one.js"></script>');
+  if (['tools.html','workspace/index.html'].includes(page)) {
+    $('head').append(css('workbench'),'<script defer src="/assets/atlas/workbench.js"></script>');
+  }
   writeFileSync(file,$.html());
   if(page==='docs.html'){
     gallery($);

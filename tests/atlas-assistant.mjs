@@ -101,6 +101,7 @@ try {
     await click('#workspace-sample');
     await page.waitForSelector('.mg-hex:visible');
     assert.equal(await page.locator('.mg-hex i').count(),32);
+    await click('.mg-hex summary');
     await get('.mg-hex input').press('End');
     assert.match(await get('.mg-hex span').textContent(),/Byte 32/);
     await page.close();
