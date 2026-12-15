@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { load } from 'cheerio';
 import { collect, connect, loadAssistant } from './concierge.mjs';
 import { editorial } from './editorial.mjs';
-import { compose, releaseRecord, gallery } from './one.mjs';
+import { gallery } from './reference.mjs';
+import { compose, releaseRecord } from './one.mjs';
 import { landing, examples } from './home.mjs';
 import { interior } from './pages.mjs';
 
@@ -12,8 +13,9 @@ const root = process.argv[2];
 if (!root || !readFileSync(join(root, 'index.html'), 'utf8').includes('data-shared-header')) {
   throw Error('Run after the public header build');
 }
+const release = JSON.parse(readFileSync(join(root,'release/malguard-current-release.json'),'utf8'));
 const record = releaseRecord(
-  JSON.parse(readFileSync(join(root,'release/malguard-current-release.json'),'utf8')),
+  release,
   readFileSync(join(root,'release/MalGuard-Setup-x64.exe'))
 );
 const css = name => '<link rel="stylesheet" href="/assets/atlas/'+name+'.css">';
@@ -30,6 +32,7 @@ function shell($, page) {
   bar.find('.nav-actions').attr('data-theme-controls','');
   bar.find('#searchButton,[data-site-search]').html(icon('<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>'));
   bar.find('#menuBtn,.home-menu summary').html(icon('<path d="M3 9h18M3 15h18"/>'));
+  bar.find('.primary-live [href="/trust.html"]').before('<a href="/#results">Results</a>');
   bar.find('.primary-live a').each((i, a) => {
     if ($(a).attr('href') === '/'+page.replace(/index\.html$/, '')) $(a).attr('aria-current','page');
   });
@@ -96,9 +99,10 @@ for (const page of ['examples.html', ...routes]) {
   connect($, page);
   editorial($, page);
   $('head').append(css('edition'));
-  compose($,page,record);
+  compose($,page,record,release);
   collect($, page, library);
   $('head').append(css('one'),'<script defer src="/assets/atlas/one.js"></script>');
+  if (['docs.html','trust.html'].includes(page)) $('head').append(css('reference'));
   if (['tools.html','workspace/index.html'].includes(page)) {
     $('head').append(css('workbench'),'<script defer src="/assets/atlas/workbench.js"></script>');
   }

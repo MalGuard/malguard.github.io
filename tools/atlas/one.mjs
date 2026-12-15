@@ -1,6 +1,7 @@
 import {workbench, tools} from './workbench.mjs';
 import { createHash } from 'node:crypto';
-import {capture} from './capture.mjs';
+import {docs,trust} from './reference.mjs';
+import {navigation} from './navigation.mjs';
 import {icon} from './icons.mjs';
 
 function launch(){
@@ -8,8 +9,7 @@ function launch(){
     '<a '+(i===3?'data-ask aria-haspopup="dialog" href="/ai/"':'href="/workspace/#'+key+'"')+'>'+icon(key)+['Links','Files','Mods','Ask AI'][i]+'</a>'
   ).join('')}</nav>`;
 }
-export function compose($,page,record){
-  if (page==='trust.html') $('.mg-verify').attr('id','compare-digests');
+export function compose($,page,record,release){
   $('body').addClass('one');
   const headings={
     'about.html':'About MalGuard.',
@@ -26,28 +26,16 @@ export function compose($,page,record){
   if(page==='security-evidence.html') $('.a-lead > p').first().text('Compare published project records with independent checks. Each section explains what the evidence covers and where it stops.');
   if(page==='about.html') $('.a-lead > p').first().text('MalGuard is an open-source security project for players. Check links and compare files in your browser, or inspect GTA V mods with the Windows preview.');
 
-  if(page==='trust.html' || page==='security-evidence.html') $('.a-intro').after(record);
+  if(page==='security-evidence.html') $('.a-intro').after(record);
   if(page==='workspace/index.html') workbench($);
   if(page==='tools.html') tools($);
-  $('.a-mast .home-menu nav a[href="/trust.html"],.a-mast .nav-links a[href="/trust.html"]').first().before('<a href="/#results">Sample results</a>');
-  $('.a-footer nav a[href="/trust.html"]').first().after('<a href="/#results">Sample results</a>');
-  $('.a-footer nav a[href="/tools.html"]').slice(1).remove();
   if(page==='products.html'){
     $('main h1').first().text('Inside MalGuard.').after(launch());
   }
-  $('.a-footer nav a[href="/trust.html"]').first().after('<a href="/gallery.html">Product gallery</a>');
-  $('.a-mast .home-menu nav,.a-mast #navLinks').first().append('<a href="/examples.html">Interactive examples</a><a href="/gallery.html">Product gallery</a>');
-  if (page==='docs.html'){
-    $('.a-lead h1').text('Find a guide.');
-    $('.a-lead > p').first().text('Search by task, tool or warning. Start with a link, a file or a scan result.');
-    $('#mg-filter').attr('placeholder','Search guides');
-  }
-  if (page==='trust.html'){
-    $('.a-lead h1').text('Verify a download.');
-    $('.a-lead > p').first().text('Review the release record and compare the published SHA-256 with the fingerprint of your copy.');
-    $('.a-lead').append('<div class="ctas"><a class="btn main" href="#compare-digests">Compare fingerprints</a></div>');
-  }
+  if (page==='docs.html') docs($);
+  if (page==='trust.html') trust($,record,release);
   if (page==='gta6-security.html') gameGuide($);
+  navigation($);
   finishShell($,page);
   // A diagonal arrow can fall back to a colored emoji or a missing glyph.
   $('a,button').find('*').addBack().not('svg,path,script,style').contents().each((_,node)=>{
@@ -138,55 +126,11 @@ function gameGuide($){
 
 // Capture the complete control at both breakpoints, keeping the pixels and
 // aspect ratio of each real session. The text equivalent stays on the page.
-export function gallery($) {
-  $('title').text('Product gallery · MalGuard');
-  $('meta[property^="og:"],script[type="application/ld+json"],meta[name^="twitter:"]').remove();
-  $('link[rel=canonical]').attr('href','https://malguard.site/gallery.html');
-  $('meta[name=description]').attr('content','See and repeat local checks in MalGuard.');
-  $('a[aria-current]').removeAttr('aria-current');
-  $('main').removeClass('directory').html(`<div class="gallery-page a-wrap">
-    <p class="eyebrow">Product gallery</p><h1>Inside a check.</h1>
-    <p>These screenshots show local checks on sample data. Follow each link to try the same tool.</p>
-    ${[
-      ['link','Read an HTTP warning','The address uses HTTP. Two other checks passed, but the destination was never opened.','/workspace/#example-link','Repeat the link check'],
-      ['file','Fingerprint 49 bytes','The browser calculates a SHA-256 digest and plots its 32 bytes.','/workspace/#example-file','Calculate the fingerprint'],
-      ['short','Remove the last line break','The 48-byte version has a different hash. This shows a change in content, not whether the file is safe.','/workspace/#files','Compare both samples'],
-      ['offer','Question a download offer','The sample uses HTTP and puts a game name in an unrelated domain. Verify the offer with the publisher.','/gta6-security.html#url-review','Review a sample offer']
-    ].map(([key,title,desc,href,label])=>`<figure class="gallery-shot"><h2>${title}</h2>
-      ${capture(key,title)}<figcaption>${desc} <a href="${href}">${label}</a></figcaption></figure>`).join('')}
-  </div>`);
-}
-// Keep route-specific footer links while giving compact pages a usable site map.
 function finishShell($,page){
-  const grid=$('.a-footer .mg-footer-grid');
-  const fa=$('html').attr('lang')==='fa';
-  const ask='<a href="/ai/" data-ask aria-haspopup="dialog">Ask AI</a>';
-  if(grid.is('.a-compact-footer')){
-    const context=$('<div class="foot-context"></div>').append(grid.contents());
-    grid.removeClass('a-compact-footer').addClass('site-index').append(
-      '<div><a class="a-brand" href="/"><img src="/assets/unified-web/malguard.svg" width="36" height="36" alt="">MalGuard</a><p>'+
-      (fa?'راهنمای بررسی لینک‌ها و فایل‌های بازی':'Link and file checks for players.')+'</p></div>',
-      '<nav><strong>'+(fa?'ابزارها':'Checks')+'</strong><a href="/workspace/">'+(fa?'فضای کار':'Workspace')+'</a><a href="/tools.html">'+(fa?'ابزارهای محلی':'Local tools')+'</a><a href="/#results">'+(fa?'نتایج نمونه':'Sample results')+'</a>'+ask+'</nav>',
-      '<nav><strong>'+(fa?'راهنما':'Learn')+'</strong><a href="/docs.html">'+(fa?'مستندات':'Documentation')+'</a><a href="/gallery.html">'+(fa?'گالری':'Product gallery')+'</a><a href="/support.html">'+(fa?'پشتیبانی':'Support')+'</a></nav>',context);
-    context.find('a[href="/gallery.html"],a[href="/#results"]').remove();
-  }else if(!grid.find('nav').length){
-    grid.find('a[href="/tools.html"]').first().before('<a href="/workspace/">Workspace</a>');
-    grid.find('a[href="/trust.html"]').first().after('<a href="/#results">Sample results</a>');
-    grid.find('a[href="/docs.html"]').first().after('<a href="/gallery.html">Product gallery</a>');
-    grid.children().first().find('p').slice(1).text('Review the evidence before downloading.').slice(1).remove();
-  }
   if(page==='examples.html'){
     $('.a-dusk').remove();
     $('.a-platforms > p').text('The guest guide uses public MalGuard pages. Model options depend on your device or an available service.');
     $('.a-device-label').prepend('Browser preview · ');
-  }
-  if(page==='trust.html'){
-    const links=$('.a-lead > .actions');
-    links.find('a').removeClass('btn primary main secondary a-action');
-    links.addClass('reference-links').appendTo('.a-lead');
-  }
-  if(page==='docs.html'){
-    $('.a-lead .mg-jump').before($('.mg-finder'));
   }
   if(page==='ai-product.html'){
     $('.ai-product-hero-copy p:not(.eyebrow)').text('Ask about a warning or find the right tool. The guest guide uses public MalGuard pages, in English or Persian.');

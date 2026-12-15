@@ -101,9 +101,13 @@
     const button=e.target.closest('[data-ask]');
     if(!button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
     e.preventDefault();
+    const search=button.closest('#site-search');
+    if(search?.open)search.close();
     const parent=button.closest('details.home-menu');
     if(parent)parent.open=false;
-    button.focus({preventScroll:true});
+    const trigger=(search && document.querySelector('[data-site-search]')) || parent?.querySelector('summary') ||
+      (button.closest('#navLinks') && document.getElementById('menuBtn')) || button;
+    trigger.focus({preventScroll:true});
     open();
   });
   document.querySelectorAll('.ask-inline').forEach(form=>form.onsubmit=e=>{

@@ -167,8 +167,8 @@
 .tool-loupe bdi {font:540 8.25cqw/1.1 var(--sans);letter-spacing:-.06em}
 .tool-loupe bdi.long {font-size:5.1cqw}
 .tool-file {grid-column:1;grid-row:1;width:min(84%,450px);margin:auto}
-.workbench .tool #urlResult {padding:0;background:none;border:none;margin-top:14px;color:var(--quiet);font:420 .965rem/1.52 var(--sans)}
-.workbench #urlResult:has(.facts) {background:var(--wash);padding:16px 20px;margin-top:22px;border-radius:var(--radius);color:var(--ink)}
+.local-tools.workbench .tool #urlResult {padding:0;background:none;border:none;margin-top:14px;color:var(--quiet);font:420 .965rem/1.52 var(--sans)}
+.local-tools.workbench .tool #urlResult:has(.facts) {background:var(--wash);padding:16px 20px;margin-top:22px;border-radius:var(--radius);color:var(--ink)}
 .workbench #urlResult .facts {margin:0}
 .workbench #urlResult .fact {display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-bottom:1px solid var(--rule);padding:9px 0}
 .local-tools #urlInput[aria-invalid=true] {border-color:var(--sunset)}

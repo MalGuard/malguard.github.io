@@ -56,14 +56,6 @@
 .a-page .directory [data-topic] h3 {margin:0;font:630 clamp(1.32rem,1.86vw,1.9rem)/1.23 var(--sans);letter-spacing:-.04em}
 .a-page .directory [data-topic] p {margin:0!important}
 .directory [data-topic] :is(p,ul):nth-child(n+4) {grid-column:2/-1}
-.a-page .edition section.mg-verify {
-  display:grid;gap:var(--gutter);grid-template-columns:1fr 1fr;align-items:center;
-  padding:clamp(24px,5vw,80px);background:var(--wash);border:0;border-radius:var(--edge)
-}
-.mg-verify a {display:inline-block;margin-top:20px}
-.mg-verify label {display:block;margin-bottom:20px;font-size:.93rem}
-.mg-verify input {display:block;width:100%;font-family:var(--mono);letter-spacing:0;font-size:1rem;margin-top:8px}
-.mg-verify output {font-weight:640;color:var(--accent)}
 .a-page main .a-help-row {margin-top:var(--block);padding-block:var(--block);border-block:1px solid var(--rule)}
 .a-page .a-collection .a-wide {grid-column:1/-1}
 @media(min-width:851px) {
@@ -82,7 +74,6 @@
 @media(max-width:850px) {
   .a-page .directory .a-list [data-topic] {grid-template-columns:1fr 1.4fr}
   .directory [data-topic]>:nth-child(n+3) {grid-column:2}
-  .a-page .edition section.mg-verify {grid-template-columns:1fr}
   .a-page main:is(.edition,.story) .a-spread {min-height:0;grid-template-columns:1.35fr 1fr}
   .a-page main:is(.edition,.story) .a-illustration {min-height:0}
 }

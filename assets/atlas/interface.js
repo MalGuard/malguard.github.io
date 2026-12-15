@@ -43,27 +43,74 @@
   if (finder) {
     const topics = [...document.querySelectorAll('main [data-topic]')];
     const query = finder.querySelector('input');
+    const book = document.querySelector('.guidebook');
+    const sections = [...new Set(topics.map(t=>t.closest('main > section')).filter(Boolean))];
+    const empty = book?.querySelector('.topic-empty');
+    const index = document.querySelector('.mg-jump');
+    const normalize = text => text.toLowerCase().replace(/[‐‑–—\-]/g,'');
+    const entries = topics.map(topic=>[topic,normalize(topic.textContent)]);
     const filter = ()=>{
-      const words=query.value.trim().toLowerCase().split(/\s+/);
-      for(const entry of topics) {
-        const text=entry.textContent.toLowerCase();
-        entry.hidden=!words.every(word=>text.includes(word));
+      const search = query.value.trim();
+      const words = normalize(search).split(/\s+/);
+      for(const [entry,text] of entries) entry.hidden=!words.every(word=>text.includes(word));
+      for(const section of sections) {
+        const visible = section.querySelector('[data-topic]:not([hidden])');
+        section.hidden = !visible && Boolean(search) && !section.contains(finder);
       }
+      if(index) index.hidden=Boolean(search);
       const n=topics.filter(t=>!t.hidden).length;
       finder.querySelector('output').textContent=n?n+(n===1?' topic':' topics'):'No matches';
+      if(empty)empty.hidden=Boolean(n);
     };
+    const showAll = ()=>{
+      query.value='';
+      filter();
+      query.focus();
+    };
+    empty?.querySelector('button').addEventListener('click',showAll);
     query.addEventListener('input',filter);
+    query.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&query.value){e.preventDefault();showAll();}
+    });
     filter();
   }
   const verify=document.querySelector('.mg-verify');
   if (verify) {
     const output=verify.querySelector('output');
-    verify.addEventListener('input',()=>{
-      const values=Array.from(verify.querySelectorAll('input'),input=>input.value.trim().toLowerCase());
-      if (values.includes('')) output.textContent='Enter both values to compare.';
-      else if (!values.every(v=>/^[a-f0-9]{64}$/.test(v))) output.textContent='Each value needs 64 hexadecimal characters.';
-      else output.textContent=values[0]===values[1]?'The fingerprints match.':'The fingerprints differ.';
+    const fields=[...verify.querySelectorAll('input')];
+    const clear=verify.querySelector('.clear-hash');
+    const show=()=>{
+      const values=fields.map(input=>input.value.trim().toLowerCase());
+      clear.hidden=fields.every(field=>!field.value);
+      const errors=values.map(value=>value!==''&&!/^[a-f0-9]{64}$/.test(value));
+      fields.forEach((field,i)=>field.setAttribute('aria-invalid',String(errors[i])));
+      let state='ready';
+      if(errors.some(Boolean)) {
+        state='error';
+        output.textContent='Use all 64 characters (0–9 and a–f) for each hash.';
+      } else if (values.includes('')) {
+        output.textContent=!values[0]&&!values[1]?'Enter both values to compare.':values[0]?'Now paste your file’s hash.':'Add the published hash.';
+      } else if(values[0]===values[1]) {
+        state='match';
+        output.textContent='The fingerprints match. Confirm the source before installing.';
+      } else {
+        state='error';
+        output.textContent='The fingerprints differ. Stop and check the file and version.';
+      }
+      output.dataset.state=state;
+    };
+    verify.addEventListener('input',show);
+    verify.querySelector('[data-release]').addEventListener('click',()=>{
+      fields[0].value=document.getElementById('trustReleaseSha').textContent.trim();
+      show();
+      fields[1].focus();
     });
+    clear.addEventListener('click',()=>{
+      for(const field of fields)field.value='';
+      show();
+      fields[0].focus();
+    });
+    show();
   }
   document.querySelectorAll('.mg-jump a').forEach(a=>a.addEventListener('click',()=>{
     a.closest('details').open=false;

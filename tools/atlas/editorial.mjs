@@ -34,10 +34,6 @@ export function editorial($, page) {
     $('#assistant p:not(.eyebrow)').text('Ask about your next step in English or Persian. No account needed.');
     $('#assistant a').first().attr({'data-ask':'','aria-haspopup':'dialog'}).text('Ask AI');
   }
-  if(name==='trust') {
-    const compare=$('<section class="mg-verify"><div><h2>Do the fingerprints match?</h2><p>Compare a published SHA-256 with the one from your file. Both values stay here. Matching bytes alone cannot establish that a download is safe.</p><a href="/workspace/#files">Get a file fingerprint</a></div><div><label>Published SHA-256<input spellcheck="false" autocomplete="off" maxlength="96" dir="ltr"></label><label>Your file’s SHA-256<input spellcheck="false" autocomplete="off" maxlength="96" dir="ltr"></label><output>Enter both values to compare.</output></div></section>');
-    main.find('.a-intro').after(compare);
-  }
   if(name==='products'){
     main.find('.a-collection article#agent-guard, .a-collection article:last-child').addClass('a-wide');
     main.find('.a-help-row .a-label').text('Site assistant');

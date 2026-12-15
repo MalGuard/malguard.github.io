@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
       link.textContent = name; link.href = href; if (cls) link.className = cls;
       return link;
     };
-    if (menu) {
+    if (menu && !menu.hasAttribute('data-atlas-menu')) {
       // The old menu event delegation still owns escape, focus and page links.
       const firstLink = menu.querySelector('a');
       if (firstLink) firstLink.before(make('Sign in / Create account','/ai/'),make('Workspace','/workspace/'));

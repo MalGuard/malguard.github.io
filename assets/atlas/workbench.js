@@ -109,18 +109,19 @@
   highlight();
   function activate(interactive) {
     const route = location.hash.slice(1);
-    const target = route === 'example-file' ? 'files' : route === 'example-link' ? 'links' : route;
+    const target = ['example-file','example-short'].includes(route) ? 'files' : route === 'example-link' ? 'links' : route;
     const pane = panes.find(p => p.id === target || p.contains(document.getElementById(target))) || panes[0];
     for (const p of panes) p.hidden = p !== pane;
     for (const tab of tabs) {
       if (tab.hash === '#'+pane.id) tab.setAttribute('aria-current','location');
       else tab.removeAttribute('aria-current');
     }
-    // Only the two fixed public samples can run from a fragment.
+    // Only the fixed public samples can run from a fragment.
     if (route === 'example-link') {
       form.querySelector('input').value = 'http://example.org';
       form.requestSubmit();
     }
+    if (route === 'example-short') desk.querySelector('#workspace-short').click();
     if (route === 'example-file') desk.querySelector('#workspace-sample').click();
     if (interactive) pane.focus({preventScroll:true});
     if (target === pane.id) window.scrollTo({top:0,behavior:'instant'});

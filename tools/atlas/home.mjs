@@ -60,19 +60,12 @@ function references($) {
     .append(list,$('.ticker .ticker-sources'),$('.home-intro .ctas a[href^="https://github.com/"]'));
 }
 
-function addRoutes($) {
-  $('.search-links').prepend(`
-    <a href="/examples.html" data-search-terms="examples demo interactive نمونه"><strong>Interactive examples</strong><span>Explore the checks</span></a>
-    <a href="/gallery.html" data-search-terms="gallery screenshots تصاویر"><strong>Product gallery</strong><span>Link and file examples</span></a>
-    <a href="/#results" data-search-terms="sample results نتایج"><strong>Sample results</strong><span>Repeat a local check</span></a>`);
-  $('.a-footer nav a[href="/docs.html"]').first().after('<a href="/examples.html">Interactive examples</a>');
-}
+
 
 export function landing($, record) {
   $('title').text('MalGuard — Check gaming links and files');
   $('meta[name=description]').attr('content','Inspect a link without opening it. Compare file fingerprints on your device and learn what each result means.');
   $('script[src*="ai-build-preview"]').remove();
-  addRoutes($);
   const tools = $(`<section class="ways a-wrap" id="products" aria-labelledby="products-title">
     <div><p class="signal-label">Beyond the browser</p>
       <h2 id="products-title">More from MalGuard</h2>
@@ -108,7 +101,6 @@ export async function examples($) {
   $('link[rel=canonical]').attr('href','https://malguard.site/examples.html');
   $('meta[name=description]').attr('content','Try local link and file checks, compare fingerprints and explore policy simulations using public sample data.');
   $('body').addClass('examples-page');
-  addRoutes($);
   const pair = await samples();
   const sample = scanner($, 'Run a sample check');
   const ai = assistant($,$('#malguard-ai-preview').remove());

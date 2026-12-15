@@ -21,13 +21,15 @@
   }
   document.addEventListener('pointerover',prefetchIntent,{passive:true});
   document.addEventListener('focusin',prefetchIntent);
-  if(!document.querySelector('link[href="/assets/precision/stars.svg?v=20261028-4k"]')){
+  if(!navbar.classList.contains('a-mast')&&!document.querySelector('link[href="/assets/precision/stars.svg?v=20261028-4k"]')){
     const stars=document.createElement('link');stars.rel='preload';stars.as='image';stars.href='/assets/precision/stars.svg?v=20261028-4k';stars.fetchPriority='high';document.head.append(stars);
   }
-  if(!document.querySelector('link[href="/assets/precision/obsidian-space.webp?v=20261028-4k"]')){
+  if(!navbar.classList.contains('a-mast')&&!document.querySelector('link[href="/assets/precision/obsidian-space.webp?v=20261028-4k"]')){
     const plate=document.createElement('link');plate.rel='preload';plate.as='image';plate.href='/assets/precision/obsidian-space.webp?v=20261028-4k';plate.fetchPriority='low';document.head.append(plate);
   }
   const pages = [
+    ['Workspace', 'Check a link or fingerprint a file', '/workspace/', 'فضای کار بررسی فایل لینک'],
+    ['Interactive examples', 'Compare files and try the browser demo', '/examples.html', 'examples demo interactive نمونه'],
     ['Product gallery', 'Examples from the link and file checks', '/gallery.html', 'gallery screenshots تصاویر'],
     ['Sample results', 'Repeat a check in your browser', '/#results', 'results sample نتایج'],
     ['Home', 'MalGuard overview', '/', 'home malguard'],
@@ -37,7 +39,7 @@
     ['GTA Guard', 'Clean-room Windows x64 static scanner', '/gta-guard.html', 'mods windows files'],
     ['GTA VI Security Center', 'Fake-download research and local URL warning-sign review', '/gta6-security.html', 'gta 6 gta vi security center fake download scam'],
     ['Scan Mods', 'Supported and planned game-mod tools', '/scan-mods.html', 'gta minecraft roblox'],
-    ['MalGuard AI', 'Bilingual chat and evidence-based security tools', '/ai/', 'malguard ai malware ai chat assistant هوش مصنوعی چت'],
+    ['Ask AI', 'Ask the MalGuard site guide in English or Persian', '/#ask-ai', 'malguard ai malware ai chat assistant هوش مصنوعی چت'],
     ['Scan URL', 'Local URL-text inspection', '/scan-url.html', 'url link address'],
     ['Local Tools', 'SHA-256 fingerprinting and link inspection', '/tools.html', 'hash sha256 file fingerprint'],
     ['Trust Center', 'Security, limits and release integrity', '/trust.html', 'security vulnerability policy'],
@@ -58,22 +60,28 @@
   const sections = [...menu.querySelectorAll('a[href^="#"]')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
   const link = (name, href) => {
     const a = document.createElement('a'); a.textContent = name; a.href = href;
+    if (href === '/#ask-ai') {
+      a.setAttribute('data-ask','');
+      a.setAttribute('aria-haspopup','dialog');
+    }
     if (href === location.pathname) a.setAttribute('aria-current', 'page');
     return a;
   };
   const primary = document.createElement('nav');
   primary.className = 'mg-primary-links'; primary.setAttribute('aria-label', 'Primary');
-  [['Products','/products.html'],['Tools','/tools.html'],['Docs','/docs.html'],['Trust','/trust.html'],['About','/about.html']].forEach(p => primary.append(link(...p)));
+  [['Workspace','/workspace/'],['Tools','/tools.html'],['Docs','/docs.html'],['Results','/#results'],['Trust','/trust.html'],['About','/about.html']].forEach(p => primary.append(link(...p)));
   navbar.querySelector('.nav-actions').before(primary);
-  menu.replaceChildren(); menu.setAttribute('aria-label', 'All MalGuard pages');
-  const label = text => { const e = document.createElement('span'); e.className = 'mg-menu-label'; e.textContent = text; menu.append(e); };
-  label('EXPLORE MALGUARD'); const mainRoutes=new Set(['/','/gallery.html','/#results','/products.html','/ai/','/gta-guard.html','/gta6-security.html','/game-scam-guard.html','/tools.html','/docs.html','/labs.html','/trust.html','/about.html','/contact.html','/support.html','/report.html']);pages.filter(p=>mainRoutes.has(p[2])).forEach(p => menu.append(link(p[0], p[2])));
-  if (sections.length) { label('ON THIS PAGE'); sections.forEach(p => menu.append(link(...p))); }
+  if (!menu.hasAttribute('data-atlas-menu')) {
+    menu.replaceChildren(); menu.setAttribute('aria-label', 'All MalGuard pages');
+    const label = text => { const e = document.createElement('span'); e.className = 'mg-menu-label'; e.textContent = text; menu.append(e); };
+    label('EXPLORE MALGUARD'); const mainRoutes=new Set(['/','/examples.html','/gallery.html','/#results','/products.html','/#ask-ai','/gta-guard.html','/gta6-security.html','/game-scam-guard.html','/tools.html','/docs.html','/labs.html','/trust.html','/about.html','/contact.html','/support.html','/report.html']);pages.filter(p=>mainRoutes.has(p[2])).forEach(p => menu.append(link(p[0], p[2])));
+    if (sections.length) { label('ON THIS PAGE'); sections.forEach(p => menu.append(link(...p))); }
+  }
   function setMenu(open, focus = false) {
     menu.classList.toggle('active', open); menu.hidden = !open;
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-    if (open) menu.querySelector('a')?.focus(); else if (focus) menuButton.focus();
+    if (open) {menu.scrollTop=0;menu.querySelector('a')?.focus({preventScroll:true});} else if (focus) menuButton.focus();
   }
   setMenu(false);
   navbar.dataset.navigationReady = "true";
@@ -84,22 +92,27 @@
   const search = document.createElement('section');
   search.className = 'site-search'; search.id = 'siteSearch'; search.hidden = true;
   search.setAttribute('role', 'dialog'); search.setAttribute('aria-modal', 'true'); search.setAttribute('aria-label', 'Search MalGuard');
-  search.innerHTML = `<button class="search-backdrop" type="button" aria-label="Close search"></button><div class="search-dialog"><div class="search-dialog-heading"><div><span>LOCAL SITE SEARCH</span><h2>Find your way.</h2></div><button class="search-close" type="button" aria-label="Close search">×</button></div><form class="site-search-form"><label class="sr-only" for="siteSearchInput">Search MalGuard</label><input id="siteSearchInput" type="search" autocomplete="off" maxlength="200" placeholder="Products, tools, help…"><button type="submit">Search</button></form><div class="site-search-results" id="siteSearchResults" aria-live="polite"></div><p class="search-hint">Search stays on your device. Press Escape to close.</p></div>`;
+  search.innerHTML = `<button class="search-backdrop" type="button" aria-label="Close search"></button><div class="search-dialog"><div class="search-dialog-heading"><h2>Search MalGuard</h2><button class="search-close" type="button" aria-label="Close search">×</button></div><form class="site-search-form"><label class="sr-only" for="siteSearchInput">Search MalGuard</label><input id="siteSearchInput" type="search" autocomplete="off" maxlength="200" placeholder="Search tools, guides and pages" dir="auto"><button class="sr-only" type="submit" tabindex="-1">Search</button></form><div class="site-search-results" id="siteSearchResults" aria-live="polite"></div><p class="search-hint">Search stays on your device. Press Escape to close.</p></div>`;
   document.body.append(search);
   const input = search.querySelector('input'); const results = search.querySelector('.site-search-results');
   let previousOverflow = '';
   const backgroundState = new Map();
   function render() {
-    const q = input.value.trim().toLocaleLowerCase();
-    const found = pages.filter(p => p.join(' ').toLocaleLowerCase().includes(q));
+    const q = input.value.trim().toLocaleLowerCase().split(/\s+/);
+    const found = pages.filter(p => q.every(term=>p.join(' ').toLocaleLowerCase().includes(term)));
     results.replaceChildren();
     if (!found.length) { const p = document.createElement('p'); p.textContent = 'No matching page. Try “GTA”, “tools” or “support”.'; results.append(p); return; }
     found.forEach(([name, description, target]) => {
       const button = document.createElement('button'); button.type = 'button';
       const copy = document.createElement('span'); const strong = document.createElement('strong'); const small = document.createElement('small'); const arrow = document.createElement('b');
-      strong.textContent = name; small.textContent = description; arrow.textContent = '↗'; arrow.setAttribute('aria-hidden', 'true');
+      strong.textContent = name; small.textContent = description; arrow.innerHTML = '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>'; arrow.setAttribute('aria-hidden', 'true');
       copy.append(strong, small); button.append(copy, arrow);
-      button.addEventListener('click', () => { location.href = target; }); results.append(button);
+      button.addEventListener('click', () => {
+        closeSearch();
+        const ask = navbar.querySelector('.mg-ask');
+        if (target === '/#ask-ai' && ask) ask.click();
+        else location.href = target;
+      }); results.append(button);
     });
   }
   function closeSearch() {

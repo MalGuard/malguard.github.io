@@ -22,7 +22,7 @@
     font-family:var(--site-font)!important;
   }
   .mg-pro .intro h1,.g-app .g-intro h1,.entry-content h1 {
-    font-family:var(--serif)!important;letter-spacing:-.043em!important;font-weight:500!important;
+    font-family:var(--display)!important;letter-spacing:-.052em!important;font-weight:585!important;
     font-size:clamp(2rem,3.8vw,3.65rem)!important;line-height:1.1!important;
     text-wrap:balance;
   }
@@ -72,4 +72,21 @@
       animation-iteration-count:1!important;transition:none!important;
     }
   }
+}
+
+/* The floating report control sits on top of arbitrary content. Keep a
+   solid surface under its text, even on devices that reduce transparency. */
+@layer app-theme {
+  html body #mg-report-launcher {
+    background:var(--surface)!important;color:var(--ink)!important;
+    box-shadow:var(--shadow)!important;border:var(--line)!important;backdrop-filter:none!important;
+    opacity:1!important;min-height:44px;
+  }
+  html body #mg-report-launcher :is(a,button) {
+    color:var(--ink)!important;font:525 .9rem/1.45 var(--sans)!important;opacity:1!important;min-height:40px
+  }
+  html body #mg-report-launcher a {max-width:58vw}
+  .g-app .g-scan-card .g-intro p {font-size:1rem!important;line-height:1.5!important}
+  .g-app .g-scan-card .scan-tabs button,.g-app .g-scan-card .primary-button {font-size:.89rem!important;line-height:1.35!important}
+  .g-app .g-scan-card .primary-button {min-height:48px!important}
 }

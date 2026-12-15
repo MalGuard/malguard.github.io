@@ -1,13 +1,4 @@
 (() => {
-  // Both the server-rendered header and the legacy toolbar own their menu.
-  document.addEventListener('DOMContentLoaded', () => {
-    const nav = document.querySelector('.a-mast :is(.mg-primary-links,.primary-live)');
-    if (!nav || nav.querySelector('[href="/#results"]')) return;
-    const link = document.createElement('a');
-    link.href = '/#results';
-    link.textContent = 'Results';
-    nav.querySelector('[href="/trust.html"]')?.before(link);
-  });
   if (document.querySelector('#product-demo')) {
     const panel=document.querySelector('#product-demo');
     const sync=()=>{panel.querySelector('.policy-label').hidden=!['AI Action','Agent'].includes(panel.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode);};
@@ -19,6 +10,15 @@
     document.getElementById('gta6-url-input').value='http://gta6.example.org/demo';
     offer.form.requestSubmit();
   };
+  if (offer) {
+    const sample = () => {
+      if (location.hash !== '#sample-offer') return;
+      offer.click();
+      document.getElementById('url-review').scrollIntoView({block:'start',behavior:'instant'});
+    };
+    window.addEventListener('hashchange',sample);
+    window.addEventListener('DOMContentLoaded', sample,{once:true});
+  }
   const checklist=document.querySelector('.guide-list');
   if (checklist) {
     const steps=[...checklist.querySelectorAll('input[type=checkbox]')];
