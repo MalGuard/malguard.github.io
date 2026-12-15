@@ -105,6 +105,12 @@ export function interior($, page) {
   }
   if (app) {
     // These pages own their local scanners, forms, and app-specific states.
+    if (name==='gta6-security') {
+      $('body').removeClass('a-product-page');
+      $('head link[href*="/gta6-security.css"],head link[href*="/fusion/fonts.css"]').remove();
+      main.addClass('a-wrap');
+      return;
+    }
     if (name==='ai-product') {
       const art = $('.product-eclipse');
       const caption = art.children('figcaption').remove();

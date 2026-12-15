@@ -88,6 +88,7 @@ for (const page of ['examples.html', ...routes]) {
   $('head title').first().after('<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/geist-latin.woff2">');
   $('head').append(css('foundation'),css('system'),css(front?'home':$('body').hasClass('a-motion')?'motion':'pages'));
   if (home) $('head').append(css('check'));
+  if (page==='gta6-security.html') $('head').append(css('guide'));
   if (lab) $('head').append(css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');

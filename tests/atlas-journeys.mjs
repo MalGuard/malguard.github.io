@@ -134,7 +134,19 @@ try {
       assert.match(await l('#gta6-url-result').innerText(),expect);await check(id,'#gta6-url-result',id!=='empty');
     }
     await act('#gta-example');assert.match(await l('#gta6-url-result').innerText(),/gta6.example.org/);
-    await check('checklist','.gta6-steps');await check('research','.gta6-research');
+    const steps=p.locator('.gta6-steps input[type=checkbox]');
+    const count=await steps.count();
+    assert(count>=4);
+    await act('.gta6-steps label');
+    assert(await steps.first().isChecked());
+    await check('checklist','.gta6-steps');
+    for(let i=1;i<count;i++)await steps.nth(i).check();
+    assert.equal(await l('.guide-progress output').innerText(),count+' of '+count+' steps reviewed');
+    await act('.guide-progress button');
+    assert.equal(await p.locator('.gta6-steps input:checked').count(),0);
+    assert(await l('.guide-progress button').isDisabled());
+    assert(await steps.first().evaluate(el=>el===document.activeElement));
+    await check('research','.gta6-research');
     await check('bottom','.mg-help');
     for(const selector of ['.mg-help .mg-ask','#navbar .mg-ask']){
       step=selector;

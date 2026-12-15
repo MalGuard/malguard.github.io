@@ -116,23 +116,29 @@ export function releaseRecord(release, bytes){
 
 function gameGuide($){
   const copy=$('.gta6-hero-copy');
-  copy.find('h1').html('<span class="gta6-type-line">GTA VI.</span> <span class="gta6-type-line">Check the source.</span>');
+  $('.gta6-breadcrumb,.gta6-center-caption,.gta6-visual-foot').remove();
+  copy.find('.gta6-eyebrow').text('Game security guide');
+  copy.find('h1').text('GTA VI Security');
+  $('.gta6-hero-visual').attr('aria-hidden','true');
+  $('.gta6-tool-footer span').text('A separate service with its own coverage and account requirements.');
   copy.find('.gta6-lead').text('Check the link behind a download offer, then compare the claim with Rockstar’s official listing.');
   copy.find('.primary').text('Check a link');
   copy.find('.secondary').text('Read the research');
   $('.gta6-review').insertAfter('.gta6-hero');
   $('.gta6-review-heading .gta6-section-kicker').text('01 / Link check');
-  $('#url-review-title').text('What does the address reveal?');
+  $('#url-review-title').text('Inspect an offer');
   $('.gta6-review-heading p:not(.gta6-section-kicker)').text('Inspect the hostname, protocol and wording for signs of impersonation.');
   $('#gta6-url-form label').text('Domain or web address');
+  $('#gta6-url-input').attr({placeholder:'example.org or a full link',dir:'ltr','aria-errormessage':'gta6-url-result'});
+  $('.gta6-review-heading .gta6-tool-tag').remove();
   $('#gta6-url-form button').text('Check link');
-  $('#gta6-url-help').text('The address stays in this browser. MalGuard does not visit the page.');
+  $('#gta6-url-help').text('The address stays in this browser. The page and its files are not scanned.');
   $('#gta6-url-help').after('<button type="button" id="gta-example">Try a sample offer</button>');
   $('#gta6-url-result').attr({'aria-live':'polite',role:'status'});
   const release=$('.gta6-release');
   release.find('.gta6-section-kicker').text('02 / Publisher information');
-  release.find('h2').text('Check the platform and release.');
-  release.find('> div:first-child > p:last-child').html('Reviewed 14 December 2026. Rockstar’s launch notice is dated <time datetime="2026-11-19">19 November 2026</time>. Check the publisher for changes since that notice.');
+  release.find('h2').text('What Rockstar announced');
+  release.find('> div:first-child > p:last-child').html('Rockstar announced launch availability for PlayStation 5 and Xbox Series X|S on <time datetime="2026-11-19">19 November 2026</time>. Check the current listing for any changes. Sources reviewed <time datetime="2026-12-15">15 December 2026</time>.');
   release.find('.gta6-release-facts').html('<div><span>Release date</span><strong>19 Nov 2026</strong></div><div><span>Platforms in the notice</span><strong>PS5 · Xbox Series X|S</strong></div><div><span>PC or demo offers</span><strong>Verify separately</strong></div>');
   release.find('.gta6-inline-note').html('<a href="https://www.rockstargames.com/VI/out-now">Launch notice</a> · <a href="https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available">Rockstar Newswire</a> · <a href="https://www.rockstargames.com/VI">Current official listing</a>');
   $('.gta6-incidents .gta6-section-kicker').text('03 / Documented incidents');
@@ -140,6 +146,23 @@ function gameGuide($){
   $('#research-title').text('How fake offers earn trust');
   $('#checklist-title').text('Before you download');
   $('#roadmap-title').text('Available tools and planned work');
+  $('.gta6-checklist .gta6-section-kicker').text('04 / Checklist');
+  $('.gta6-roadmap .gta6-section-kicker').text('05 / Coverage');
+  $('.gta6-research .gta6-section-kicker').text('Research advisory');
+  $('.gta6-research .primary').text('Open the reader');
+  $('.gta6-research .secondary').text('Read the PDF');
+  $('.gta6-research p:not(.gta6-section-kicker)').text('Read the MalGuard advisory on impersonation, wallet scams and fake downloads. It includes the sources and limits of the investigation.');
+  $('.gta6-steps li').each((i,el)=>{
+    const row=$(el);
+    const id='gta-step-'+i;
+    const title=row.find('strong');
+    const label=$('<label>').attr('for',id).text(title.text());
+    title.replaceWith(label);
+    row.prepend($('<input type="checkbox">').attr('id',id));
+    row.children('span').attr('aria-hidden','true');
+  });
+  $('.gta6-steps').wrap('<div class="guide-list"></div>').after(
+    '<div class="guide-progress"><output aria-live="polite"></output><button type="button" disabled>Reset checklist</button></div>');
   $('.gta6-main .mg-jump nav').empty().append($('.gta6-main section h2[id]').map((_,el)=>$('<a>').attr('href','#'+el.attribs.id).text($(el).text())[0]).get());
 }
 

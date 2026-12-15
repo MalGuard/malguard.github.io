@@ -139,21 +139,6 @@
 .a-product-page .gta-static-note {font-size:.88rem;margin-top:12px}
 .a-product-page.gta-static .content-section .method-grid article {background:var(--surface);border-color:var(--rule)}
 @layer product {
-  .a-product-page.gta6-center main .container {width:100%;margin:auto}
-  .a-product-page.gta6-center main :is(h1,h2,h3,h4,b,strong,.gta6-type-line,.gta6-center-symbol,summary,label) {
-    color:var(--ink)!important;font-family:var(--sans)!important;
-  }
-  .a-product-page.gta6-center main :is(h1,h2,.gta6-type-line) {
-    font-family:var(--serif)!important;letter-spacing:-.041em!important;font-weight:470!important;
-  }
-  .a-product-page.gta6-center main .gta6-type-line:nth-child(2) {font-style:italic!important;font-weight:400!important}
-  .a-product-page.gta6-center main :is(p,li,dt,dd,.gta6-breadcrumb,.gta6-visual-foot,.gta6-center-caption,.gta6-case-label) {color:var(--text)!important}
-  .a-product-page.gta6-center main :is(.gta6-type-line:nth-child(2),a:not(.gta6-button)) {color:var(--accent)!important}
-  .a-product-page.gta6-center main :is(.gta6-release,.gta6-case,.gta6-review,.gta6-roadmap-grid article,.gta6-steps li,.gta6-release-facts div) {
-    color:var(--ink)!important;background:var(--surface)!important;border-color:var(--rule)!important;box-shadow:none!important;
-  }
-  .a-product-page.gta6-center main .gta6-ring {border-color:var(--accent)!important;background:var(--tint)!important;box-shadow:0 12px 64px var(--tint)!important}
-  .a-product-page.gta6-center main .gta6-button {color:var(--paper)!important;background:var(--ink)!important;border-radius:32px!important}
   .a-product-page .secure-panel :is(#reportTitle,.signal-status,.secure-contact span,.report-message-meta span) {color:var(--text)!important}
   .a-product-page .secure-story .secure-eyebrow {color:var(--accent)!important}
 }

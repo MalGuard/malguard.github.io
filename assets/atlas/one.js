@@ -19,6 +19,24 @@
     document.getElementById('gta6-url-input').value='http://gta6.example.org/demo';
     offer.form.requestSubmit();
   };
+  const checklist=document.querySelector('.guide-list');
+  if (checklist) {
+    const steps=[...checklist.querySelectorAll('input[type=checkbox]')];
+    const reset=checklist.querySelector('button');
+    const refresh=()=>{
+      const count=steps.filter(step=>step.checked).length;
+      checklist.querySelector('output').textContent=count+' of '+steps.length+' steps reviewed';
+      reset.disabled=count===0;
+    };
+    checklist.addEventListener('change',refresh);
+    reset.addEventListener('click',()=>{
+      steps.forEach(step=>step.checked=false);
+      refresh();
+      steps[0].focus();
+    });
+    refresh();
+    window.addEventListener('pageshow',refresh);
+  }
   const advanced=document.querySelector('#urlInput');
   const inspectButton=document.querySelector('#inspectButton,#scanUrl');
   if(advanced && inspectButton){

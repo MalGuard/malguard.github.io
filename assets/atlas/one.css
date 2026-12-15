@@ -150,41 +150,6 @@
 .one .gallery-shot {margin:48px 0 96px}
 .one .gallery-shot figcaption {margin:20px 0;font-size:1.06rem}
 .one .gallery-shot a {display:inline-flex;min-height:44px;align-items:center}
-/* Editorial sections use the same palette as the link form and guest dialog. */
-@layer product {
- .one.gta6-center .gta6-main :is(.gta6-result,.gta6-research,.gta6-release,.gta6-review,.gta6-steps li) {background:var(--surface)!important;border:1px solid var(--rule)!important;border-radius:var(--edge)!important}
- .one.gta6-center .gta6-main .gta6-result {background:var(--wash)!important}
- .one.gta6-center .gta6-main .gta6-steps li>span {flex:none;white-space:nowrap;word-break:normal;font:600 1rem/1.5 var(--mono)!important;color:var(--accent)!important}
- .one.gta6-center .gta6-main .gta6-button span {color:inherit!important}
- .one.gta6-center .gta6-main .gta6-button.secondary {border:1px solid var(--keyline)!important;background:none!important;color:var(--ink)!important}
- .one.gta6-center .gta6-main .gta6-release,.one.gta6-center .gta6-main .gta6-review,.one.gta6-center .gta6-main .gta6-research {padding:clamp(20px,4vw,54px)!important}
- .one.gta6-center .gta6-main .gta6-input-row button {background:var(--ink)!important;color:var(--paper)!important;border-radius:12px!important;font:630 1rem/1.4 var(--sans)!important}
- .one.gta6-center .gta6-main .gta6-input-row button:hover {background:var(--accent)!important}
- .one.gta6-center .gta6-main .gta6-input-row input {font:500 1rem/1.5 var(--sans)!important}
- .one.gta6-center .gta6-main .gta6-input-row input::placeholder {color:var(--quiet)!important}
- .one.gta6-center .gta6-main :is(.gta6-steps p,.gta6-result p,.gta6-result li,.gta6-research p:not(.gta6-section-kicker),.gta6-field-hint) {font:500 1rem/1.64 var(--sans)!important}
- .one.gta6-center .gta6-main .gta6-release-facts>div {background:var(--wash)!important;border:0!important}
- .one.gta6-center .gta6-main .gta6-research * {text-shadow:none!important}
- .one.gta6-center .gta6-main .gta6-steps li {padding:clamp(18px,2.4vw,32px)!important}
- .one.gta6-center .gta6-main :is(.gta6-type-line,.gta6-steps strong,.gta6-release-facts strong) {word-break:normal!important;overflow-wrap:normal!important}
- .one.gta6-center .gta6-main .gta6-hero {min-height:auto!important;margin-bottom:24px!important}
- .one.gta6-center .gta6-main .gta6-actions .gta6-button {white-space:normal!important;line-height:1.45!important;text-align:center!important}
- .one.gta6-center .gta6-main .gta6-step,.one.gta6-center .gta6-main .gta6-release-facts div {min-width:0!important}
-}
-@layer product {
- .one.gta6-center .gta6-main .gta6-hero-visual {padding-block:34px 0!important;min-height:auto!important;margin:0!important}
- .one.gta6-center .gta6-main .gta6-ring {outline-color:var(--keyline)!important;outline-offset:14px!important;box-shadow:none!important}
- .one.gta6-center .gta6-main .gta6-hero-visual::before {display:none!important}
- .one.gta6-center .gta6-main .gta6-actions .gta6-button {font:625 1rem/1.45 var(--sans)!important;min-height:48px!important}
- .one.gta6-center .gta6-main :is(.gta6-visual-foot,.gta6-tool-tag) {letter-spacing:.04em!important;text-align:center!important}
- @media(max-width:840px) {
-  .one.gta6-center .gta6-main .gta6-hero {gap:24px!important;padding-bottom:26px!important}
-  .one.gta6-center .gta6-main .gta6-hero-visual {padding-top:12px!important}
-  .one.gta6-center .gta6-main .gta6-ring {width:160px!important}
-  .one.gta6-center .gta6-main .gta6-center-symbol {font-size:64px!important}
-  .one.gta6-center .gta6-main .gta6-ring:after {width:112px!important}
- }
-}
 .one .gallery-page {max-width:1070px;margin:0 auto;padding-block:var(--block)}
 .one .gallery-page h1 {margin-block:14px 20px}
 .one .gallery-page .gallery-shot {display:block;padding:0}
@@ -274,5 +239,3 @@
 .one-report details summary {display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:.96rem;color:var(--text);font-weight:550}
 .one-report details summary::after {content:"+"}
 .one-report details[open] summary::after {content:"−"}
-.one #gta-example {min-height:44px;display:inline-flex;align-items:center;gap:7px;font:var(--button);color:var(--accent)}
-.one #gta-example:hover {text-decoration:underline;text-underline-offset:4px}

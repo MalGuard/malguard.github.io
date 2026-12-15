@@ -69,7 +69,7 @@
 .vi-feature a:hover {background:#ddfffa}
 .vi-insignia {
   width:75%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;place-self:center;
-  font:740 clamp(6rem,10vw,12rem)/1 var(--sans);letter-spacing:-.105em;text-indent:-.105em;
+  font:740 clamp(6rem,10vw,12rem)/1 var(--sans);letter-spacing:-.025em;text-indent:-.025em;
   color:#ffebdd;background:url("disc.webp") center/contain no-repeat;
 }
 .ways {
