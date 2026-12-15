@@ -12,7 +12,7 @@ const browser = process.argv.includes('--webkit')
   ? await webkit.launch({executablePath:webkit.executablePath()})
   : await chromium.launch({executablePath});
 const errors = [];
-async function open(path, width, dark = false, reduced = true, capture = false) {
+async function open(path, width, dark = false, reduced = true, {redirect, capture = false} = {}) {
   const page = await browser.newPage({
     // Optional short-lived, self-signed certificate for local WebKit testing only.
     ignoreHTTPSErrors:url.protocol === 'https:' && process.env.ATLAS_LOCAL_TLS === '1',
@@ -30,6 +30,8 @@ async function open(path, width, dark = false, reduced = true, capture = false) 
     if (window === top) localStorage.setItem('malguard-theme',theme);
   }, dark?'dark':'light');
   await page.goto(new URL(path,url).href, {waitUntil:'domcontentloaded'});
+  // Wait for legacy bookmarks to replace the document before querying its fonts.
+  if (redirect) await page.waitForURL(new URL(redirect,url).href);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForSelector('.atlas');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),path+' overflow');
@@ -309,8 +311,7 @@ async function verify() {
   }
   await home.close();
   for(const id of ['results','release-record']){
-    const bookmark=await open('/#'+id,390);
-    await bookmark.waitForURL('**/results.html#'+id);
+    const bookmark=await open('/#'+id,390,false,true,{redirect:'/results.html#'+id});
     assert(await bookmark.locator('#'+id).isVisible());
     await bookmark.close();
   }
