@@ -64,16 +64,18 @@ function home($){
         <a href="/trust.html#limitations">How to interpret this result</a>
       </section>
     </form>`);
-  $('.a-story').after(`<figure class="terrain" aria-label="Interactive address checks">
+  $('.a-story').after(`<figure class="terrain" aria-label="Interactive address checks" aria-describedby="terrain-key">
     <div class="peaks">
       <canvas width="1360" height="988" aria-hidden="true"></canvas>
-      <span class="a-sr">Select a label to read its rule. Peak heights are illustrative. They do not measure risk.</span>
       ${['Protocol','Hostname','Credentials'].map(name=>'<button type="button" aria-pressed="false" data-peak>'+name+'<span></span></button>').join('')}
     </div>
     <figcaption>
+      <div class="terrain-steps">
       <button type="button" aria-label="Previous example" data-step="-1">${icon('arrow')}</button>
       <output aria-live="polite"></output>
       <button type="button" aria-label="Next example" data-step="1">${icon('arrow')}</button>
+      </div>
+      <small id="terrain-key">Select a peak for details. Height doesn’t measure risk.</small>
     </figcaption>
   </figure>`);
   $('head').append('<script defer src="/assets/atlas/terrain.js"></script>');

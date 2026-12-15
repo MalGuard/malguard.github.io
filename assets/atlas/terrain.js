@@ -81,7 +81,7 @@
   }
   function describe(){
     const detail=selected<0?'':report.checks[peaks[selected][2]].detail;
-    note.textContent=detail?detail+' Height does not measure risk.':(sample>=0?'Sample · '+samples[sample]:report.summary);
+    note.textContent=detail?(sample>=0?'Sample · ':'')+detail:(sample>=0?'Sample · '+samples[sample]:report.summary);
     labels.forEach((b,k)=>b.setAttribute('aria-pressed',String(selected===k)));
   }
   function update(data){

@@ -56,6 +56,8 @@ try {
     await go('/');
     step='Interactive address rules';
     assert.equal(await p.locator('[data-peak]').count(),3);
+    assert(await l('#terrain-key').isVisible());
+    assert.match(await l('#terrain-key').innerText(),/measure risk/);
     assert.match(await l('.terrain output').innerText(),/http:\/\/example.org/);
     const sample=await l('#quick-sample').boundingBox();
     assert(sample.y>=0 && sample.y+sample.height<=height,'Sample control below fold');

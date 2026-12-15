@@ -353,7 +353,8 @@
 .peaks button.review span {color:#994810}
 [data-theme=dark] .peaks button.review span {color:#ffb164}
 .peaks button:is(:hover,[aria-pressed=true]) {background:var(--wash);box-shadow:0 0 0 1px var(--rule)}
-.terrain figcaption {display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px}
+.terrain-steps {display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px}
+#terrain-key {display:block;text-align:center;color:var(--quiet);font:440 .93rem/1.45 var(--sans);text-wrap:balance}
 .terrain output {color:var(--text);font:500 clamp(.79rem,1vw,.94rem)/1.4 var(--mono);letter-spacing:-.03em;max-width:76%;min-width:min(26ch,70%);text-align:center;overflow-wrap:anywhere}
 .terrain figcaption button {width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
 .terrain figcaption button:hover {background:var(--wash)}
@@ -393,7 +394,8 @@
   .terrain {max-width:490px}
   .peaks button {font-size:.87rem;bottom:76.8%}
   .peaks button:nth-of-type(2) {bottom:89%}
-  .terrain figcaption {min-height:52px;gap:3px}
+  .terrain-steps {min-height:48px;gap:3px}
+  #terrain-key {font-size:.875rem}
   .terrain output {min-width:0;width:calc(100% - 94px)}
   .one .one-report h3 {margin-top:10px}
   .sample-actions {margin-top:21px}
