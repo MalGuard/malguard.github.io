@@ -1,3 +1,5 @@
+import {icon} from './icons.mjs';
+
 // Take only public, authored prose at build time. Never index the live DOM or visitor input.
 export function collect($, page, library) {
   const title = $('main h1').first().text().trim().replace(/\s+/g,' ');
@@ -16,7 +18,7 @@ export function collect($, page, library) {
   });
 }
 
-export const ask = '<a class="mg-ask" href="/ai/" data-ask aria-haspopup="dialog">Ask AI</a>';
+export const ask = '<a class="mg-ask" href="/ai/" data-ask aria-haspopup="dialog">'+icon('assistant')+'Ask AI</a>';
 export const loadAssistant = '<link rel="stylesheet" href="/assets/atlas/assistant.css"><script defer src="/assets/atlas/assistant.js"></script>';
 
 export function connect($, page) {

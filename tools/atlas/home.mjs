@@ -1,13 +1,10 @@
+import {checker} from './check.mjs';
 import {fileImprint} from './imprint.mjs';
 import {scanner, assistant} from './studio.mjs';
 import {evidence, fingerprintChart, samples} from './evidence.mjs';
 // Recompose the reviewed content and both simulations without duplicating their data.
 export async function landing($) {
   const pair = await samples();
-  const title = $('.home-intro h1').addClass('a-title');
-  const [first, second] = $('.home-intro h2').text().split(/(?<=\.)\s+/, 2);
-  if (!second) throw Error('Review the landing headline line breaks');
-  title.wrapInner('<span class="a-sr"></span>').append($('<span>').text(first), $('<em>').text(second));
   const lead = $('.home-intro .lede');
   const ctas = $('.home-intro .ctas');
   const star = ctas.children('a[href^="https://github.com/"]').remove();
@@ -21,13 +18,7 @@ export async function landing($) {
   const [sentence,...context] = lead.text().split(/(?<=\.)\s+/);
   lead.text(sentence);
   const approach = ctas.children('a[href="#technology"]').remove().text('Our approach ↓');
-  ctas.append(`<a href="#product-demo" class="btn a-try">
-    <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
-      <circle cx="14" cy="14" r="12"/><path d="M14 8v12m-5-5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>Try the demo</a>`);
-  const titleBlock = $('<div class="a-story"></div>').append(title, lead, ctas);
-  const stage = $('<section class="a-hero" aria-labelledby="hero-title"><div class="a-wrap"></div></section>');
-  stage.children().append(titleBlock,fileImprint($,pair));
+  const stage = checker($);
   research.addClass('a-research a-wrap');
   const poster = products.find('[data-card-kind="mods"] img').remove();
   research.prepend($('<div class="a-poster">').append(poster));
@@ -70,6 +61,6 @@ export async function landing($) {
   const intro = $('<div class="a-method-copy"></div>').append(method.children(':not(ol,.section-note)'));
   method.prepend(intro);
   method.find('ol').first().after(fingerprintChart($,pair));
-  $('main').empty().append(stage, sample, ai, products, await evidence($), method, research);
+  $('main').empty().append(stage, fileImprint($,pair), sample, ai, products, await evidence($), method, research);
   return pair[0].art;
 }

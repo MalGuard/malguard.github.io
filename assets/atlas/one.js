@@ -8,39 +8,7 @@
     link.textContent = 'Results';
     nav.querySelector('[href="/trust.html"]')?.before(link);
   });
-  const quick=document.querySelector('.quick-check');
-  if (quick) {
-    const input=quick.querySelector('input'), output=document.querySelector('#quick-output');
-    input.oninput=()=>{
-      if(!output.hidden)quick.dispatchEvent(new CustomEvent('address-result'));
-      output.hidden=true;
-      input.removeAttribute('aria-invalid');
-    };
-    document.querySelector('#quick-sample').onclick=event=>{
-      input.value=event.currentTarget.dataset.addressExample||'http://example.org';
-      quick.requestSubmit();
-    };
-    quick.addEventListener('submit',e=>{
-      e.preventDefault();
-      const result=window.MalGuardLinkPreview.inspect(input.value);
-      quick.dispatchEvent(new CustomEvent('address-result',{detail:result}));
-      const {heading,summary,checks}=result;
-      output.hidden=false;
-      output.querySelector('h2').textContent=heading;
-      output.querySelector('p').textContent=summary;
-      output.querySelector('ul').replaceChildren(...checks.map(check=>{
-        const row=document.createElement('li');
-        const status=document.createElement('span');
-        status.textContent=check.ok?'Pass':'Review';
-        row.toggleAttribute('data-review',!check.ok);
-        row.append(status,' '+check.detail);
-        return row;
-      }));
-      output.querySelectorAll('p:last-of-type,a').forEach(el=>el.hidden=!checks.length);
-      input.setAttribute('aria-invalid',String(!checks.length));
-      if(!checks.length)input.focus();
-      else if(!document.activeElement?.matches('[data-step]') && output.getBoundingClientRect().bottom>innerHeight)output.scrollIntoView({block:'nearest'});
-    });
+  if (document.querySelector('#product-demo')) {
     const panel=document.querySelector('#product-demo');
     const sync=()=>{panel.querySelector('.policy-label').hidden=!['AI Action','Agent'].includes(panel.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode);};
     new MutationObserver(sync).observe(panel,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});

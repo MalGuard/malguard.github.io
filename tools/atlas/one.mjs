@@ -3,18 +3,7 @@ import { createHash } from 'node:crypto';
 import workspace from '../../assets/unified-web/workspace.js';
 import links from '../../assets/unified-web/link-check.js';
 
-const paths={
-  example:'M9 3h6M10 3v6l-6 10q-.6 2 2 2h12q2.6 0 2-2L14 9V3M7 14h10',
-  links:'M10 14l4-4m-6 0 4-4a4.25 4.25 0 1 1 6 6l-2 2m0 0-4 4a4.25 4.25 0 1 1-6-6l2-2',
-  files:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4',
-  mods:'M7 6h10q3 0 4 8t-6 2H9q-7 6-6-2t4-8zM6 11h4m-2-2v4m7-1h.3m2-2h.3',
-  assistant:'M11 3q0 8-8 9 8 0 8 9 1-9 9-9-8-1-9-9zM19 2v5m-2.5-2.5h5',
-  'agent-guard':'M4 5l8-3 8 3v6q0 6-8 11-8-5-8-11zM9 12l2 2 4-5',
-  arrow:'M5 12h14m-6-6 6 6-6 6'
-};
-function icon(key){
-  return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[key]+'"/></svg>';
-}
+import {icon} from './icons.mjs';
 const reports=[
   ['link','Address inspection',links.inspect('http://example.org').summary,
     'This example uses HTTP. Inspect the protocol, hostname and embedded credentials without opening the page. Its contents remain unknown.',
@@ -49,38 +38,6 @@ function launch(){
 function home($){
   const print=$('.a-print').remove(),digest=$('.a-digest').remove();
   $('title').text('MalGuard — Check gaming links and file fingerprints');
-  $('.a-title').html('Check a link<br>before you <em>click.</em>').before('<p class="signal-label">Local link checker</p>');
-  $('.a-story .lede').text('Inspect a game or mod link in your browser without opening the destination.');
-  $('.a-story .ctas').replaceWith(`
-    <form class="quick-check" novalidate>
-      <label class="a-sr" for="quick-url">Domain or web address</label>
-      <div>${icon('links')}<input id="quick-url" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Paste a link or domain" aria-describedby="quick-hint">
-      <button type="submit">Check link ${icon('arrow')}</button></div>
-      <small id="quick-hint" class="a-sr">Only the address is checked, in your browser.</small>
-      <div class="quick-options"><button type="button" id="quick-sample">${icon('example')}Try a sample link</button><a href="/workspace/#files">${icon('files')}Check a file</a></div>
-      <section id="quick-output" aria-live="polite" aria-label="Address result" hidden>
-        <h2></h2><p></p><ul></ul>
-        <p>Page contents, redirects and reputation are unknown. Confirm the domain with the publisher before downloading.</p>
-        <a href="/trust.html#limitations">How to interpret this result</a>
-      </section>
-    </form>`);
-  $('.a-story').after(`<figure class="terrain" aria-label="Interactive address checks" aria-describedby="terrain-key">
-    <div class="peaks">
-      <canvas width="1360" height="988" aria-hidden="true"></canvas>
-      ${['Protocol','Hostname','Credentials'].map(name=>'<button type="button" aria-pressed="false" data-peak>'+name+'<span></span></button>').join('')}
-    </div>
-    <figcaption>
-      <div class="terrain-steps">
-      <button type="button" aria-label="Previous example" data-step="-1">${icon('arrow')}</button>
-      <output aria-live="polite"></output>
-      <button type="button" aria-label="Next example" data-step="1">${icon('arrow')}</button>
-      </div>
-      <small id="terrain-key">Select a peak for details. Height doesn’t measure risk.</small>
-    </figcaption>
-  </figure>`);
-  $('head').append('<script defer src="/assets/atlas/terrain.js"></script>');
-  $('.a-hero').after('<nav class="check-index a-wrap" aria-label="Explore checks"><a href="#results">Sample results</a><a href="#sample-art">File comparison</a><a class="a-try" href="#product-demo">Interactive demo</a><a href="/gta6-security.html">GTA VI Security</a></nav>');
-  $('.check-index a').append(icon('arrow'));
   $('.check-index').after(results());
   $('#results').after($('<div class="one-proof a-wrap"></div>').append(print,digest));
   $('.a-sample').before('<div class="one-heading a-wrap"><p class="eyebrow">Interactive demo</p><h2>See how each check works.</h2><p>Run a sample and select “View checks” to read the rules. AI draft and Agent simulate policies. Agent Guard is in development.</p></div>');

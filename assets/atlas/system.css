@@ -5,7 +5,7 @@
   --site-text:var(--ink); --site-muted:var(--text); --site-border:var(--rule);
   --site-action:var(--ink); --site-action-ink:var(--paper); --site-selection:var(--tint);
   --site-accent:var(--accent); --site-font:var(--sans); --site-shadow:var(--shadow);
-  margin:0; color:var(--ink); background:var(--paper); font: 500 1rem/1.65 var(--sans);
+  margin:0; color:var(--ink); background:var(--paper); font: 425 1rem/1.6 var(--sans);letter-spacing:-.014em;
   -webkit-font-smoothing:antialiased;
 }
 .atlas *, .atlas *::before, .atlas *::after { box-sizing:border-box }
@@ -36,7 +36,7 @@
 .atlas :is(.a-action,.ctas .btn) {
   display:inline-flex;justify-content:center;align-items:center;gap:12px;
   min-height:48px;padding:11px 22px;background:transparent;border:1px solid var(--rule);
-  border-radius:99px;color:var(--ink);font:650 .96rem/1.4 var(--sans);text-decoration:none;
+  border-radius:var(--action-radius);color:var(--ink);font:var(--button);text-decoration:none;
   transition:background var(--quick), color var(--quick),border-color var(--quick);
 }
 .atlas :is(.a-action,.ctas .btn).main {background:var(--ink);color:var(--paper);border-color:transparent}
@@ -56,6 +56,7 @@
     box-shadow:none!important;transform:none!important;overflow:visible!important;
     backdrop-filter:none!important;opacity:1!important;transition:none!important;
   }
+  .home-reference .a-mast {border-bottom:0!important}
   .a-mast::before,.a-mast::after,.a-mast a::after,.a-mast button::before,.a-mast button::after {display:none!important}
   .a-mast .a-bar {
     width:var(--width)!important;max-width:var(--max)!important;margin:0 auto!important;
@@ -65,7 +66,7 @@
   }
   .atlas .a-brand {
     display:inline-flex!important;align-items:center!important;gap:7px!important;
-    font:735 1.52rem/1 var(--sans)!important;letter-spacing:-.055em!important;
+    font:675 1.5rem/1 var(--sans)!important;letter-spacing:-.06em!important;
     text-decoration:none!important;color:var(--ink)!important;white-space:nowrap!important;
     background:none!important;padding:0!important;border:none!important;
   }
@@ -73,15 +74,15 @@
   [data-theme=dark] .atlas .a-brand img {filter:brightness(0) invert(1)!important}
   .a-mast :is(.primary-live,.mg-primary-links,.a-actions) {
     display:flex!important;flex-direction:row!important;align-items:center!important;
-    gap:clamp(18px,2.4vw,40px)!important;
+    gap:clamp(18px,2.22vw,36px)!important;
     position:static!important;padding:0!important;margin:0!important;flex:none!important;
     width:auto!important;white-space:nowrap;
   }
   .a-mast .a-actions {gap:4px!important}
   .a-mast :is(.primary-live,.mg-primary-links) a {
-    display:block!important;font:555 1rem/1.5 var(--sans)!important;
+    display:block!important;font:505 .91rem/1.5 var(--sans)!important;
     color:var(--ink)!important;padding:10px 0!important;text-decoration:none!important;
-    background:none!important;letter-spacing:-.012em!important;transition:color var(--quick);
+    background:none!important;letter-spacing:-.022em!important;transition:color var(--quick);
   }
   .a-mast :is(.primary-live,.mg-primary-links) a:is(:hover,[aria-current=page]) {color:var(--accent)!important}
   .a-mast :is(button,.tone),.home-search .tone,.atlas .search-close,.a-tail > a {
@@ -124,7 +125,7 @@
     font:500 .75rem/1.5 var(--mono)!important;color:var(--accent)!important;
     padding:8px 11px!important;grid-column:1/-1!important;
   }
-  @media(max-width:1050px) {
+  @media(max-width:1080px) {
     .a-mast :is(.primary-live,.mg-primary-links) {display:none!important}
   }
   @media(max-width:650px) {

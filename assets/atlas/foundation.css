@@ -1,14 +1,8 @@
 /* One public surface, type scale and interaction contract. */
 @font-face {
-  font-family: Display;
-  src: url("../fonts/manrope-variable.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: Atlas;
-  src: url("../editorial/source-sans-3.woff2") format("woff2");
-  font-weight: 200 900;
+  font-family: Geist;
+  src: url("../fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
@@ -33,52 +27,56 @@
 }
 :root {
   color-scheme: light;
-  --paper: #fafaf8;
-  --ink: #161918;
-  --text: #49504e;
-  --quiet: #58665e;
-  --rule: #d8dcd3;
-  --keyline: #7a857c;
+  --paper: #ffffff;
+  --ink: #101313;
+  --text: #4e5455;
+  --quiet: #5a6465;
+  --rule: #dfe3e3;
+  --keyline: #818a89;
   --surface: #fff;
-  --wash: #eff1ef;
-  --accent: #00684e;
-  --tint: #dfefe6;
+  --wash: #f4f6f6;
+  --accent: #006653;
+  --tint: #e3f6ef;
   --focus: #087453;
   --sunset: #8d1c38;
   --blush: #f7e6e9;
   --shadow: 0 16px 58px #1c242816;
-  --sans: AtlasFA,Atlas,system-ui,sans-serif;
-  --display: AtlasFA,Display,system-ui,sans-serif;
+  --sans: AtlasFA,Geist,system-ui,sans-serif;
+  --display: var(--sans);
   --serif: AtlasFA,Editorial,Georgia,serif;
   --mono: AtlasFA,ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   --unit: 4px;
-  --space: clamp(20px,6.45vw,124px);
+  --space: clamp(20px,6vw,124px);
   --max: 1320px;
   --width: min(var(--max),100% - 2 * var(--space));
   --section: clamp(64px,8.5vw,142px);
   --block: clamp(28px,4vw,70px);
   --radius: calc(var(--unit) * 4);
-  --title: clamp(2.6rem,5.15vw,5.75rem);
-  --subtitle: clamp(2rem,3.8vw,4.2rem);
+  --action-radius: 12px;
+  --tracking: -.054em;
+  --button: 550 .96rem/1.4 var(--sans);
+  --line: 1px solid var(--rule);
+  --title: clamp(2.55rem,4.7vw,5.1rem);
+  --subtitle: clamp(1.9rem,3.45vw,3.65rem);
   --lead: clamp(1.05rem,1.35vw,1.3rem);
   --small: .875rem;
   --ease: cubic-bezier(.2,.72,.24,1);
   --quick: 180ms var(--ease);
-  --bar: 74px;
+  --bar: 82px;
   scroll-padding-block-start: 24px;
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #0d1010;
-  --ink: #f8faf9;
-  --text: #c3cec6;
-  --quiet: #abb9b3;
-  --rule: #293f39;
+  --paper: #070b0c;
+  --ink: #f6f9f8;
+  --text: #c1cbcb;
+  --quiet: #a4b1b3;
+  --rule: #2d3536;
   --keyline: #768881;
-  --surface: #161b1a;
-  --wash: #202625;
-  --accent: #9fdfc7;
-  --tint: #17382b;
+  --surface: #13191b;
+  --wash: #1c2224;
+  --accent: #8ce6d1;
+  --tint: #12372d;
   --focus: #a4ffd3;
   --sunset: #ffa4b6;
   --blush: #411e2a;

@@ -26,7 +26,7 @@ try {
     const url=new URL(r.request().url());
     if(url.pathname.startsWith('/api/'))return r.abort();
     if(url.origin===base.origin)return r.continue();
-    if(url.hostname==='example.org')errors.push('Contacted sample host');
+    if(['example.org','192.0.2.1'].includes(url.hostname))errors.push('Contacted sample host');
     return r.abort();
   });
   const l=s=>p.locator(s).first();
@@ -54,34 +54,44 @@ try {
   }
   try{
     await go('/');
-    step='Interactive address rules';
-    assert.equal(await p.locator('[data-peak]').count(),3);
-    assert(await l('#terrain-key').isVisible());
-    assert.match(await l('#terrain-key').innerText(),/measure risk/);
-    assert.match(await l('.terrain output').innerText(),/http:\/\/example.org/);
+    step='Local address checks';
+    assert.equal(await p.locator('.a-hero canvas, [data-peak]').count(),0);
+    assert(await l('#quick-output').isHidden());
+    assert.equal(await l('#quick-url').inputValue(),'');
     const sample=await l('#quick-sample').boundingBox();
     assert(sample.y>=0 && sample.y+sample.height<=height,'Sample control below fold');
     await check('home');
-    await act('[data-peak]');
-    assert.match(await l('.terrain output').innerText(),/without encryption/);
-    await act('[data-step="1"]');
-    assert.equal(await p.locator('[data-peak].review').count(),0);
-    await act('[data-step="1"]');
-    assert.match(await l('[data-peak].review').innerText(),/Credentials/);
-    await act('[data-step="1"]');
-    assert.match(await l('[data-peak].review').innerText(),/Hostname/);
-    await act('[data-step="1"]');
-    assert.match(await l('[data-peak].review').innerText(),/Protocol/);
     await act('#quick-sample');await check('sample');
     assert.match(await l('#quick-output').innerText(),/2 of 3/);
     assert.equal(await p.locator('#quick-output [data-review]').count(),1);
+    assert.match(await l('#quick-output').innerText(),/without encryption/);
+    assert.match(await l('#quick-output').innerText(),/redirects and reputation/);
+    for(const [url,pattern,review] of [
+      ['https://example.org',/3 of 3/,0],
+      ['https://player@example.org',/contains credentials/,1],
+      ['https://192.0.2.1',/192.0.2.1/,1],
+      ['http://example.org',/without encryption/,1]
+    ]) {
+      await act('#quick-output [data-sample="'+url+'"]');
+      assert.equal(await l('#quick-url').inputValue(),url);
+      assert.match(await l('#quick-output').innerText(),pattern);
+      assert.equal(await p.locator('#quick-output [data-review]').count(),review);
+      assert.equal(await l('#quick-output [aria-pressed=true]').getAttribute('data-sample'),url);
+    }
+    await act('#quick-clear');
+    assert.equal(await l('#quick-url').inputValue(),'');
+    assert(await l('#quick-url').evaluate(el=>el===document.activeElement));
+    await l('#quick-url').press('Enter');
+    assert.match(await l('#quick-output').innerText(),/Enter a link/);
     await l('#quick-url').fill('bad link');
     assert(await l('#quick-output').isHidden(),'Result from the previous address still visible');
     await l('#quick-url').press('Enter');
     assert.equal(await l('#quick-url').getAttribute('aria-invalid'),'true');
     await l('#quick-url').fill('https://example.org');await l('#quick-url').press('Enter');
     assert.match(await l('#quick-output').innerText(),/3 of 3/);
-    assert.equal(await p.locator('[data-peak].review').count(),0);
+    assert(await l('#quick-output fieldset').isHidden());
+    await l('#quick-url').fill('example.org');await l('#quick-url').press('Enter');
+    assert.match(await l('#quick-output').innerText(),/assumed/);
     await act('.check-index a[href="#results"]');await check('results','.one-report');
     await act('.one-run');await l('#workspace-check-list [data-outcome=review]').waitFor();await check('workspace');
     await act('.workspace-jumps [href="#files"]');

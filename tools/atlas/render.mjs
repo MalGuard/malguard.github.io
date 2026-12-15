@@ -77,14 +77,10 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   if (home) {
     await landing($);
     $('script[src^="/assets/unified-web/site.js"]').attr('src','/assets/unified-web/site.js?v=studio1');
-    $('head').find('title').after(
-      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/editorial/source-sans-3.woff2">',
-      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/manrope-variable.woff2">',
-      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/editorial/source-serif-4-italic.woff2">'
-    );
   }
+  $('head title').first().after('<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/geist-latin.woff2">');
   $('head').append(css('foundation'),css('system'),css(home?'home':$('body').hasClass('a-motion')?'motion':'pages'));
-  if (home) $('head').append(css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
+  if (home) $('head').append(css('check'),css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
 
