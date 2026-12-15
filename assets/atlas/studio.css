@@ -69,7 +69,7 @@ html:has(:is(.a-example,.a-theater)[open]) {overflow:hidden}
 [data-verdict=fail] .a-specimen img {filter:hue-rotate(239deg)}
 .dashboard[data-demo-dim=true] .a-specimen {filter:brightness(.76)}
 .a-console {
-  --headline:clamp(2.05rem,4.28cqw,4rem);
+  --headline:clamp(2.05rem,4.15cqw,3.1rem);
   align-self:start;justify-self:start;width:min(100%,550px);min-width:0;
   margin-block-start:max(0px,21cqw - 213px);
 }
@@ -105,7 +105,7 @@ html:has(:is(.a-example,.a-theater)[open]) {overflow:hidden}
 .a-check-actions {display:flex;gap:8px 26px;align-items:center;flex-wrap:wrap}
 .dashboard [data-scan],.dashboard .a-explain,.demo-view .btn:first-child {
   min-height:50px;border-radius:100px;background:var(--ink);color:var(--paper);
-  padding:11px 24px;gap:19px;font-weight:690;
+  padding:11px 24px;gap:19px;font-weight:560;
 }
 .dashboard:not([data-scan-state=complete]) [data-scan]::after {
   content:"";background:currentColor;mask:url(arrow.svg) center/contain no-repeat;width:18px;height:18px;
@@ -120,7 +120,7 @@ html:has(:is(.a-example,.a-theater)[open]) {overflow:hidden}
 .dashboard [data-scan]:disabled {opacity:.85}
 .dashboard[data-scan-state=complete] .a-next-tool {display:none}
 .dashboard[data-scan-state=complete] .a-explain {gap:12px}
-.dashboard[data-scan-state=complete] h2 {font-size:clamp(1.8rem,3.48cqw,3rem)}
+.dashboard[data-scan-state=complete] h2 {font-size:clamp(1.72rem,3.14cqw,2.38rem)}
 .dashboard[data-example=Agent][data-scan-state=complete] h2 {font-size:clamp(1.7rem,2.82cqw,2.38rem)}
 .a-demo-summary {margin-top:16px;min-height:44px}
 .dashboard[data-scan-state=complete] .a-demo-notes {display:none}
@@ -157,17 +157,11 @@ html:has(:is(.a-example,.a-theater)[open]) {overflow:hidden}
 }
 .a-demo-notes span::after {content:"·";padding-inline-start:12px}
 .dashboard .a-demo-notes a {color:var(--text);font-size:.92rem;gap:2px}
-.a-index {border-block-end:1px solid var(--rule);padding-block:24px}
-.a-index summary {display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:650;font-size:1.08rem}
-.a-index summary::after {content:"+";font:500 1.5rem/1 var(--sans)}
-.a-index[open] summary::after {content:"−"}
-.a-index .eyebrow {margin-block:24px 12px}
-.a-index > a {display:inline-flex;align-items:center;min-height:44px;margin-inline-end:26px}
 .a-example .mg-build-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @container studio (max-width:900px) {
   .demo-home {grid-template-columns:42% minmax(0,1fr);column-gap:4%;padding-block:46px}
   .chiprow {margin-block-end:22px}
-  .demo-verdict {min-height:115px}
+  .demo-verdict {min-height:120px}
   .a-check-actions {gap:6px 21px}
 }
 @container studio (max-width:675px) {
@@ -179,7 +173,7 @@ html:has(:is(.a-example,.a-theater)[open]) {overflow:hidden}
   .a-toolbar .demo-brand img {width:28px;height:28px}
   .chiprow {max-width:none;gap:6px;margin-block-end:24px}
   .chiprow button {font-size:.94rem}
-  .demo-verdict {min-height:112px}
+  .demo-verdict {min-height:118px}
   .demo-verdict h2 {font-size:clamp(1.85rem,8.35cqw,2.28rem)}
   .dashboard[data-scan-state=complete] h2 {font-size:clamp(1.56rem,7.8cqw,2rem)}
   .dashboard[data-example=Agent][data-scan-state=complete] h2 {font-size:clamp(1.46rem,7.5cqw,1.9rem)}

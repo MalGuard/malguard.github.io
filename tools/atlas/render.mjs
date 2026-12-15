@@ -5,7 +5,7 @@ import { load } from 'cheerio';
 import { collect, connect, loadAssistant } from './concierge.mjs';
 import { editorial } from './editorial.mjs';
 import { compose, releaseRecord, gallery } from './one.mjs';
-import { landing } from './home.mjs';
+import { landing, examples } from './home.mjs';
 import { interior } from './pages.mjs';
 
 const root = process.argv[2];
@@ -54,9 +54,14 @@ function shell($, page) {
 
 const library = [];
 let count = 0;
-for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.html'))) {
+// Both routes use the reviewed original homepage as input. Render examples
+// before replacing that input with the much lighter landing page.
+const routes = readdirSync(root, {recursive:true}).filter(p => p.endsWith('.html'));
+if (routes.includes('examples.html')) throw Error('Conflicting examples route');
+for (const page of ['examples.html', ...routes]) {
   const file = join(root, page);
-  const html = readFileSync(file, 'utf8');
+  const lab = page === 'examples.html';
+  const html = readFileSync(lab ? join(root,'index.html') : file, 'utf8');
   // Standalone app roots keep their own navigation and authentication controls.
   if (page === 'ai/index.html' || page === 'game-scam-guard/index.html') {
     writeFileSync(file,html.replace('</head>',css('foundation')+css('apps')+loadAssistant+'</head>'));
@@ -68,19 +73,22 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   $('body').addClass('atlas');
   shell($, page);
   const home = page === 'index.html';
-  if (!home) interior($, page);
+  const front = lab || home;
+  if (!front) interior($, page);
   $('link[rel=stylesheet]').each((i, node) => {
     const file = $(node).attr('href').split('?')[0].split('/').pop();
     if (['shared-header.css','home-phosphor-header.css'].includes(file) ||
-        (home && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','product-cards.css','sitewide.css'].includes(file))) $(node).remove();
+        (front && ['home-phosphor.css','home-phosphor-demo.css','claude-style.css','product-cards.css','sitewide.css'].includes(file))) $(node).remove();
   });
-  if (home) {
-    await landing($);
+  if (front) {
+    if (lab) await examples($);
+    else landing($,record);
     $('script[src^="/assets/unified-web/site.js"]').attr('src','/assets/unified-web/site.js?v=studio1');
   }
   $('head title').first().after('<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/geist-latin.woff2">');
-  $('head').append(css('foundation'),css('system'),css(home?'home':$('body').hasClass('a-motion')?'motion':'pages'));
-  if (home) $('head').append(css('check'),css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
+  $('head').append(css('foundation'),css('system'),css(front?'home':$('body').hasClass('a-motion')?'motion':'pages'));
+  if (home) $('head').append(css('check'));
+  if (lab) $('head').append(css('imprint'),css('studio'),css('evidence'),'<script defer src="/assets/atlas/imprint.js"></script>','<script defer src="/assets/atlas/studio.js"></script>');
   if ($('body').hasClass('a-product-page')) $('head').append(css('product'));
   $('head').append('<script defer src="/assets/atlas/interface.js"></script>');
 
@@ -93,6 +101,7 @@ for (const page of readdirSync(root, {recursive:true}).filter(p => p.endsWith('.
   writeFileSync(file,$.html());
   if(page==='docs.html'){
     gallery($);
+    count++;
     writeFileSync(join(root,'gallery.html'),$.html());
   }
   count++;

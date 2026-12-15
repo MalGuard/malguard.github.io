@@ -1,58 +1,11 @@
-import {readFileSync} from 'node:fs';
 import { createHash } from 'node:crypto';
-import workspace from '../../assets/unified-web/workspace.js';
-import links from '../../assets/unified-web/link-check.js';
-
+import {capture} from './capture.mjs';
 import {icon} from './icons.mjs';
-const reports=[
-  ['link','Address inspection',links.inspect('http://example.org').summary,
-    'This example uses HTTP. Inspect the protocol, hostname and embedded credentials without opening the page. Its contents remain unknown.',
-    'The link checker marks HTTP for review and passes the domain and credential checks.'],
-  ['file','File fingerprint',createHash('sha256').update(workspace.SAMPLE).digest('hex'),
-    'Remove the last line break from a sample file and watch its SHA-256 change. Compare your own file with a trusted copy, right in your browser.',
-    'A sample file in the workspace with its full SHA-256 value and a chart of all 32 bytes.']
-];
-
-function results(){
-  return `<section class="one-results a-wrap" id="results" aria-labelledby="results-title">
-    <header><h2 class="a-sr" id="results-title">Sample results</h2></header>
-    ${reports.map(([key,name,metric,text,alt])=>`<article class="one-report">
-      <figure class="one-photo">
-        ${capture(key,alt)}
-      </figure>
-      <div><p class="signal-label">${name}</p><h3>${key==='link'?'See why a link needs review':'One byte changes the fingerprint'}</h3>
-        <p>${text}</p>
-        <div class="sample-actions"><a class="one-run" href="/workspace/#example-${key}">${key==='link'?'Run the link check':'Compare files'} ${icon('arrow')}</a><a href="${key==='link'?'/tools.html#link-inspector':'/trust.html#compare-digests'}">${key==='link'?'More checks':'Verify a hash'}</a></div>
-        <details><summary>${key==='link'?'Sample result':'Sample SHA-256'}</summary><samp>${metric}</samp></details></div>
-      </article>`).join('')}
-    <div class="one-notes"><span>Captured in MalGuard Workspace with fixed samples.</span>
-      <a href="/security-evidence.html">Public evidence</a><a href="/trust.html#limitations">What results mean</a></div>
-  </section>`;
-}
 
 function launch(){
   return `<nav aria-label="Open a workspace tool" class="one-dock">${['links','files','mods','assistant'].map((key,i)=>
     '<a '+(i===3?'data-ask aria-haspopup="dialog" href="/ai/"':'href="/workspace/#'+key+'"')+'>'+icon(key)+['Links','Files','Mods','Ask AI'][i]+'</a>'
   ).join('')}</nav>`;
-}
-function home($){
-  const print=$('.a-print').remove(),digest=$('.a-digest').remove();
-  $('title').text('MalGuard — Check gaming links and file fingerprints');
-  $('.check-index').after(results());
-  $('#results').after($('<div class="one-proof a-wrap"></div>').append(print,digest));
-  $('.a-sample').before('<div class="one-heading a-wrap"><p class="eyebrow">Interactive demo</p><h2>See how each check works.</h2><p>Run a sample and select “View checks” to read the rules. AI draft and Agent simulate policies. Agent Guard is in development.</p></div>');
-  $('.a-products h2').text('More ways to check.');
-  $('.a-method h2').text('How to read a scan.');
-  $('.a-method .live-section-summary').text('Check what the tool inspected and what it could not read.');
-  $('.a-research .eyebrow').text('Game security');
-  $('.a-research h2').text('Check a GTA VI download claim.');
-  $('.a-introduction h2').text('Ask about your result.');
-  $('.a-introduction .a-ai-label').text('Guest guide');
-  $('.a-introduction .a-scene-lead').text('Review an address in this device preview. The site guide explains the rules in English or Persian.');
-  $('.a-toolbar .demo-brand span').text('Sample checks');
-  $('.a-console .chiprow').after('<small class="policy-label" hidden>Policy simulation · no action runs</small>');
-  $('.search-links').prepend('<a href="/gallery.html" data-search-terms="gallery screenshots تصاویر"><strong>Product gallery</strong><span>Link and file examples</span></a><a href="/#results" data-search-terms="sample results نتایج"><strong>Sample results</strong><span>Repeat a local check</span></a>');
-  $('.one-notes').append('<a href="/gallery.html">Product gallery</a>');
 }
 function workbench($){
   const panel=$('.mg-workspace');
@@ -96,10 +49,6 @@ export function compose($,page,record){
   if(page==='security-evidence.html') $('.a-lead > p').first().text('Compare published project records with independent checks. Each section explains what the evidence covers and where it stops.');
   if(page==='about.html') $('.a-lead > p').first().text('MalGuard is an open-source security project for players. Check links and compare files in your browser, or inspect GTA V mods with the Windows preview.');
 
-  if(page==='index.html'){
-    home($);
-    $('.one-proof').before($(record).addClass('a-wrap'));
-  }
   if(page==='trust.html' || page==='security-evidence.html') $('.a-intro').after(record);
   if(page==='workspace/index.html') workbench($);
   $('.a-mast .home-menu nav a[href="/trust.html"],.a-mast .nav-links a[href="/trust.html"]').first().before('<a href="/#results">Sample results</a>');
@@ -109,7 +58,7 @@ export function compose($,page,record){
     $('main h1').first().text('Inside MalGuard.').after(launch());
   }
   $('.a-footer nav a[href="/trust.html"]').first().after('<a href="/gallery.html">Product gallery</a>');
-  $('.a-mast .home-menu nav,.a-mast #navLinks').first().append('<a href="/gallery.html">Product gallery</a>');
+  $('.a-mast .home-menu nav,.a-mast #navLinks').first().append('<a href="/examples.html">Interactive examples</a><a href="/gallery.html">Product gallery</a>');
   if (page==='docs.html'){
     $('.a-lead h1').text('Find a guide.');
     $('.a-lead > p').first().text('Search by task, tool or warning. Start with a link, a file or a scan result.');
@@ -152,15 +101,15 @@ export function releaseRecord(release, bytes){
     return `<div><dt>${platform}</dt><dd><b>${passed.toLocaleString('en-US')}</b> passed<span>${skipped} skipped</span></dd></div>`;
   }).join('');
   return `<section class="one-ledger" id="release-record" aria-labelledby="record-heading">
-    <div><p class="eyebrow">Project report / v${version}</p>
-      <h2 id="record-heading">Release checks.</h2>
-      <p>MalGuard’s engineering tests cover the software build. They do not measure malware detection accuracy.</p>
-      <a href="/release/malguard-current-release.json">View source data</a>
+    <div><p class="eyebrow">Release v${version}</p>
+      <h2 id="record-heading">Build verification</h2>
+      <p>These are the project’s software test results. They don’t measure malware detection accuracy.</p>
+      <a href="/release/malguard-current-release.json">View release record</a>
     </div>
     <div><dl>${tests}</dl>
       <details><summary>Windows installer · ${authenticodeSigned?'Signed':'Unsigned preview'}</summary>
       <p>The site build checked the installer size (${size.toLocaleString('en-US')} bytes) and SHA-256 against the release record. A matching hash confirms file integrity, not publisher identity.</p>
-      <code>${sha256}</code><a href="/trust.html#compare-digests">Compare fingerprints →</a>
+      <code>${sha256}</code><a href="/trust.html#compare-digests">Compare fingerprints</a>
       </details>
     </div></section>`;
 }
@@ -214,17 +163,6 @@ export function gallery($) {
       ${capture(key,title)}<figcaption>${desc} <a href="${href}">${label}</a></figcaption></figure>`).join('')}
   </div>`);
 }
-function capture(key,alt){
-  const size=src=>{
-    const data=readFileSync(new URL('../../assets/atlas/'+src,import.meta.url));
-    if(data.toString('ascii',12,16)!=='VP8 ') throw Error('Expected lossy WebP capture '+src);
-    return 'width="'+(data.readUInt16LE(26)&16383)+'" height="'+(data.readUInt16LE(28)&16383)+'"';
-  };
-  const full='result-'+key+'.webp', mobile='result-'+key+'-mobile.webp';
-  return `<picture><source media="(max-width:760px)" srcset="/assets/atlas/${mobile}" ${size(mobile)}>
-    <img alt="${alt}" loading="lazy" src="/assets/atlas/${full}" ${size(full)}></picture>`;
-}
-
 // Keep route-specific footer links while giving compact pages a usable site map.
 function finishShell($,page){
   const grid=$('.a-footer .mg-footer-grid');
@@ -244,9 +182,7 @@ function finishShell($,page){
     grid.find('a[href="/docs.html"]').first().after('<a href="/gallery.html">Product gallery</a>');
     grid.children().first().find('p').slice(1).text('Review the evidence before downloading.').slice(1).remove();
   }
-  if(page==='index.html'){
-    $('.a-poster').html(capture('offer','Sample review of an HTTP link that uses a game name on an unrelated domain.'));
-    $('.a-research .btn').text('Open GTA VI Security');
+  if(page==='examples.html'){
     $('.a-dusk').remove();
     $('.a-platforms > p').text('The guest guide uses public MalGuard pages. Model options depend on your device or an available service.');
     $('.a-device-label').prepend('Browser preview · ');

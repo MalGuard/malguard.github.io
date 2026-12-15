@@ -48,8 +48,8 @@ export function checker($) {
   </section>
   <nav class="check-index a-wrap" aria-label="Explore checks">
     <a href="#results">${icon('receipt')}Sample results</a>
-    <a href="#sample-art">${icon('files')}File comparison</a>
-    <a class="a-try" href="#product-demo">${icon('workspace')}Interactive demo</a>
+    <a href="/examples.html#sample-art">${icon('files')}File comparison</a>
+    <a class="a-try" href="/examples.html#product-demo">${icon('workspace')}Interactive demo</a>
     <a href="/gta6-security.html">${icon('agent-guard')}GTA VI Security</a>
   </nav>`);
 }

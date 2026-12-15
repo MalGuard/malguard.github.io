@@ -47,7 +47,7 @@ export function connect($, page) {
   const main=$('main').first();
   const fa=main.attr('lang')==='fa'||$('html').attr('lang')==='fa';
   const sections=main.find('h2').filter((_,e)=>!$(e).closest('dialog,nav,[hidden],form,.a-tools,.a-contents,.a-sr').length && $(e).text().trim().length>0);
-  if (!main.hasClass('a-reader') && !main.find('.toc').length && page!=='index.html' && sections.length>=3) {
+  if (!main.hasClass('a-reader') && !main.find('.toc').length && !['index.html','examples.html'].includes(page) && sections.length>=3) {
     const wrap=$('<details class="mg-jump"><summary></summary><nav></nav></details>');
     wrap.find('summary').text(fa?'در این صفحه':'On this page');
     wrap.find('nav').attr('aria-label',fa?'بخش‌ها':'Sections');
@@ -60,7 +60,7 @@ export function connect($, page) {
     const lead=heading.next('p');
     (lead.length ? lead : heading).after(wrap);
   }
-  if (!['index.html','products.html','ai-product.html'].includes(page)) {
+  if (!['index.html','examples.html','products.html','ai-product.html'].includes(page)) {
     const help=$('<aside class="mg-help a-wrap"><div><strong>MalGuard AI</strong><p></p></div>'+ask+'</aside>');
     help.attr('dir',fa?'rtl':'ltr').find('p').text(fa?'دربارهٔ این صفحه سؤال دارید؟':'Questions about this page?');
     main.after(help);

@@ -1,4 +1,17 @@
 (() => {
+  // Old bookmarks retain their target on the dedicated examples page.
+  const moved = new Set([
+    'sample-art','sample-explanation','fingerprint-details','digest-title','digest-byte','probe-help',
+    'sample-title','product-demo','demo-more-tools','demo-check-list','malguard-ai-preview','ai-title',
+    'device-url','coding-demo','mg-build-source-panel','mg-build-source-select','mg-build-source-text',
+    'mg-build-sample-panel','technology','technology-title','outcome-title','trace-0','trace-1','trace-2','trace-3'
+  ]);
+  function followBookmark() {
+    const anchor = location.hash.slice(1);
+    if (moved.has(anchor)) location.replace('/examples.html#' + anchor);
+  }
+  followBookmark();
+  window.addEventListener('hashchange', followBookmark);
   const form = document.querySelector('.quick-check');
   if (!form) return;
   const field = form.querySelector('#quick-url');

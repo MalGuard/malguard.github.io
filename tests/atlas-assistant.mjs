@@ -51,6 +51,7 @@ try {
     assert.equal(await get('.ask-answer a').getAttribute('href'),'/workspace/#files');
     await page.keyboard.press('Escape');
     await page.waitForSelector('.ask-panel',{state:'hidden'});
+    await go('/examples.html#malguard-ai-preview');
     await click('[data-device=pad]');
     for (const mode of ['pad','phone']) {
       await click('[data-device='+mode+']');

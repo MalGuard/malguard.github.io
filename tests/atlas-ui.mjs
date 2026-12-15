@@ -94,7 +94,7 @@ async function fingerprint(page) {
   await page.mouse.up();
   await check(1);
   await page.locator('.a-readout').click();
-  await page.waitForURL('**/#fingerprint-details');
+  await page.waitForURL('**/examples.html#fingerprint-details');
   for (const [i,hex] of hashes.entries()) {
     await page.locator('.a-versions label').nth(i).click();
     await check(i);
@@ -121,12 +121,12 @@ async function fingerprint(page) {
     assert.equal(await digest.innerText(),hex);
   }
   await page.locator('.a-return').click();
-  await page.waitForURL('**/#sample-art');
+  await page.waitForURL('**/examples.html#sample-art');
   await check(1);
   await controls.first().click();
   await check(0);
   await page.locator('.a-try').click();
-  await page.waitForURL('**/#product-demo');
+  await page.waitForURL('**/examples.html#product-demo');
   await page.waitForFunction(()=> {
     const box = document.querySelector('#product-demo [data-scan]').getBoundingClientRect();
     return box.top>0 && box.bottom<innerHeight;
@@ -191,7 +191,7 @@ async function followUp(page) {
   await checkLink('http');
   await panel.locator('.a-expand').click();
   await dialog.locator('.a-explain').click();
-  await page.waitForURL('**/#malguard-ai-preview');
+  await page.waitForURL('**/examples.html#malguard-ai-preview');
   await dialog.waitFor({state:'hidden'});
   await page.waitForSelector('.a-glass:focus');
   assert.match(await chat.locator('.a-reply p').textContent(),/unencrypted/);
@@ -209,7 +209,7 @@ async function followUp(page) {
   assert.equal(await chat.getAttribute('dir'),'ltr');
   assert.equal(await chat.locator('.a-question').textContent(),next);
   await chat.locator('.a-back').click();
-  await page.waitForURL('**/#product-demo');
+  await page.waitForURL('**/examples.html#product-demo');
   await panel.locator('[data-mode=Link]:focus').waitFor();
   await checkLink('https');
   assert.equal(await panel.locator('[data-report-count]').innerText(),'6');
@@ -241,7 +241,7 @@ async function followUp(page) {
 }
 
 async function timing() {
-  const page = await open('/',1280,false,false);
+  const page = await open('/examples.html',1280,false,false);
   // Reverse a live transition and verify that the cancelled frame can't overwrite it.
   await page.locator('.a-switch button').last().click();
   await page.waitForFunction(()=>document.querySelector('.a-sculpture').classList.contains('is-split'));
@@ -279,7 +279,7 @@ async function timing() {
 
 async function verify() {
   for (const width of [1440,820,390,320]) {
-    const page = await open('/',width,width===820||width===320);
+    const page = await open('/examples.html',width,width===820||width===320);
     await navigation(page);
     await fingerprint(page);
     await demo(page);
@@ -292,6 +292,17 @@ async function verify() {
     await navigation(page);
     await page.close();
   }
+  const home = await open('/',390);
+  await navigation(home);
+  assert.equal(await home.locator('.a-hero canvas,#product-demo,.a-digest,.a-assistant').count(),0);
+  await home.locator('.check-index .a-try').click();
+  await home.waitForURL('**/examples.html#product-demo');
+  for(const id of ['sample-art','product-demo','malguard-ai-preview','technology']) {
+    await home.goto(new URL('/#'+id,url).href);
+    await home.waitForURL('**/examples.html#'+id);
+    assert(await home.locator('#'+id).isVisible());
+  }
+  await home.close();
   const motion = await open('/research/security-motion.html',390);
   await motion.locator('#tab-0').focus();
   await motion.keyboard.press('ArrowDown');
