@@ -1,3 +1,4 @@
+import {capture} from './capture.mjs';
 import {icon} from './icons.mjs';
 
 // All the addresses are reserved for documentation. No query string or form
@@ -11,10 +12,11 @@ const examples = [
 
 export function checker($) {
   $('head').append('<script defer src="/assets/atlas/check.js"></script>');
-  return $(`<section class="a-hero" aria-labelledby="hero-title">
-    <div class="a-story">
-      <h1 class="a-title" id="hero-title">Check before <br>you click.</h1>
-      <p class="lede">Inspect gaming links and compare file fingerprints right in your browser. No uploads or sign-up.</p>
+  return $(`<section class="browser-check" id="browser-tools" aria-labelledby="quick-title">
+    <div class="a-wrap"><div>
+      <p class="signal-label">Browser tools</p>
+      <h2 id="quick-title">Check a link.</h2>
+      <p class="lede">Inspect a web address without visiting the site.</p>
       <form class="quick-check" novalidate>
         <label class="a-sr" for="quick-url">Domain or web address</label>
         <div class="quick-field">
@@ -44,10 +46,12 @@ export function checker($) {
           </div>
         </section>
       </form>
+      </div>
+      <figure class="one-photo">${capture('link','Sample result in Workspace showing why HTTP needs review.')}</figure>
     </div>
   </section>
   <nav class="check-index a-wrap" aria-label="Explore checks">
-    <a href="#results">${icon('receipt')}Sample results</a>
+    <a href="/results.html">${icon('receipt')}Sample results</a>
     <a href="/examples.html#sample-art">${icon('files')}File comparison</a>
     <a class="a-try" href="/examples.html#product-demo">${icon('workspace')}Interactive demo</a>
     <a href="/gta6-security.html">${icon('agent-guard')}GTA VI Security</a>

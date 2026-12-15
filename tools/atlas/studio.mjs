@@ -7,7 +7,7 @@ const objects = [
   ['Link', 'link', 'Where does it lead?', 'Read the address without opening the page.', 'Check link', '/workspace/#links', 'Use your own link'],
   ['File', 'file', 'What’s in the file?', 'Read a sample note and find its SHA‑256 fingerprint.', 'Inspect file', '/workspace/#files', 'Workspace'],
   ['AI Action', 'pen', 'Draft or send?', 'Check whether the sample policy allows this draft.', 'Check draft', '/ai/', 'Open web app'],
-  ['Agent', 'key', 'Who gave it access?', 'Check a file request against the limits of the preview.', 'Check access', '/workspace/#agent-guard', 'Agent Guard']
+  ['Agent', 'key', 'Who gave it access?', 'Check a file request against the limits of the preview.', 'Check access', '/#agent-demo', 'Agent demo']
 ];
 
 export function scanner($, title) {

@@ -4,9 +4,10 @@ import {icon} from './icons.mjs';
 
 const routes={
   home:['/','Home','خانه'],
+  agent:['/#agent-demo','Agent demo','دموی ایجنت'],
   workspace:['/workspace/','Workspace','فضای کار'],
   tools:['/tools.html','Local tools','ابزارهای محلی'],
-  results:['/#results','Sample results','نتایج نمونه'],
+  results:['/results.html','Sample results','نتایج نمونه'],
   ask:['/ai/','Ask AI','Ask AI'],
   examples:['/examples.html','Examples','نمونه‌ها'],
   gallery:['/gallery.html','Gallery','گالری'],
@@ -29,12 +30,12 @@ const routes={
   account:['/ai/','Sign in / Create account','ورود یا ساخت حساب']
 };
 const families=[
-  ['Check','بررسی',['workspace','tools','results','ask']],
-  ['Explore','کاوش',['docs','gallery','examples','labs','vi','gta','game','products']],
+  ['Check','بررسی',['agent','workspace','tools','ask']],
+  ['Explore','کاوش',['docs','results','examples','gallery','vi','gta','game','products','labs','download']],
   ['MalGuard','MalGuard',['trust','about','support','contact','home','report','account']]
 ];
 const columns=[
-  ['Tools','ابزارها',['workspace','tools','gta','vi','game','download','ask']],
+  ['Tools','ابزارها',['agent','workspace','tools','gta','vi','game','ask']],
   ['Resources','راهنما',['docs','results','examples','gallery','labs','code','contribute']],
   ['MalGuard','مالگارد',['trust','privacy','policy','support','contact','about','report']]
 ];
@@ -54,7 +55,7 @@ function footer($,lang){
   const fa=lang===2;
   const brand=$('<div class="site-signature"></div>').append(`
     <a class="a-brand" href="/"><img alt="" src="/assets/unified-web/malguard.svg" width="36" height="36">MalGuard</a>
-    <p>${fa?'راهنمای بررسی لینک‌ها و فایل‌های بازی':'Security checks for gaming links and files.'}</p>`);
+    <p>${fa?'دموی مجوز ایجنت و ابزارهای امنیتی':'Agent permissions and security tools.'}</p>`);
   const existing=new Set(Object.values(routes).map(([href])=>href));
   const extra=$('<div class="extra-pages"></div>');
   // Keep page-specific resources, credits and contact links.
@@ -89,8 +90,10 @@ export function navigation($) {
     if(menu.is('#navLinks'))menu.attr('hidden','');
   }
   const search=$('.search-links');
+  search.find('[href="/products.html#agent-guard"]').remove();
   if(search.length) {
     const suggested=[
+      ['agent','Simulate an AI permission check','malguard agent guard policy ایجنت گارد مجوز'],
       ['workspace','Check links and files','فضای کار فایل لینک'],
       ['results','Repeat a local check','results sample نتایج'],
       ['examples','Try the interactive tools','demo interactive نمونه'],

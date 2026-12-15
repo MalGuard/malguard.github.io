@@ -28,12 +28,12 @@
     const plate=document.createElement('link');plate.rel='preload';plate.as='image';plate.href='/assets/precision/obsidian-space.webp?v=20261028-4k';plate.fetchPriority='low';document.head.append(plate);
   }
   const pages = [
+    ['Agent demo', 'Simulate an AI permission check', '/#agent-demo', 'malguard agent guard policy ایجنت گارد مجوز'],
     ['Workspace', 'Check a link or fingerprint a file', '/workspace/', 'فضای کار بررسی فایل لینک'],
     ['Interactive examples', 'Compare files and try the browser demo', '/examples.html', 'examples demo interactive نمونه'],
     ['Product gallery', 'Examples from the link and file checks', '/gallery.html', 'gallery screenshots تصاویر'],
-    ['Sample results', 'Repeat a check in your browser', '/#results', 'results sample نتایج'],
+    ['Sample results', 'Repeat a check in your browser', '/results.html', 'results sample نتایج'],
     ['Home', 'MalGuard overview', '/', 'home malguard'],
-    ['Agent Guard', 'Agent security concept — in development', '/products.html#agent-guard', 'agent guard permissions ایجنت دسترسی'],
     ['Products', 'Products and current availability', '/products.html', 'gta guard malguard ai scam guard'],
     ['Game Scam Guard', 'Online link inspector and signed Android app', '/game-scam-guard.html', 'game gaming scam gamescam'],
     ['GTA Guard', 'Clean-room Windows x64 static scanner', '/gta-guard.html', 'mods windows files'],
@@ -69,12 +69,12 @@
   };
   const primary = document.createElement('nav');
   primary.className = 'mg-primary-links'; primary.setAttribute('aria-label', 'Primary');
-  [['Workspace','/workspace/'],['Tools','/tools.html'],['Docs','/docs.html'],['Results','/#results'],['Trust','/trust.html'],['About','/about.html']].forEach(p => primary.append(link(...p)));
+  [['Agent demo','/#agent-demo'],['Workspace','/workspace/'],['Tools','/tools.html'],['Docs','/docs.html'],['Results','/results.html'],['Trust','/trust.html']].forEach(p => primary.append(link(...p)));
   navbar.querySelector('.nav-actions').before(primary);
   if (!menu.hasAttribute('data-atlas-menu')) {
     menu.replaceChildren(); menu.setAttribute('aria-label', 'All MalGuard pages');
     const label = text => { const e = document.createElement('span'); e.className = 'mg-menu-label'; e.textContent = text; menu.append(e); };
-    label('EXPLORE MALGUARD'); const mainRoutes=new Set(['/','/examples.html','/gallery.html','/#results','/products.html','/#ask-ai','/gta-guard.html','/gta6-security.html','/game-scam-guard.html','/tools.html','/docs.html','/labs.html','/trust.html','/about.html','/contact.html','/support.html','/report.html']);pages.filter(p=>mainRoutes.has(p[2])).forEach(p => menu.append(link(p[0], p[2])));
+    label('EXPLORE MALGUARD'); const mainRoutes=new Set(['/','/examples.html','/gallery.html','/results.html','/products.html','/#ask-ai','/gta-guard.html','/gta6-security.html','/game-scam-guard.html','/tools.html','/docs.html','/labs.html','/trust.html','/about.html','/contact.html','/support.html','/report.html']);pages.filter(p=>mainRoutes.has(p[2])).forEach(p => menu.append(link(p[0], p[2])));
     if (sections.length) { label('ON THIS PAGE'); sections.forEach(p => menu.append(link(...p))); }
   }
   function setMenu(open, focus = false) {

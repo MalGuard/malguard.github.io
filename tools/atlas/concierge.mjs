@@ -33,6 +33,7 @@ export function connect($, page) {
   if (ai.length) {
     ai.find('.a-illustration,.a-index').remove();
     ai.find('.a-label').text('SITE ASSISTANT');
+    ai.find('h2+p').text('Ask the guest guide about a check in English or Persian. It uses public MalGuard pages. No sign-in is required.');
     ai.find('a[href="/ai-product.html"]').attr({'data-ask':'','aria-haspopup':'dialog'}).text('Ask AI');
     ai.addClass('a-help-row');
     $('.a-collection').after(ai);

@@ -117,7 +117,7 @@ function open(next,focus=true){
  feedback.textContent='';
  if(pane.hidden){if(focus)result.focus();return;}
  let h='',sub='',markup='';
- if(view==='agents'){h='Agent Guard';sub='Review a simulated action before it runs.';markup=card('Sample agent','Proposed action: read a local file')+card('Policy','Approval required before the action')+'<div class="demo-actions">'+buttons('Review sample','review-agent')+'</div>';}
+ if(view==='agents'){h='MalGuard for AI agents';sub='Policy simulation · In development';markup=card('Sample agent','Proposed action: read a local file')+card('Policy','Approval required before the action')+'<div class="demo-actions">'+buttons('Review sample','review-agent')+'</div>';}
  if(view==='intelligence'){h='Threat Intelligence';sub='Explore example findings. This is not a live feed.';markup=card('Suspicious link','Example: unusual destination')+card('Untrusted archive','Example: unexpected executable')+'<div class="demo-actions">'+buttons('Show link example','review-link')+'</div>';}
  if(view==='reports'){h='Reports';sub='Results from this demo session only.';markup=(runs.length?runs.map(r=>card(r[0],r[1])).join(''):card('No demo reports yet','Run a sample scan to see it here.'))+'<div class="demo-actions">'+buttons('Open scanner','scanner')+(runs.length?buttons('Clear reports','clear-reports'):'')+'</div>';}
  if(view==='settings'){h='Settings';sub='Changes apply only to this preview.';markup=card('Panel lighting',lights?'On':'Off')+card('Result details',detail?'On':'Off')+'<div class="demo-actions">'+buttons(lights?'Dim lighting':'Turn on lighting','lights')+buttons(detail?'Hide result detail':'Show result detail','detail')+buttons('Reset demo','reset')+'</div>';}
@@ -249,7 +249,14 @@ menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});
 document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});
 opener.addEventListener('click',()=>{menu.open=false;dialog.showModal()});
-dialog.addEventListener('close',()=>opener.focus());
+dialog.addEventListener('close',()=>opener.focus({preventScroll:true}));
+dialog.addEventListener('click',event=>{
+ const link=event.target.closest('.search-links a[href]');
+ if(!link||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.hasAttribute('data-ask'))return;
+ // A same-page result won't unload the dialog. Let the native fragment
+ // navigation move focus to the demo after the modal closes.
+ if(link.origin===location.origin&&link.pathname===location.pathname&&link.hash)dialog.close();
+});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();links.find(link=>!link.hidden)?.click()}});
 input.addEventListener('input',()=>{
  const query=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);

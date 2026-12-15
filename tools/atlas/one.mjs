@@ -11,6 +11,11 @@ function launch(){
 }
 export function compose($,page,record,release){
   $('body').addClass('one');
+  // The retired iOS prototype is excluded from all public builds.
+  $('main a[href="/ios-preview/"]').attr('href','/examples.html#malguard-ai-preview')
+    .text('View the device demo');
+  if (page==='trust.html') $('#limitations li').filter((_,item)=>$(item).text().includes('iPhone browser preview'))
+    .text('The browser demo does not include Windows isolation features.');
   const headings={
     'about.html':'About MalGuard.',
     'app.html':'Get the Windows scanner.',
@@ -24,13 +29,27 @@ export function compose($,page,record,release){
   };
   if(headings[page]) $('main h1').first().text(headings[page]);
   if(page==='security-evidence.html') $('.a-lead > p').first().text('Compare published project records with independent checks. Each section explains what the evidence covers and where it stops.');
-  if(page==='about.html') $('.a-lead > p').first().text('MalGuard is an open-source security project for players. Check links and compare files in your browser, or inspect GTA V mods with the Windows preview.');
+  if(page==='about.html') $('.a-lead > p').first().text('MalGuard is developing permission controls for AI agents. Try a simulated request, check a link or compare files in your browser. A separate Windows preview inspects GTA V mods.');
 
   if(page==='security-evidence.html') $('.a-intro').after(record);
   if(page==='workspace/index.html') workbench($);
   if(page==='tools.html') tools($);
   if(page==='products.html'){
     $('main h1').first().text('Inside MalGuard.').after(launch());
+    $('.a-reference-lead > p').last().text('Check links and files now, or try the simulation for AI agent permissions. The Windows scanner is an unsigned preview.');
+    const concept=$('.a-collection article').filter((_,e)=>$(e).find('h2').text()==='Agent Guard');
+    concept.find('h2').text('MalGuard for AI agents');
+    concept.find('.a-illustration img').attr('src','/assets/atlas/agent-stack-small.webp');
+    concept.find('p').text('Try the permission simulator. Change a proposed action and see which rules pass. No agent is connected.');
+    concept.find('a').first().attr('href','/#agent-demo').text('Try the demo');
+    $('#agent-guard-title').text('Agent permissions in MalGuard');
+    $('#agent-guard-title+p').text('MalGuard, previously called Agent Guard, is in development. Planned controls include limiting file access, requiring approval for sensitive actions and revoking access.');
+    $('#agent-guard-title+p+p').text('The interactive simulation checks a sample request. Approval alone cannot authorize a read outside the allowed folder.');
+    $('#agent-guard a').before('<a class="a-action main" href="/#agent-demo">Try the demo</a> ');
+    $('.mg-jump a').each((_,a)=>{
+      const target=$(a).attr('href');
+      if([concept.find('h2').attr('id'),'agent-guard-title'].includes(target.slice(1)))$(a).text($(target).text());
+    });
   }
   if (page==='docs.html') docs($);
   if (page==='trust.html') trust($,record,release);

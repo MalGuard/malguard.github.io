@@ -8,6 +8,10 @@
   ]);
   function followBookmark() {
     const anchor = location.hash.slice(1);
+    if (['results','results-title','release-record','record-heading','research-title'].includes(anchor)) {
+      location.replace('/results.html#'+anchor);
+      return;
+    }
     if (moved.has(anchor)) location.replace('/examples.html#' + anchor);
   }
   followBookmark();

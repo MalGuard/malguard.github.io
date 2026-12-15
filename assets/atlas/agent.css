@@ -1,0 +1,252 @@
+/* The three callouts are also the three rules in the policy preview. */
+.a-hero {
+  --field:#edf7f4;--dots:#184b4226;--wire:#528174;
+  position:relative;isolation:isolate;overflow:clip;
+  background:radial-gradient(ellipse 52% 71% at 75% 55%,var(--field),transparent 100%);
+}
+[data-theme=dark] .a-hero {--field:#0e2824;--dots:#8ffff337;--wire:#6eaaa0}
+.a-hero::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,var(--dots) .85px,transparent 1.1px) center/20px 20px;
+  mask-image:radial-gradient(ellipse 41% 56% at 76% 57%,black 2%,transparent 100%);
+}
+.agent-lead {
+  display:grid;grid-template-columns:46% 54%;align-items:center;
+  padding-block:clamp(34px,4vw,82px) clamp(56px,6.1vw,106px);
+  min-height:min(78svh,900px)
+}
+.agent-message {min-width:0;padding-inline-start:1.2%}
+.atlas .agent-status {
+  display:flex;align-items:center;gap:11px;
+  font:530 .96rem/1.5 var(--sans);letter-spacing:-.012em;color:var(--text)
+}
+.agent-status::before {content:"";width:8px;height:8px;border-radius:50%;background:#119572;box-shadow:0 0 0 5px #17b89016}
+.agent-message .a-title {
+  margin:24px 0 28px;
+  font:545 clamp(4.5rem,7.15vw,7.2rem)/1.01 var(--display);
+  letter-spacing:-.074em;word-spacing:.018em
+}
+.agent-message .a-title em {
+  color:var(--accent);font:italic 400 1.04em/1.02 var(--serif);
+  letter-spacing:-.052em;word-spacing:.028em
+}
+.agent-message .agent-copy {
+  max-width:min(91%,39ch);font-size:clamp(1.13rem,1.48vw,1.43rem);line-height:1.5;
+  color:var(--text);letter-spacing:-.024em;text-wrap:pretty
+}
+.agent-actions {display:flex;align-items:center;gap:clamp(22px,2.1vw,38px);margin-top:34px;flex-wrap:wrap}
+.agent-actions .a-action,.agent-tools {display:inline-flex;align-items:center;justify-content:center;gap:10px;font:550 1.02rem/1.4 var(--sans);letter-spacing:-.019em;min-height:54px}
+.agent-actions .a-action {padding:12px 24px;border-radius:15px}
+.agent-actions svg {width:19px;height:19px}
+.agent-actions .main svg {fill:currentColor;stroke-width:.7}
+.agent-tools:hover,.agent-context a:hover {color:var(--accent)}
+.agent-tools svg,.agent-context svg {transition:translate var(--quick)}
+.agent-tools:hover svg,.agent-context a:hover svg {translate:3px}
+.agent-model {
+  position:relative;display:grid;place-items:center;aspect-ratio:1.135;
+  width:100%;isolation:isolate;--pin:var(--accent)
+}
+.agent-model::before {
+  content:"";position:absolute;z-index:-1;bottom:-3%;width:68%;height:13%;
+  border-radius:50%;background:#16362930;filter:blur(22px);transform:skewX(-19deg)
+}
+[data-theme=dark] .agent-model::before {background:#42e5b91a}
+.agent-model picture {display:block;width:79%;position:relative}
+.agent-model img {display:block;width:100%;height:auto}
+.agent-point {position:absolute;z-index:2;--line-width:clamp(36px,4.6vw,80px)}
+.point-action {top:11.5%;left:77%}
+.point-scope {top:41%;right:88%}
+.point-approval {top:72%;left:85%}
+.agent-point button {
+  position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  font:510 .91rem/1.4 var(--sans);letter-spacing:-.015em;color:var(--ink)
+}
+.agent-point button i {
+  display:grid;place-items:center;color:var(--accent);width:22px;height:22px;
+  border:1px solid var(--keyline);border-radius:50%;background:var(--paper);
+  transition:background var(--quick),color var(--quick)
+}
+.agent-point i::before {content:"+";font:420 17px/1 var(--sans);translate:0 -1px}
+.agent-point button[aria-expanded=true] i::before {content:"−"}
+.agent-point::before,.agent-point::after {
+  content:"";position:absolute;top:50%;right:calc(100% + 10px);background:var(--wire);
+  transform-origin:right;pointer-events:none
+}
+.agent-point::before {width:var(--line-width);height:1px}
+.agent-point::after {
+  width:7px;height:7px;background:var(--paper);border:2px solid var(--pin);
+  border-radius:50%;right:calc(100% + 10px + var(--line-width));translate:50% -42%
+}
+.point-action::before {rotate:-37deg}
+.point-action::after {translate:calc(var(--line-width)*.201 + 3px) calc(var(--line-width)*.602 - 3px)}
+.point-scope button {flex-direction:row-reverse}
+.point-scope::before {right:auto;left:calc(100% + 10px);rotate:28deg;transform-origin:left}
+.point-scope::after {right:auto;left:calc(100% + 10px);translate:calc(var(--line-width)*.883 - 3px) calc(var(--line-width)*.47 - 3px)}
+.agent-point button:is(:hover,[aria-expanded=true]) i {color:var(--paper);background:var(--ink);border-color:transparent}
+.agent-point:has([aria-expanded=true]) {z-index:4}
+.agent-point>div {
+  position:absolute;top:100%;right:0;width:min(292px,70vw);background:var(--surface);
+  color:var(--ink);font:425 .96rem/1.5 var(--sans);padding:19px 21px;
+  border-radius:16px;border:var(--line);box-shadow:var(--shadow);text-align:left
+}
+.agent-point p {color:var(--text);margin-top:6px}
+.point-scope>div {left:0;right:auto}
+.point-approval>div {bottom:100%;top:auto}
+.agent-lab {border-top:1px solid var(--rule);padding-block:clamp(52px,5.25vw,94px) var(--section)}
+.agent-lab:focus {outline:none!important}
+.agent-lab header {display:flex;gap:20px;align-items:end;justify-content:space-between;margin-bottom:clamp(25px,3vw,44px)}
+.agent-lab h2 {font-size:clamp(2.1rem,3.8vw,4rem);margin-top:14px}
+.agent-lab header>p {font-size:clamp(1rem,1.3vw,1.26rem);line-height:1.55;color:var(--text);max-width:41ch;letter-spacing:-.014em;text-wrap:pretty}
+.policy-console {
+  --padding:clamp(24px,3.25vw,56px);
+  display:grid;grid-template-columns:39% 61%;align-items:stretch;
+  background:var(--surface);border:var(--line);border-radius:28px;overflow:clip;
+  box-shadow:0 18px 54px #133d350c,0 3px 8px #18312a06;
+}
+.policy-console h3 {display:flex;align-items:center;gap:12px;font:560 clamp(1.25rem,1.53vw,1.55rem)/1.28 var(--sans);letter-spacing:-.033em}
+.policy-request,.policy-report {padding:var(--padding);min-width:0}
+.agent-glance {display:none}
+.policy-request h3 svg {color:var(--accent);width:25px;height:25px}
+.policy-request fieldset {border:0;min-width:0;padding:0;margin:23px 0 0}
+.policy-request legend {padding:0 0 8px;font-size:.92rem;font-weight:555}
+.policy-request fieldset>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--wash);border-radius:13px}
+.policy-request label {position:relative;cursor:pointer}
+.policy-request input {position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.policy-request label span {
+  display:grid;place-items:center;text-align:center;min-height:44px;height:100%;
+  font:530 .945rem/1.3 var(--sans);letter-spacing:-.018em;line-height:1.3;
+  color:var(--text);border-radius:10px;padding:7px 4px;transition:background var(--quick), color var(--quick)
+}
+.policy-request input:checked+span {background:var(--ink);color:var(--paper)}
+.policy-request input:focus-visible+span {outline:3px solid var(--focus);outline-offset:3px}
+.policy-request input:disabled {cursor:default}
+.policy-reset {display:inline-flex;gap:8px;align-items:center;color:var(--accent);font:540 .93rem var(--sans);margin-top:16px;min-height:44px}
+.policy-reset svg {width:17px}
+.policy-reset:hover {text-decoration:underline;text-underline-offset:4px}
+.policy-report {
+  --pass:#73e5bd;--stop:#ffb79c;--focus:#89f7d1;
+  background:#101819;color:#f8fffc;position:relative
+}
+.policy-summary {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.policy-summary span {font:500 .84rem var(--mono);letter-spacing:.015em;color:#bbccc8}
+.policy-flow {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(28px,3vw,60px) calc(var(--padding)*-.62);
+  position:relative;isolation:isolate
+}
+.policy-flow::before {
+  content:"";position:absolute;inset:-28px -12px;z-index:-1;
+  background:radial-gradient(circle,#8badad42 .75px,transparent 1px) center/13px 13px;
+  mask-image:linear-gradient(transparent,black 30% 65%,transparent);
+}
+.policy-flow>div {position:relative;text-align:center;font-size:.95rem;font-weight:460;color:#eff8f5}
+.policy-flow i {
+  display:grid;place-items:center;margin:0 auto 12px;color:var(--state);
+  width:54px;height:54px;background:#1a2628;border:1px solid color-mix(in srgb,var(--state) 68%,transparent);
+  border-radius:17px;transition:color var(--quick),border-color var(--quick);position:relative
+}
+.policy-flow i svg {width:25px;height:25px}
+.policy-flow [data-state=pass],.policy-report[data-verdict=pass] h4 {--state:var(--pass)}
+.policy-flow [data-state=blocked],.policy-report[data-verdict=blocked] h4 {--state:var(--stop)}
+.policy-flow>div:not(:first-child)::before {
+  content:"";position:absolute;right:calc(50% + 27px);width:calc(100% - 54px);height:1px;
+  top:27px;background:var(--state);opacity:.75
+}
+.policy-report h4 {font-size:clamp(2rem,2.8vw,3rem);line-height:1.1;letter-spacing:-.05em;color:var(--state);font-weight:550}
+.policy-report p {font-size:clamp(1rem,1.16vw,1.2rem);line-height:1.52;color:#d0dfdd;max-width:57ch;margin-top:12px;text-wrap:pretty}
+.policy-explain {margin-top:22px;border-top:1px solid #fff3}
+.policy-explain summary {display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;font-size:.965rem;font-weight:520}
+.policy-explain summary::after {content:"+";font-size:1.3rem}
+.policy-explain[open] summary::after {content:"−"}
+.policy-explain ul {padding:0;list-style:none;color:#deebe7}
+.policy-explain li {margin-top:12px;font-size:.94rem}
+.policy-explain strong {display:block;font-weight:560}
+.agent-context {display:flex;align-items:baseline;gap:16px;justify-content:space-between;margin-top:18px;font-size:.97rem;color:var(--text)}
+.agent-context a {display:flex;align-items:center;gap:7px;min-height:44px;color:var(--accent);white-space:nowrap;font-weight:530}
+.agent-context svg {width:18px}
+@media(min-width:761px) and (max-width:1100px){
+  .agent-message .a-title {font-size:6.95vw}
+  .agent-message .agent-copy {font-size:1.11rem}
+  .agent-actions .a-action,.agent-tools {font-size:.92rem}
+  .agent-actions .a-action {padding-inline:16px}
+  .agent-actions {gap:16px}
+  .agent-point button {font-size:.81rem;gap:6px}
+  .point-scope {right:83%}
+  .point-approval {left:81%}
+  .agent-lead {min-height:min(64svh,665px)}
+  .policy-console {grid-template-columns:44% 56%}
+  .agent-lab header>p {max-width:40%}
+}
+@media(max-width:910px){
+  .agent-lab header {display:block}
+  .agent-lab header>p {max-width:52ch;margin-top:16px}
+  .agent-context {display:block}
+  .policy-console {grid-template-columns:100%;max-width:730px;margin-inline:auto}
+  .policy-request {padding-bottom:14px}
+  .agent-glance {display:inline-flex;align-items:center;margin-left:auto;font:540 .875rem/1.3 var(--sans);letter-spacing:0;padding:5px 9px;border-radius:8px;color:var(--accent);background:var(--tint)}
+  .agent-glance[data-state=blocked] {color:var(--sunset);background:var(--blush)}
+  .policy-request h3 {gap:7px;flex-wrap:wrap}
+  .agent-lab {scroll-margin-top:-20px}
+  .policy-request fieldset {margin-top:16px}
+}
+@media(max-width:760px){
+  .a-hero {background:radial-gradient(ellipse 85% 40% at 50% 70%,var(--field),transparent 100%)}
+  .a-hero::before {mask-image:radial-gradient(ellipse 72% 45% at 50% 75%,black,transparent 100%)}
+  .agent-lead {grid-template-columns:100%;gap:30px;text-align:center;padding:clamp(30px,8vw,52px) 0 46px;min-height:auto}
+  .agent-message {padding:0}
+  .agent-status,.agent-actions {justify-content:center}
+  .agent-message .a-title {font-size:clamp(3.1rem,14.4vw,5.15rem);margin:14px 0 17px}
+  .agent-message .agent-copy {max-width:35ch;margin:auto;font-size:1.04rem;line-height:1.48}
+  .agent-actions {gap:23px;margin-top:22px}
+  .agent-actions .a-action,.agent-tools {font-size:.935rem;min-height:49px;gap:7px}
+  .agent-actions .a-action {padding:10px 16px}
+  .agent-point button {font-size:.82rem;gap:5px}
+  .agent-point button i {width:19px;height:19px}
+  .agent-point {--line-width:clamp(35px,10.5vw,58px)}
+  .agent-model {max-width:505px;margin-inline:auto;aspect-ratio:1.05}
+  .agent-model picture {width:80%}
+  .point-action {left:auto;right:3%;top:6.5%}
+  .point-scope {left:0;right:auto;top:38%}
+  .point-approval {left:auto;right:0;top:80%}
+  .point-approval::before {rotate:31deg}
+  .point-approval::after {translate:calc(var(--line-width)*.143 + 3px) calc(var(--line-width)*-.515 - 3px)}
+  .agent-point button span {background:color-mix(in srgb,var(--paper) 89%,transparent);border-radius:6px;padding:3px}
+  .agent-point>div {font-size:.92rem}
+  .agent-lab {padding-top:40px}
+  .agent-lab header>p {font-size:1.02rem}
+  .policy-report {padding:24px 18px 14px}
+  .policy-flow>div {font-size:clamp(.765rem,3.35vw,.92rem)}
+  .policy-flow i {width:41px;height:41px;border-radius:12px}
+  .policy-flow i svg {width:20px;height:20px}
+  .policy-flow>div:not(:first-child)::before {top:20px;right:calc(50% + 20px);width:calc(100% - 40px)}
+  .policy-request label span {font-size:.88rem}
+  .policy-summary span {font-size:.75rem}
+  .policy-console {--padding:20px;border-radius:21px}
+}
+@media(max-width:360px) {
+  .agent-actions {gap:11px}
+  .agent-actions .a-action,.agent-tools {font-size:.86rem}
+  .agent-actions .a-action.main {padding:9px 12px;font-size:.86rem;gap:6px;min-width:0}
+  .agent-tools svg {display:none}
+  .agent-model {max-width:320px}
+  .policy-request h3 svg {display:none}
+  .policy-console {--padding:16px}
+  .policy-request label span {font-size:.8rem}
+  .policy-summary span {font-size:.7rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .agent-model picture {animation:layer-in .78s var(--ease) both}
+  @keyframes layer-in {from {translate:0 13px;opacity:.8}}
+}
+@media(forced-colors:active) {
+  .policy-request input:checked+span {outline:2px solid Highlight;outline-offset:-2px}
+}
+/* Redundant shape cues keep each step legible without color. */
+.policy-flow [data-state] i::after {
+  content:"";position:absolute;right:-5px;bottom:-4px;width:17px;height:17px;
+  background:var(--state);border:2px solid #101819;border-radius:50%
+}
+.policy-flow [data-state] i::before {
+  content:"";position:absolute;right:0;bottom:2px;width:7px;height:5px;
+  border:solid #101819;border-width:0 0 2px 2px;rotate:-45deg;z-index:1
+}
+.policy-flow [data-state=blocked] i::before {height:2px;bottom:3.5px;border-width:0 0 2px;rotate:none}

@@ -1,8 +1,8 @@
 // Brief bilingual answers link to the public pages that describe each limitation.
 const guides = [
-  [/\bagent[\s-]*guard\b|ایجنت[\s‌-]*گارد|محافظت از ایجنت/i,'/workspace/#agent-guard',
-    'Agent Guard is in development. Its workspace preview describes action boundaries and approvals; it does not control live agents.',
-    'Agent Guard در دست توسعه است. پیش‌نمایش فضای کار محدودیت عملیات و نیاز به تأیید را توضیح می‌دهد، اما هنوز ایجنت‌های واقعی را کنترل نمی‌کند.'],
+  [/\bagents?\b|\bagentguard\b|ایجنت|عامل هوش مصنوعی|مجوز عامل/i,'/#agent-demo',
+    'MalGuard for AI agents is in development. In the demo you can change the action, target folder and approval. Approval cannot override the folder boundary. No action runs.',
+    'مالگارد برای ایجنت‌ها در دست توسعه است. در دمو نوع درخواست، پوشه و تأیید را تغییر دهید. تأیید کاربر محدودیت پوشه را لغو نمی‌کند. هیچ دستور واقعی اجرا نمی‌شود.'],
   [/sha[ -]?256|fingerprint|hash|هش|اثر انگشت/i,'/workspace/#files',
     'Choose a file up to 20 MiB in Workspace and select Calculate SHA-256. Compare the entire result with the publisher’s digest. A match identifies the bytes, not whether they are safe.',
     'در بخش فایل‌های فضای کار، فایلی تا ۲۰ مگابایت انتخاب کنید و SHA-256 را محاسبه کنید. تمام هش را با مقدار منتشرشده توسط ناشر مقایسه کنید. تطابق فقط یکسان بودن بایت‌ها را نشان می‌دهد.'],
@@ -42,7 +42,7 @@ export async function answer(question,page,inspection) {
   const summary=/summari[sz]e|this page|خلاصه|این صفحه/i.test(question);
   const guide=guides.find(([r])=>r.test(question));
   if (!summary && guide) return [guide[fa?3:2],guide[1]];
-  if (!summary && /^(hi|hello|hey|سلام|what is malguard|مالگارد چیست|malguard)[!?.؟\s]*$/i.test(question)) return [fa?'سلام! برای بررسی فایل، لینک یا ماد بازی و فهمیدن نتیجه‌ها کمکتان می‌کنم.':'MalGuard helps you inspect files, game mods and web addresses. Ask about a tool or a check result.','/docs.html'];
+  if (!summary && /^(hi|hello|hey|سلام|what is malguard|مالگارد چیست|malguard)[!?.؟\s]*$/i.test(question)) return [fa?'سلام! مالگارد در حال توسعهٔ کنترل مجوز ایجنت‌هاست. می‌توانید دموی آن را امتحان کنید یا دربارهٔ بررسی لینک، فایل و ماد بازی بپرسید.':'MalGuard is developing permission controls for AI agents. Try the simulation or ask about the available link, file and game mod tools.','/docs.html'];
   if(!library) {
     try {
       const result=await fetch(new URL('./library.json',import.meta.url),{credentials:'omit'});

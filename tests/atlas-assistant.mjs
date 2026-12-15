@@ -41,6 +41,10 @@ try {
     assert.equal(await get('.ask-box button').textContent(),'ارسال');
     await ask('ایجنت گارد');
     assert.match(await get('.ask-answer').textContent(),/در دست توسعه/);
+    await click('.ask-answer a[href="/#agent-demo"]');
+    await page.waitForURL('**/#agent-demo');
+    await page.locator('.ask-panel').waitFor({state:'hidden'});
+    await click('.mg-ask');
     await click('.ask-reset');
     await ask('چطور یک ماد را بررسی کنم؟');
     assert.equal(await get('.ask-answer a').getAttribute('href'),'/gta-guard.html');

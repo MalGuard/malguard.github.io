@@ -1,45 +1,24 @@
-/* An edge-to-edge optical study. The artwork never contains text or results.
-   It stays at the lower edge as a result expands, even with text zoom. */
-.a-hero {
-  --art: url("iris-day.webp");
-  --art-height: clamp(615px,48vw,920px);
-  position:relative;
-  display:grid;
-  place-items:center;
-  min-height:var(--art-height);
-  overflow:clip;
-  isolation:isolate;
-  padding:clamp(44px,4vw,80px) 0 clamp(145px,12.5vw,230px);
+/* Address checks remain a standalone tool under the agent demo. */
+.browser-check {padding-block:var(--section);background:var(--wash)}
+.browser-check .a-wrap {display:grid;align-items:center;gap:6%;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr)}
+.browser-check .one-photo {min-width:0}
+.browser-check .quick-check {width:100%}
+.browser-check .quick-options {justify-content:flex-start}
+@media(min-width:1001px) {
+  .browser-check .quick-field [type=submit] {padding-inline:17px}
 }
-[data-theme=dark] .a-hero {--art:url("iris-night.webp")}
-.a-hero::before {
-  content:"";
-  position:absolute;
-  inset:auto 50% 0;
-  translate:-50% 0;
-  width:max(106%,1170px);
-  height:var(--art-height);
-  background:var(--art) center bottom/100% 100% no-repeat;
-  mask-image:linear-gradient(transparent,#000 12%);
-  pointer-events:none;
-  z-index:-1;
+@media(max-width:1000px){
+  .browser-check {text-align:center}
+  .browser-check .a-wrap {grid-template-columns:100%;gap:var(--block)}
+  .browser-check .quick-check {max-width:610px}
+  .browser-check .quick-options,.browser-check p.signal-label {justify-content:center}
+  .browser-check .one-photo {max-width:740px;margin-inline:auto}
 }
-.a-story {text-align:center;width:min(100% - 2 * var(--space),1400px);min-width:0}
-.a-story .a-title {
-  font:550 clamp(3.55rem,6.12vw,7.2rem)/1.07 var(--display);
-  letter-spacing:-.067em;
-  word-spacing:.012em;
-  margin:0;
+@media(max-width:760px) {
+  .browser-check .one-photo {max-width:398px}
 }
-.a-title br {display:none}
-.a-story .lede {
-  color:var(--text);
-  max-width:32em;
-  margin:clamp(18px,1.5vw,28px) auto 0;
-  font:400 clamp(1.1rem,1.42vw,1.4rem)/1.45 var(--sans);
-  letter-spacing:-.023em;
-  text-wrap:balance;
-}
+.browser-check .lede {font-size:var(--lead);color:var(--text);line-height:1.55;text-wrap:pretty}
+.browser-check h2 {margin-block:12px 14px}
 .quick-check {
   width:min(100%,clamp(580px,50vw,720px));
   margin:clamp(30px,2.75vw,46px) auto 0;
@@ -140,20 +119,11 @@
 .quick-details button:hover {color:var(--accent)}
 .quick-details button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
 @media(max-width:1023px) {
-  .a-hero {min-height:clamp(610px,70svh,795px);--art-height:min(92%,67vw);padding-block:65px max(175px,21vw)}
-  .a-hero::before {width:126%}
-  .a-title br {display:initial}
-  .a-story .a-title {font-size:clamp(3.5rem,9.1vw,5.5rem)}
-  .a-story .lede {max-width:28em;font-size:1.17rem}
   .quick-check {width:min(570px,100%)}
   .check-index {justify-content:space-between}
   .check-index a {gap:8px}
 }
 @media(max-width:760px) {
-  .a-hero {padding-block:54px clamp(156px,52vw,232px);min-height:min(77svh,725px);--art-height:min(53%,max(262px,71vw))}
-  .a-hero::before {width:127%}
-  .a-story .a-title {font-size:clamp(2.5rem,13vw,4rem)}
-  .a-story .lede {font-size:1.06rem;text-wrap:pretty;max-width:24em}
   .quick-options {gap:0 21px}
   .quick-field {gap:9px;padding:7px 7px 7px 14px;border-radius:16px}
   .quick-field>svg {width:19px}
@@ -166,15 +136,11 @@
   #quick-output li,#quick-output p {font-size:.92rem}
   .quick-details button {padding-inline:11px}
 }
-@media(max-width:660px) {
-  .a-hero {--art:url("iris-day-small.webp")}
-  [data-theme=dark] .a-hero {--art:url("iris-night-small.webp")}
-}
+
 @media(max-width:410px) {
   .quick-field:has(#quick-clear:not([hidden]))>svg {display:none}
   .quick-options {gap:0 17px}
   .quick-options :is(button,a) {font-size:.855rem;gap:6px}
-  .a-story .lede {text-wrap:balance}
   .check-index {gap:4px 12px}
 }
 @media(max-width:365px) {
@@ -182,11 +148,4 @@
   .quick-options {gap:0 11px}
   .check-index a {gap:6px}
   .quick-options svg {display:none}
-}
-@media(max-height:720px) and (max-width:760px) {
-  .a-hero {padding-block:36px 135px;--art-height:min(48%,226px)}
-}
-@media(prefers-reduced-motion:no-preference) {
-  .a-hero::before {animation:iris-settle 1.1s var(--ease) both}
-  @keyframes iris-settle {from {transform:scale(1.045);transform-origin:50% 80%;opacity:.75}}
 }

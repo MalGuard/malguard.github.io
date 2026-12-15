@@ -16,7 +16,8 @@ From another terminal, with Playwright's Chromium or local Chromium available, r
 
 - `assets/atlas/foundation.css` owns the color, spacing, measure, type and motion tokens. Geist, Source Serif 4 and Vazirmatn are served locally. A green accent identifies links and local comparisons. The scanner uses the same accent for passing checks, with explicit text and symbols for warnings.
 - `render.mjs` composes the shared shell in the public build. `home.mjs` and `pages.mjs` reuse the original content, forms, routes, IDs and scanner handlers. The two app entries keep their native controls and use `apps.css`.
-- The home page opens with the local link checker. Four named examples use the same inspector as a custom address. The background artwork has no data or status. The browser selects one compressed WebP for the current theme and width.
+- `agent.mjs` opens the homepage with a static rendering of the three permission checks. Its hotspots are keyboard-operated disclosure buttons. The adjacent simulation calls the existing `checkProposal` on all changes. The request only contains the action type, sample scope and approval. The diagram and the accessible response come from the same three results. The simulation has no live agent connection.
+- `#browser-tools` keeps the standalone URL inspector on the home page. Four named examples use the same local inspector as a custom address. Old `#results` and `#release-record` bookmarks follow the matching anchors on `/results.html`.
 - `evidence.mjs` uses the existing link review and workspace fingerprint modules. Each pass count applies only to its fixed sample. The SHA-256 comparison removes the final newline from the built-in sample. Neither view reports field performance.
 - `studio.mjs` composes the sample controls, conversation and optional coding dialog. `assets/atlas/studio.css` handles layout, type, motion and the handset frame. The CSS illustrations use the 78 × 163.4 mm and 215.5 × 281.6 mm aspect ratios published for iPhone 18 Pro Max and iPad Pro 13-inch (M5). They are original responsive drawings. No Apple marketing assets are shipped.
 - `assets/unified-web/site.js` dispatches a local report only after the current check completes. `studio.js` uses that report’s checks, asset and sample text to render a scripted conversation. Both languages use the same result. No prompt or external AI request is sent. The APEX example opens separately in its original sandbox.
@@ -49,15 +50,15 @@ The opening fingerprint and the inspector use separate samples. The latter is `s
 
 ## Reproducible results
 
-The last public composition step lives in `one.mjs`. The landing page, trust center and security evidence reference share one release record. The build compares the Windows installer bytes against the public release manifest and fails on any discrepancy. Linux and Windows test counts come from that manifest and include skipped checks. They describe engineering tests only.
+The last public composition step lives in `one.mjs`. The sample results page, trust center and security evidence reference share one release record. The build compares the Windows installer bytes against the public release manifest and fails on any discrepancy. Linux and Windows test counts come from that manifest and include skipped checks. They describe engineering tests only.
 
-Workspace uses the original handlers. The only shortcuts that run examples are `#example-link` for the literal HTTP example and `#example-file` for the bundled text. No address, file or command is taken from a query string. Direct panel links work with the other workspace fragments.
+Workspace uses the original handlers. The shortcuts are `#example-link` for the literal HTTP example, `#example-file` for the bundled text and `#example-short` for the text without its last line break. No address, file or command is taken from a query string. Direct panel links work with the other workspace fragments.
 
 Run `ATLAS_URL=http://localhost:8112 node tests/atlas-captures.mjs` after building and serving the site locally. It captures the workspace and GTA VI checks at 1194 and 390 CSS pixels in Chromium at double device scale. Rebuild to read dimensions from the WebPs. The guide illustrations are separate from product captures.
 
 ## Local check and gallery
 
-The first action reads only the address in the browser. A bare domain is parsed with an assumed HTTPS scheme, recorded as a reason to review. Never count that assumption as proof of encryption. The advanced inspector and GTA VI page have additional, explicitly separate rules.
+The link checker reads only the address in the browser. A bare domain is parsed with an assumed HTTPS scheme, recorded as a reason to review. Never count that assumption as proof of encryption. The advanced inspector and GTA VI page have additional, explicitly separate rules.
 
 For review, run these against the local build in addition to the existing suites. The journeys use six exact viewport sizes in light and dark. They block remote calls and simulate an unavailable model. Set CAPTURE_DIR to a local folder to save screenshots. Use a secure loopback origin for WebKit if required by Web Crypto.
 

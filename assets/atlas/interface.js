@@ -6,7 +6,8 @@
     const context = bar?.querySelector('.a-context');
     if (menu && context) {
       context.classList.remove('a-context','nav-download');
-      menu.append(context);
+      if ([...menu.querySelectorAll('a')].some(item=>item.href===context.href)) context.remove();
+      else menu.append(context);
     }
     const launcher = document.getElementById('mg-report-launcher');
     const tail = document.querySelector('.a-tail');

@@ -6,7 +6,7 @@ import { collect, connect, loadAssistant } from './concierge.mjs';
 import { editorial } from './editorial.mjs';
 import { gallery } from './reference.mjs';
 import { compose, releaseRecord } from './one.mjs';
-import { landing, examples } from './home.mjs';
+import { landing, examples, sampleReports } from './home.mjs';
 import { interior } from './pages.mjs';
 
 const root = process.argv[2];
@@ -32,7 +32,9 @@ function shell($, page) {
   bar.find('.nav-actions').attr('data-theme-controls','');
   bar.find('#searchButton,[data-site-search]').html(icon('<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>'));
   bar.find('#menuBtn,.home-menu summary').html(icon('<path d="M3 9h18M3 15h18"/>'));
-  bar.find('.primary-live [href="/trust.html"]').before('<a href="/#results">Results</a>');
+  bar.find('.primary-live [href="/about.html"]').remove();
+  bar.find('.primary-live').prepend('<a href="/#agent-demo">Agent demo</a>');
+  bar.find('.primary-live [href="/trust.html"]').before('<a href="/results.html">Results</a>');
   bar.find('.primary-live a').each((i, a) => {
     if ($(a).attr('href') === '/'+page.replace(/index\.html$/, '')) $(a).attr('aria-current','page');
   });
@@ -57,14 +59,15 @@ function shell($, page) {
 
 const library = [];
 let count = 0;
-// Both routes use the reviewed original homepage as input. Render examples
+// The derived routes use the reviewed original homepage as input. Render examples
 // before replacing that input with the much lighter landing page.
 const routes = readdirSync(root, {recursive:true}).filter(p => p.endsWith('.html'));
-if (routes.includes('examples.html')) throw Error('Conflicting examples route');
-for (const page of ['examples.html', ...routes]) {
+const derived=['examples.html','results.html'];
+if (routes.some(route=>derived.includes(route))) throw Error('Conflicting public route');
+for (const page of [...derived, ...routes]) {
   const file = join(root, page);
   const lab = page === 'examples.html';
-  const html = readFileSync(lab ? join(root,'index.html') : file, 'utf8');
+  const html = readFileSync(derived.includes(page) ? join(root,'index.html') : file, 'utf8');
   // Standalone app roots keep their own navigation and authentication controls.
   if (page === 'ai/index.html' || page === 'game-scam-guard/index.html') {
     writeFileSync(file,html.replace('</head>',css('foundation')+css('apps')+loadAssistant+'</head>'));
@@ -76,7 +79,7 @@ for (const page of ['examples.html', ...routes]) {
   $('body').addClass('atlas');
   shell($, page);
   const home = page === 'index.html';
-  const front = lab || home;
+  const front = derived.includes(page) || home;
   if (!front) interior($, page);
   $('link[rel=stylesheet]').each((i, node) => {
     const file = $(node).attr('href').split('?')[0].split('/').pop();
@@ -85,7 +88,8 @@ for (const page of ['examples.html', ...routes]) {
   });
   if (front) {
     if (lab) await examples($);
-    else landing($,record);
+    else if (home) landing($);
+    else sampleReports($,record);
     $('script[src^="/assets/unified-web/site.js"]').attr('src','/assets/unified-web/site.js?v=studio1');
   }
   $('head title').first().after('<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/geist-latin.woff2">');

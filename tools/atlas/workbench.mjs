@@ -20,12 +20,12 @@ export function workbench($) {
   $('main').addClass('workbench workspace-page');
   panel.find('> .eyebrow,> .lede').remove();
   panel.find('h1').text('Workspace').wrap('<div class="one-top"></div>')
-    .after('<a href="/#results">Sample results '+icon('arrow')+'</a>');
+    .after('<a href="/results.html">Sample results '+icon('arrow')+'</a>');
   const grid=panel.find('.workspace-grid');
   grid.append($('#agent-guard').addClass('workspace-pane'));
   const nav=panel.find('.workspace-jumps');
   nav.find('[href="#assistant"]').text('Ask AI');
-  nav.find('[href="#agent-guard"]').text('Agent Guard');
+  nav.find('[href="#agent-guard"]').text('Agents');
   nav.find('a').each((_,a)=>{
     const key=$(a).attr('href').slice(1);
     $(a).prepend(icon(key)).attr('aria-controls',key);
@@ -56,7 +56,9 @@ export function workbench($) {
     <a class="workspace-deep" href="/trust.html#compare-digests">Compare fingerprints ${icon('arrow')}</a>`);
   $('#mods h2').text('Inspect GTA V mods');
   $('#assistant h2').text('Ask about a check');
-  $('#agent-guard h2').text('Agent Guard');
+  $('#agent-guard h2').text('MalGuard for AI agents');
+  $('#agent-guard h2+p').text('Try the permission simulation. The demo checks the requested action, folder and approval. It cannot grant real access.');
+  $('#agent-guard a').before('<a href="/#agent-demo" class="a-action main">Try the demo</a> ').text('Development status');
 }
 
 export function tools($) {

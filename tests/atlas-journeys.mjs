@@ -54,13 +54,51 @@ try {
   }
   try{
     await go('/');
-    step='Local address checks';
+    step='Agent preview';
     assert.equal(await p.locator('.a-hero canvas, [data-peak]').count(),0);
+    await l('.agent-model img').evaluate(img=>img.decode());
+    const sample=await l('.agent-actions .main').boundingBox();
+    assert(sample.y>=0 && sample.y+sample.height<=height,'Primary demo action below fold');
+    assert.match(await l('.agent-status').innerText(),/In development/);
+    await check('home');
+    for (const id of ['action','scope','approval']) {
+      const pin='.point-'+id+' button';
+      await act(pin);
+      assert.equal(await l(pin).getAttribute('aria-expanded'),'true');
+      const info=await l('#layer-'+id).boundingBox();
+      assert(info.x>=0 && info.x+info.width<=width,'Clipped layer '+id);
+      await p.keyboard.press('Escape');
+      assert(await l('#layer-'+id).isHidden());
+    }
+    await act('.agent-actions .main');
+    await p.waitForURL('**/#agent-demo');
+    assert.equal(await l('#policy-verdict').innerText(),'Blocked');
+    await check('policy','.policy-console');
+    const onNetwork = req => {
+      if(['fetch','xhr','websocket'].includes(req.resourceType()))errors.push('Network request in simulation');
+    };
+    p.on('request',onNetwork);
+    for(const action of ['read','draft'])for(const scope of ['outside-preview','local-preview'])for(const approval of ['no','yes']) {
+      for(const value of [action,scope,approval]){
+        const selector='.policy-request input[value="'+value+'"]';
+        if(!await l(selector).isChecked())await act(selector);
+      }
+      const allowed=scope==='local-preview' && (action==='draft'||approval==='yes');
+      assert.equal(await l('#policy-verdict').innerText(),allowed?'Allowed':'Blocked');
+      const count=1+Number(scope==='local-preview')+Number(action==='draft'||approval==='yes');
+      assert.equal(await l('.policy-explain summary').innerText(),'View checks · '+count+' of 3 passed');
+      if(action==='read'&&scope==='local-preview'&&approval==='yes')await check('permitted','.policy-console');
+    }
+    p.off('request',onNetwork);
+    await act('.policy-reset');
+    assert.equal(await l('#policy-verdict').innerText(),'Blocked');
+    await act('.policy-explain summary');assert.equal(await p.locator('.policy-explain li:visible').count(),3);
+    await act('.policy-explain summary');
+    await act('.agent-tools');
+    await p.waitForURL('**/#browser-tools');
+    step='Local address checks';
     assert(await l('#quick-output').isHidden());
     assert.equal(await l('#quick-url').inputValue(),'');
-    const sample=await l('#quick-sample').boundingBox();
-    assert(sample.y>=0 && sample.y+sample.height<=height,'Sample control below fold');
-    await check('home');
     await act('#quick-sample');await check('sample');
     assert.match(await l('#quick-output').innerText(),/2 of 3/);
     assert.equal(await p.locator('#quick-output [data-review]').count(),1);
@@ -92,7 +130,7 @@ try {
     assert(await l('#quick-output fieldset').isHidden());
     await l('#quick-url').fill('example.org');await l('#quick-url').press('Enter');
     assert.match(await l('#quick-output').innerText(),/assumed/);
-    await act('.check-index a[href="#results"]');await check('results','.one-report');
+    await act('.check-index a[href="/results.html"]');await check('results','.one-report');
     await act('.one-run');await l('#workspace-check-list [data-outcome=review]').waitFor();await check('workspace');
     await act('.workspace-jumps [href="#files"]');
     await act('#workspace-fingerprint');assert.match(await l('#workspace-file-result').textContent(),/Choose a file/);

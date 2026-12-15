@@ -56,6 +56,7 @@
     if (!control.hasAttribute('aria-label')) control.setAttribute('aria-label','Ask AI — open site assistant');
   });
   const suggestions = ['How do I check a link?', 'What does SHA-256 tell me?', 'چطور یک ماد را بررسی کنم؟'];
+  if (page==='/') suggestions.unshift('How do agent permissions work?');
   if (page!=='/' && !['/ai/','/game-scam-guard/','/report.html','/404.html','/ai-product.html'].includes(page) && !page.startsWith('/release/')) suggestions.unshift('Summarize this page');
   for(const text of suggestions){
     const button=document.createElement('button');
@@ -190,7 +191,12 @@
         const a=document.createElement('a');a.href=link;
         a.textContent=link==='/ai/'?(locale==='fa'?'باز کردن گفت‌وگوی کامل':'Open full chat'):(locale==='fa'?'مشاهدهٔ منبع':'View source');
         response.append(a);
-        if (link.startsWith('#')) a.addEventListener('click',()=>dialog.close());
+        if (link==='/#agent-demo')a.textContent=locale==='fa'?'آزمایش دمو':'Try the demo';
+        if (a.origin===location.origin&&a.pathname===location.pathname&&a.hash) {
+          a.addEventListener('click',e=>{
+            if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)dialog.close();
+          });
+        }
       }
       input.value='';
     }catch{

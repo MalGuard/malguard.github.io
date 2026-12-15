@@ -295,6 +295,11 @@ async function verify() {
   const home = await open('/',390);
   await navigation(home);
   assert.equal(await home.locator('.a-hero canvas,#product-demo,.a-digest,.a-assistant').count(),0);
+  await home.locator('[data-site-search]').click();
+  await home.locator('#site-query').fill('Agent Guard');
+  await home.locator('#site-query').press('Enter');
+  await home.waitForURL('**/#agent-demo');
+  await home.locator('#site-search').waitFor({state:'hidden'});
   await home.locator('.check-index .a-try').click();
   await home.waitForURL('**/examples.html#product-demo');
   for(const id of ['sample-art','product-demo','malguard-ai-preview','technology']) {
@@ -303,6 +308,12 @@ async function verify() {
     assert(await home.locator('#'+id).isVisible());
   }
   await home.close();
+  for(const id of ['results','release-record']){
+    const bookmark=await open('/#'+id,390);
+    await bookmark.waitForURL('**/results.html#'+id);
+    assert(await bookmark.locator('#'+id).isVisible());
+    await bookmark.close();
+  }
   const motion = await open('/research/security-motion.html',390);
   await motion.locator('#tab-0').focus();
   await motion.keyboard.press('ArrowDown');

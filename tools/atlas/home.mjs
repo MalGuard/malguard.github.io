@@ -4,6 +4,7 @@ import workspace from '../../assets/unified-web/workspace.js';
 import {icon} from './icons.mjs';
 import {ask} from './concierge.mjs';
 import {capture} from './capture.mjs';
+import {agentIntro, agentDemo} from './agent.mjs';
 import {checker} from './check.mjs';
 import {fileImprint} from './imprint.mjs';
 import {scanner, assistant} from './studio.mjs';
@@ -62,9 +63,20 @@ function references($) {
 
 
 
-export function landing($, record) {
-  $('title').text('MalGuard — Check gaming links and files');
-  $('meta[name=description]').attr('content','Inspect a link without opening it. Compare file fingerprints on your device and learn what each result means.');
+export function landing($) {
+  const title='MalGuard — Security for AI agents';
+  const description='Try a permission check for an AI agent. MalGuard is in development. Local link checks, file fingerprints and gaming tools remain available.';
+  $('title').text(title);
+  $('script[type="application/ld+json"]').each((_,node)=>{
+    const data=JSON.parse($(node).text());
+    for(const entry of data['@graph']||[]) {
+      if(entry['@type']==='WebSite')entry.description=description;
+    }
+    $(node).text(JSON.stringify(data));
+  });
+  $('meta[property="og:title"],meta[name="twitter:title"]').attr('content',title);
+  $('meta[property="og:description"],meta[name="twitter:description"]').attr('content',description);
+  $('meta[name=description]').attr('content',description);
   $('script[src*="ai-build-preview"]').remove();
   const tools = $(`<section class="ways a-wrap" id="products" aria-labelledby="products-title">
     <div><p class="signal-label">Beyond the browser</p>
@@ -73,10 +85,24 @@ export function landing($, record) {
     <div>
       <a href="/gta-guard.html"><span>GTA V mod inspection</span><small>Windows x64 · Unsigned preview</small>${icon('arrow')}</a>
       <a href="/game-scam-guard.html"><span>Game Scam Guard</span><small>Web and Android</small>${icon('arrow')}</a>
-      <a id="agent-guard" href="/workspace/#agent-guard"><span>Agent Guard</span><small>In development</small>${icon('arrow')}</a>
+      <a href="#agent-demo"><span>MalGuard for AI agents</span><small>Simulation · In development</small>${icon('arrow')}</a>
     </div>
   </section>`);
   tools.children().last().append(references($));
+  tools.find('.ticker-item').filter((_,e)=>$(e).text().trim()==='Agent Guard').text('Agent simulation');
+  const help = `<aside class="ask-band a-wrap" aria-label="MalGuard site guide">
+    <div><h2>Unsure about a result?</h2>
+      <p>Ask the guest guide in English or Persian. No account needed.</p></div>
+    ${ask}
+  </aside>`;
+  $('main').empty().append(agentIntro($),agentDemo(),checker($),tools,help);
+}
+
+export function sampleReports($, record) {
+  $('title').text('Sample results · MalGuard');
+  $('meta[property^="og:"],script[type="application/ld+json"],meta[name^="twitter:"],script[src*="ai-build-preview"]').remove();
+  $('link[rel=canonical]').attr('href','https://malguard.site/results.html');
+  $('meta[name=description]').attr('content','Check an HTTP address, compare two file hashes and review the published build record.');
   const guide = `<aside class="vi-feature a-wrap" aria-labelledby="research-title">
     <div><p>GTA VI Security</p>
       <h2 id="research-title">Is that download official?</h2>
@@ -85,12 +111,12 @@ export function landing($, record) {
     </div>
     <div class="vi-insignia" aria-hidden="true">VI</div>
   </aside>`;
-  const help = `<aside class="ask-band a-wrap" aria-label="MalGuard site guide">
-    <div><h2>Unsure about a result?</h2>
-      <p>Ask the guest guide in English or Persian. No account needed.</p></div>
-    ${ask}
-  </aside>`;
-  $('main').empty().append(checker($),results(),guide,tools,$(record).addClass('a-wrap'),help);
+  const reports=$(results());
+  reports.find('#results-title').replaceWith(`<header><p class="signal-label">Browser tools</p>
+    <h1 id="results-title">Sample results.</h1>
+    <p>Repeat each check with the same data and compare the result in your browser.</p></header>`);
+  reports.find('h3').each((_,h)=>$(h).replaceWith($('<h2>').text($(h).text())));
+  $('main').empty().append(reports,guide,$(record).addClass('a-wrap'));
 }
 
 // The original sample handlers, tests and device preview share a dedicated
@@ -101,6 +127,7 @@ export async function examples($) {
   $('link[rel=canonical]').attr('href','https://malguard.site/examples.html');
   $('meta[name=description]').attr('content','Try local link and file checks, compare fingerprints and explore policy simulations using public sample data.');
   $('body').addClass('examples-page');
+  $('[data-demo-view="agents"]').text('Agent policy');
   const pair = await samples();
   const sample = scanner($, 'Run a sample check');
   const ai = assistant($,$('#malguard-ai-preview').remove());
@@ -108,7 +135,7 @@ export async function examples($) {
   const heading = `<div class="example-intro a-wrap">
     <p class="signal-label">Interactive examples</p>
     <h1>Inside a check.</h1>
-    <p>Run a sample and open its checks. Link and file checks run locally. AI draft and Agent show simulated policy decisions. Agent Guard is in development.</p>
+    <p>Run a sample and open its checks. Link and file checks run locally. AI draft and Agent show simulated policy decisions. MalGuard for AI agents is in development.</p>
     <nav aria-label="Jump to a demo">
       <a class="a-try" href="#product-demo">Sample checks</a>
       <a href="#sample-art">File comparison</a>
